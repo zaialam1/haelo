@@ -70,13 +70,12 @@ export const NOTIFICATION_CATEGORY_LABELS: Record<
     title: "Weekly goal updates",
   },
   orbit_reminders: {
-    title: "Unfinished Orbit reminders",
+    title: "Unfinished scenario reminders",
   },
   orbit_recommendations: {
-    title: "Orbit recommendations",
-    // Essential: muting still leaves recs visible on Orbits
+    title: "Scenario recommendations",
     description:
-      "Muted recommendations still appear on your Orbits page.",
+      "Muted recommendations still appear on the matching planet.",
   },
   milestones_discoveries: {
     title: "Milestones & decorations",

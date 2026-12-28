@@ -59,7 +59,7 @@ export function RecommendationDetailClient({
         setError(result.message);
         return;
       }
-      router.push("/orbits");
+      router.push(`/${orbit.homePlanet}`);
       router.refresh();
     });
   }
@@ -77,7 +77,7 @@ export function RecommendationDetailClient({
         </h2>
         <p className="text-sm leading-relaxed text-[var(--foreground-muted)]">
           It will disappear from Recommended for you. You can still find this
-          Orbit normally anytime.
+          scenario from the planet anytime.
         </p>
         {error ? (
           <p className="text-sm text-[#9B2C2C]" role="alert">
@@ -110,18 +110,18 @@ export function RecommendationDetailClient({
   return (
     <div className="space-y-6">
       <TransitionLink
-        href="/orbits"
+        href={`/${orbit.homePlanet}`}
         variant="fade"
         className="inline-flex text-sm font-medium text-[var(--violet)] underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--violet)]"
       >
-        ← Back to Orbits
+        ← Back to planet
       </TransitionLink>
       <div>
         <p
           className="text-[0.6875rem] font-semibold tracking-[0.12em] uppercase"
           style={{ color: "var(--violet)" }}
         >
-          Recommended Orbit
+          Recommended scenario
         </p>
         <h1
           className="mt-2 font-[family-name:var(--font-fraunces)] text-3xl tracking-tight"
@@ -168,7 +168,7 @@ export function RecommendationDetailClient({
             fontVariationSettings: '"opsz" 72, "SOFT" 40, "WONK" 0, "wght" 550',
           }}
         >
-          About this Orbit
+          About this scenario
         </h2>
         <p className="mt-2 text-sm leading-relaxed text-[var(--foreground-muted)]">
           {orbit.shortDescription}
@@ -184,12 +184,12 @@ export function RecommendationDetailClient({
 
       {alreadyInProgress ? (
         <p className="text-sm text-[var(--foreground-muted)]">
-          You&rsquo;re already working on this Orbit.
+          You&rsquo;re already working on this scenario.
         </p>
       ) : null}
       {alreadyCompleted ? (
         <p className="text-sm text-[var(--foreground-muted)]">
-          You&rsquo;ve completed this Orbit before.
+          You&rsquo;ve completed this scenario before.
         </p>
       ) : null}
 
@@ -210,9 +210,9 @@ export function RecommendationDetailClient({
             {pending
               ? "Opening…"
               : alreadyInProgress
-                ? "Continue Orbit"
+                ? "Continue"
                 : alreadyCompleted
-                  ? "Revisit Orbit"
+                  ? "Practice again"
                   : orbitCtaLabel(orbitStatus)}
           </button>
         ) : null}

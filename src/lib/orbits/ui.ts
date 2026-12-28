@@ -120,16 +120,22 @@ export function getOrbitStatus(item: OrbitListItem): OrbitStatus {
 }
 
 export function orbitCtaLabel(status: OrbitStatus): string {
-  if (status === "completed") return "Revisit Orbit";
-  if (status === "in_progress") return "Continue Orbit";
-  return "Begin Orbit";
+  if (status === "completed") return "Practice again";
+  if (status === "in_progress") return "Continue";
+  return "Practice";
+}
+
+export function scenarioOverviewCtaLabel(status: OrbitStatus): string {
+  if (status === "completed") return "See summary";
+  if (status === "in_progress") return "Continue practice";
+  return "Start practice";
 }
 
 export function orbitProgressLabel(item: OrbitListItem): string | null {
   const status = getOrbitStatus(item);
   if (status === "in_progress" && item.progress) {
     const q = Math.min(6, Math.max(1, item.progress.current_question_index));
-    return `${q} of 6 reflections`;
+    return `${q} of 6`;
   }
   if (status === "completed") return "Completed";
   return null;

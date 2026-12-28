@@ -1,5 +1,6 @@
 import { isPlanet } from "@/lib/prompts";
 import { ALL_ORBITS, ALL_ORBIT_QUESTIONS } from "./catalog";
+import { SCENARIO_HOME_PLANET } from "./planetAssignment";
 import { ORBIT_REGIONS, ORBIT_REGION_KEYS } from "./regions";
 import type { OrbitDefinition, OrbitRegionKey } from "./types";
 
@@ -80,6 +81,29 @@ export function validateOrbitContent(
       issues.push({
         code: "invalid_region",
         message: `Unknown regionKey: ${orbit.regionKey}`,
+        orbitKey: orbit.orbitKey,
+      });
+    }
+
+    if (!isPlanet(orbit.homePlanet)) {
+      issues.push({
+        code: "invalid_home_planet",
+        message: `Invalid homePlanet: ${orbit.homePlanet}`,
+        orbitKey: orbit.orbitKey,
+      });
+    }
+
+    const assignedPlanet = SCENARIO_HOME_PLANET[orbit.orbitKey];
+    if (!assignedPlanet) {
+      issues.push({
+        code: "missing_home_planet",
+        message: `No home planet assigned for ${orbit.orbitKey}`,
+        orbitKey: orbit.orbitKey,
+      });
+    } else if (assignedPlanet !== orbit.homePlanet) {
+      issues.push({
+        code: "home_planet_mismatch",
+        message: `homePlanet ${orbit.homePlanet} does not match assignment ${assignedPlanet}`,
         orbitKey: orbit.orbitKey,
       });
     }
@@ -201,6 +225,23 @@ export function validateOrbitContent(
       issues.push({
         code: "orbits_per_region",
         message: `Region ${regionKey} expected 10 orbits, found ${perRegion[regionKey]}`,
+      });
+    }
+  }
+
+  const assignedKeys = Object.keys(SCENARIO_HOME_PLANET);
+  if (assignedKeys.length !== orbits.length) {
+    issues.push({
+      code: "home_planet_count",
+      message: `Expected ${orbits.length} home planet assignments, found ${assignedKeys.length}.`,
+    });
+  }
+  for (const key of assignedKeys) {
+    if (!orbitKeys.has(key)) {
+      issues.push({
+        code: "unknown_home_planet_key",
+        message: `Home planet assignment has unknown scenario key: ${key}`,
+        orbitKey: key,
       });
     }
   }

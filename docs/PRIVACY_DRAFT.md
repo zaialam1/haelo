@@ -32,7 +32,7 @@ Depending on how you use Halo, we may collect:
 - Speaking exercises, written reflections, and responses.
 - AI-generated feedback and communication progress metrics.
 - Optional self-reported comfort check-ins.
-- Orbit activity, Journey history, and practice progress.
+- Scenario activity, Journey history, and practice progress.
 - Connections, recommendations, reports, and account preferences.
 - Technical information necessary to operate, secure, and maintain the platform.
 
@@ -49,7 +49,7 @@ We use information to:
 - Help you understand changes in your communication over time.
 - Maintain your account and practice history.
 - Manage eligibility and parental permission.
-- Facilitate connections and Orbit recommendations.
+- Facilitate connections and scenario recommendations.
 - Protect the platform, investigate reports, and address technical problems.
 - Communicate with you about your account.
 
@@ -59,7 +59,7 @@ When you record a speaking exercise, your audio is stored in private storage.
 
 Halo uses OpenAI to convert your recordings into written transcripts. Raw audio is sent to the transcription service. The intended default transcription model is `gpt-transcribe`.
 
-A separate AI analysis process uses transcripts, exercise context, and available communication metrics to generate personalized feedback. This process may also support recording comparisons, Orbit recommendations, and My Voice summaries. The intended default analysis model is `gpt-6.2-sol`. The analysis model does not receive the raw audio file.
+A separate AI analysis process uses transcripts, exercise context, and available communication metrics to generate personalized feedback. This process may also support recording comparisons, scenario recommendations, and My Voice summaries. The intended default analysis model is `gpt-6.2-sol`. The analysis model does not receive the raw audio file.
 
 Some browsers may use their own speech recognition services to provide live transcription.
 
@@ -79,7 +79,7 @@ Comfort check-ins are personal self-reports, not clinical assessments or psychol
 
 ## 6. Professionals and connections
 
-Verified professional accounts can connect with users and recommend relevant Orbits.
+Verified professional accounts can connect with users and recommend relevant scenarios.
 
 Connecting with a professional does not give that professional access to your private recordings, transcripts, Journey history, AI analyses, My Voice summaries, or comfort check-ins.
 

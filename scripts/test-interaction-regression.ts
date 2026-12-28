@@ -43,7 +43,7 @@ console.log("interaction-regression tests…");
     orbitVersion: 1,
   });
   assert.equal(flow.exitHref, "/orbits/speaking-up");
-  assert.equal(flow.exitLabel, "Leave Orbit");
+  assert.equal(flow.exitLabel, "Leave scenario");
 }
 
 {

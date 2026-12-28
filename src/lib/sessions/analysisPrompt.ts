@@ -157,7 +157,7 @@ export function buildAnalysisUserPayload(input: SessionAnalysisInput): Record<
       audioAccess:
         "The model does not receive the audio recording. Use speechMetrics and transcript, plus acousticMetrics only when available is true.",
       orbitGuidance: input.questionContext.orbit
-        ? "Orbit context is situational framing only. Focus on this response's communication, not resolving the situation."
+        ? "Scenario context is situational framing only. Focus on this response's communication, not resolving the situation."
         : undefined,
       journeyMetrics:
         "Hidden Journey visualization scores only. Never reference numeric scores or levels in coaching sections.",

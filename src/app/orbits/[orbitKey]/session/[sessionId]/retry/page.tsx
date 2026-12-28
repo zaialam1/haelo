@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import { OrbitSessionShell } from "@/components/orbits/OrbitSessionShell";
 import { SessionRetryClient } from "@/components/session/SessionRetryClient";
+import { TransitionLink } from "@/components/transitions/TransitionLink";
 import { getOrbitByKey } from "@/lib/orbits/catalog";
 import { getSessionDetailForUser } from "@/lib/sessions/getSession";
 import { createClient } from "@/lib/supabase/server";
@@ -55,7 +56,17 @@ export default async function OrbitSessionRetryPage({
   }
 
   return (
-    <OrbitSessionShell planet={session.planet}>
+    <OrbitSessionShell planet={orbit.homePlanet}>
+      <div className="mb-6 flex justify-end">
+        <TransitionLink
+          href={`/orbits/${orbit.orbitKey}`}
+          variant="fade"
+          className="text-[0.75rem] font-medium underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--violet)]"
+          style={{ color: "var(--violet)" }}
+        >
+          See questions
+        </TransitionLink>
+      </div>
       <SessionRetryClient
         planet={session.planet}
         sessionId={sessionId}

@@ -1,6 +1,7 @@
 import { HomeBottomNav } from "@/components/home/HomeBottomNav";
 import { HomeNavWithRole } from "@/components/home/HomeNavWithRole";
 import { IntroMoment } from "@/components/onboarding/IntroMoment";
+import { LazyProductTour } from "@/components/onboarding/LazyProductTour";
 import { TransitionLink } from "@/components/transitions/TransitionLink";
 import { getVoicePlanetById } from "@/lib/home/voicePlanets";
 import type { VoicePlanetId } from "@/lib/home/voicePlanets";
@@ -9,7 +10,12 @@ import { getVoicePlanetPageData } from "@/lib/planets/data";
 import { hasSeenMilestone } from "@/lib/preferences/types";
 import { createClient } from "@/lib/supabase/server";
 import { PlanetHeroVisual } from "./PlanetHeroVisual";
+import { PlanetScenarioCards } from "./PlanetScenarioCards";
+import { RecommendedForYou } from "@/components/recommendations/RecommendedForYou";
 import { loadPlanetSlotAssignments } from "@/lib/cosmetics/data";
+import { buildPlanetScenarioList } from "@/lib/orbits/progress";
+import { listRecipientActiveRecommendations } from "@/lib/recommendations";
+import { getOrbitByKey } from "@/lib/orbits/catalog";
 
 type PlanetPageProps = {
   planetId: VoicePlanetId;
@@ -37,12 +43,25 @@ export async function PlanetPage({ planetId }: PlanetPageProps) {
     data: { user },
   } = await supabase.auth.getUser();
 
-  const [{ content, evolutionLevel, completedCount }, onboarding, cosmetics] =
-    await Promise.all([
-      getVoicePlanetPageData(user?.id ?? null, planetId),
-      user ? getOnboardingSnapshot(user.id) : Promise.resolve(null),
-      loadPlanetSlotAssignments(user?.id ?? null, planetId),
-    ]);
+  const [
+    { content, evolutionLevel, completedCount },
+    onboarding,
+    cosmetics,
+    scenarios,
+    recommendations,
+  ] = await Promise.all([
+    getVoicePlanetPageData(user?.id ?? null, planetId),
+    user ? getOnboardingSnapshot(user.id) : Promise.resolve(null),
+    loadPlanetSlotAssignments(user?.id ?? null, planetId),
+    buildPlanetScenarioList({ userId: user?.id ?? null, planet: planetId }),
+    user
+      ? listRecipientActiveRecommendations(user.id)
+      : Promise.resolve([]),
+  ]);
+  const planetRecommendations = recommendations.filter((rec) => {
+    const orbit = getOrbitByKey(rec.orbitKey);
+    return orbit?.homePlanet === planetId;
+  });
   const hasGrowth = content.growth.length > 0;
   const hasSessions = content.recentSessions.length > 0;
   const showIntro = Boolean(
@@ -199,6 +218,14 @@ export async function PlanetPage({ planetId }: PlanetPageProps) {
           </section>
         </div>
 
+        {planetRecommendations.length > 0 ? (
+          <div className="mt-10">
+            <RecommendedForYou recommendations={planetRecommendations} />
+          </div>
+        ) : null}
+
+        <PlanetScenarioCards planet={planet} items={scenarios} />
+
         <div
           className="mx-auto my-12 h-px w-24 sm:my-14 lg:mx-0 lg:w-32"
           style={{
@@ -292,6 +319,7 @@ export async function PlanetPage({ planetId }: PlanetPageProps) {
       </main>
 
       <HomeBottomNav />
+      <LazyProductTour />
     </div>
   );
 }

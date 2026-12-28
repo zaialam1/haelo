@@ -147,7 +147,7 @@ export async function ensureOrbitSummativeAnalysis(opts: {
 
     if (canonical.length < 6) {
       const message =
-        "All six Orbit reflections need to be saved before the final analysis.";
+        "All six scenario answers need to be saved before the final analysis.";
       await supabase
         .from("orbit_summative_analyses")
         .update({

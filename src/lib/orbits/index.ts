@@ -7,12 +7,19 @@ export {
   getOrbitQuestionByKey,
   getActiveOrbits,
   getOrbitsByRegion,
+  getScenariosForPlanet,
   getOrbitPlanetSequence,
   getOrbitPlanetsInvolved,
   getOrbitQuestion,
   formatOrbitDuration,
 } from "./catalog";
 export { validateOrbitContent } from "./validation";
+export {
+  SCENARIO_HOME_PLANET,
+  getScenarioHomePlanet,
+  scenarioPlanetHref,
+  scenarioPracticeHref,
+} from "./planetAssignment";
 export { defineOrbit, DEFAULT_ESTIMATED_MINUTES, CURRENT_CONTENT_VERSION } from "./defineOrbit";
 export { ORBIT_EVENTS, trackOrbitEvent } from "./events";
 export {

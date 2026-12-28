@@ -15,6 +15,10 @@ import {
 
 function revalidateRecommendationPaths(orbitKey?: string) {
   revalidatePath("/home");
+  revalidatePath("/express");
+  revalidatePath("/stand");
+  revalidatePath("/connect");
+  revalidatePath("/explore");
   revalidatePath("/orbits");
   revalidatePath("/professional");
   revalidatePath("/professional/home");
@@ -44,7 +48,7 @@ export async function sendOrbitRecommendationAction(input: {
     return {
       ok: false,
       error: "forbidden",
-      message: "Only professionals can recommend Orbits.",
+      message: "Only professionals can recommend scenarios.",
     };
   }
 
@@ -53,7 +57,7 @@ export async function sendOrbitRecommendationAction(input: {
     return {
       ok: false,
       error: "invalid_orbit",
-      message: "That Orbit isn’t available.",
+      message: "That scenario isn’t available.",
     };
   }
 
@@ -106,14 +110,14 @@ export async function sendOrbitRecommendationAction(input: {
         ok: false,
         error: "not_connected",
         message:
-          "You can only recommend Orbits to people who have accepted a connection.",
+          "You can only recommend scenarios to people who have accepted a connection.",
       };
     }
     if (code === "duplicate_active") {
       return {
         ok: false,
         error: "duplicate_active",
-        message: "You’ve already recommended this Orbit.",
+        message: "You’ve already recommended this scenario.",
         existingRecommendationId:
           payload?.recommendation_id ?? undefined,
       };
@@ -122,7 +126,7 @@ export async function sendOrbitRecommendationAction(input: {
       return {
         ok: false,
         error: "forbidden",
-        message: "Only professionals can recommend Orbits.",
+        message: "Only professionals can recommend scenarios.",
       };
     }
     return {
@@ -211,12 +215,12 @@ export async function beginOrbitFromRecommendationAction(
   } | null;
 
   if (!user || !detail?.ok || !detail.recommendation) {
-    redirect("/orbits");
+    redirect("/home");
   }
 
   const rec = detail.recommendation;
   if (rec.recipient_user_id !== user.id) {
-    redirect("/orbits");
+    redirect("/home");
   }
 
   if (rec.status === "dismissed") {
@@ -225,7 +229,7 @@ export async function beginOrbitFromRecommendationAction(
 
   const orbit = getOrbitByKey(rec.orbit_key);
   if (!orbit || !orbit.isActive) {
-    redirect("/orbits");
+    redirect("/home");
   }
 
   if (rec.status !== "completed") {
@@ -244,5 +248,5 @@ export async function beginOrbitFromRecommendationAction(
     redirect(`/orbits/${rec.orbit_key}/complete`);
   }
 
-  redirect(`/orbits/${rec.orbit_key}/reflect`);
+  redirect(`/orbits/${rec.orbit_key}`);
 }

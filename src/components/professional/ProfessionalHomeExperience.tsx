@@ -73,7 +73,7 @@ export function ProfessionalHomeExperience({
               <IntroMoment
                 milestone="professional_discovered"
                 title="This is Professional Mode."
-                body="Connect with people on Halo, then recommend an Orbit when a situation fits. Their practice stays theirs. You just point the way."
+                body="Connect with people on Halo, then recommend a scenario when a situation fits. Their practice stays theirs. You just point the way."
               />
             </div>
           ) : null}
@@ -96,7 +96,7 @@ export function ProfessionalHomeExperience({
             <h2>Professional access pending</h2>
             <p>
               You can explore this space, but searching for people and recommending
-              Orbits becomes available once your professional account is verified.
+              scenarios becomes available once your professional account is verified.
             </p>
           </section>
         ) : null}
@@ -112,7 +112,7 @@ export function ProfessionalHomeExperience({
             }}
           >
             <span className="professional-node__glow" aria-hidden="true" />
-            <span className="professional-node__label">Recommend an Orbit</span>
+            <span className="professional-node__label">Recommend a scenario</span>
             <span className="professional-node__hint">
               Point someone toward a guided practice
             </span>
@@ -148,7 +148,7 @@ export function ProfessionalHomeExperience({
           <section className="professional-home__empty">
             <h2>No connections yet.</h2>
             <p>
-              Connect with someone on Halo, then you can recommend an Orbit when
+              Connect with someone on Halo, then you can recommend a scenario when
               it fits.
             </p>
             <div className="professional-home__empty-actions">
@@ -160,11 +160,11 @@ export function ProfessionalHomeExperience({
                 Find someone
               </TransitionLink>
               <TransitionLink
-                href="/orbits"
+                href="/home"
                 variant="fade"
                 className="professional-home__cta-secondary"
               >
-                Explore Orbits
+                Explore planets
               </TransitionLink>
             </div>
           </section>
@@ -206,12 +206,12 @@ export function ProfessionalHomeExperience({
               </TransitionLink>
             ) : null}
             <TransitionLink
-              href="/orbits"
+              href="/home"
               variant="fade"
               className="professional-home__activity-card"
             >
-              <h3>Explore Orbits</h3>
-              <p>Browse the same Orbit library you use personally</p>
+              <h3>Explore planets</h3>
+              <p>Browse the same scenarios you use personally</p>
             </TransitionLink>
           </section>
         ) : null}

@@ -263,7 +263,7 @@ export function ProfessionalSignupForm() {
         </h1>
         <p className="mt-2 text-sm leading-relaxed text-[var(--foreground-muted)]">
           You get everything in a personal account, plus tools to connect with
-          people and recommend Orbits to them.
+          people and recommend scenarios to them.
         </p>
       </div>
 

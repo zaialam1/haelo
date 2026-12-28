@@ -106,7 +106,7 @@ export async function computeNextAction(opts: {
   if (recommendation?.referenceId) {
     return {
       kind: "orbit_recommendation",
-      title: "An Orbit was recommended to you.",
+      title: "A scenario was recommended to you.",
       cta: "See it",
       href: `/orbits/recommended/${recommendation.referenceId}`,
       welcomeBack,
@@ -125,7 +125,7 @@ export async function computeNextAction(opts: {
       return {
         kind: "orbit_in_progress",
         title: `${orbit.title}: question ${step} of 6.`,
-        cta: "Continue Orbit",
+        cta: "Continue",
         href: `/orbits/${orbit.orbitKey}`,
         welcomeBack,
       };

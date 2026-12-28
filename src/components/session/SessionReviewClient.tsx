@@ -42,6 +42,7 @@ type SessionReviewClientProps = {
   initialSession: SessionDetail;
   /** Prefer orbitKey over flow — flow contains functions and cannot cross RSC. */
   orbitKey?: string;
+  eyebrowLabel?: string;
   flow?: SessionFlowConfig;
   /** Completing this session adds the user's first Journey star. */
   firstStarMoment?: boolean;
@@ -54,6 +55,7 @@ export function SessionReviewClient({
   sessionId,
   initialSession,
   orbitKey,
+  eyebrowLabel,
   flow: flowProp,
   firstStarMoment = false,
   guestMode = false,
@@ -308,7 +310,7 @@ export function SessionReviewClient({
   const exitLabel = guestMode
     ? flow.exitLabel
     : flow.source === "orbit"
-      ? "Back to Orbit"
+      ? "Back to scenario"
       : showAnalysis
         ? "Back to Universe"
         : `Back to ${content.label}`;
@@ -321,7 +323,7 @@ export function SessionReviewClient({
             className="text-[0.6875rem] font-semibold tracking-[0.14em] uppercase"
             style={{ color: accent }}
           >
-            {content.label}
+            {eyebrowLabel ?? content.label}
           </p>
           <h1
             className="mt-2 font-[family-name:var(--font-fraunces)] text-3xl leading-tight sm:text-4xl"

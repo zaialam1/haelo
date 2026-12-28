@@ -181,7 +181,7 @@ export function ConnectionRequestPanel({
               className="mt-2 space-y-1 text-sm leading-relaxed"
               style={{ color: "var(--foreground-muted)" }}
             >
-              <li>recommend Orbits to you</li>
+              <li>recommend scenarios to you</li>
             </ul>
             {mutualRecommend ? (
               <p
@@ -189,7 +189,7 @@ export function ConnectionRequestPanel({
                 style={{ color: "var(--foreground-muted)" }}
               >
                 Because you&rsquo;re both professionals, you&rsquo;ll also be able
-                to recommend Orbits to each other once connected.
+                to recommend scenarios to each other once connected.
               </p>
             ) : null}
             <p
@@ -207,7 +207,7 @@ export function ConnectionRequestPanel({
               <li>your AI analyses</li>
               <li>your Journey</li>
               <li>your Journey levels/scores</li>
-              <li>your Orbit responses</li>
+              <li>your scenario responses</li>
               <li>your My Voice</li>
             </ul>
           </div>

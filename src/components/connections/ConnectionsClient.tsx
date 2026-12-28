@@ -119,7 +119,7 @@ export function ConnectionsClient({
                 Connections
               </h1>
               <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-[var(--foreground-muted)]">
-                Connect with people on Halo before recommending an Orbit.
+                Connect with people on Halo before recommending a scenario.
               </p>
             </header>
           </>
@@ -143,7 +143,7 @@ export function ConnectionsClient({
             title="Connections are optional."
             body={
               isProfessional
-                ? "Find someone by their Halo name, then recommend an Orbit when it might help. They stay in control of their practice."
+                ? "Find someone by their Halo name, then recommend a scenario when it might help. They stay in control of their practice."
                 : "You can connect with people you trust. Sharing stays private unless you choose otherwise. You can always disconnect."
             }
           />
@@ -319,14 +319,14 @@ function UserConnections({
                     className="mt-2 text-sm"
                     style={{ color: "var(--foreground-muted)" }}
                   >
-                    Can recommend Orbits to you
+                    Can recommend scenarios to you
                   </p>
 
                   {confirmId === c.id ? (
                     <div className="mt-4 space-y-3">
                       <p className="text-sm" style={{ color: "var(--foreground)" }}>
                         Remove connection? They will no longer be able to send new
-                        Orbit recommendations. They may request again later.
+                        scenario recommendations. They may request again later.
                       </p>
                       <div className="flex gap-2">
                         <button
@@ -355,7 +355,7 @@ function UserConnections({
                     <div className="mt-4 space-y-3">
                       <p className="text-sm" style={{ color: "var(--foreground)" }}>
                         Block this account? They won&apos;t be able to connect or
-                        recommend Orbits to you. They won&apos;t be told why.
+                        recommend scenarios to you. They won&apos;t be told why.
                       </p>
                       <div className="flex gap-2">
                         <button
@@ -446,7 +446,7 @@ function UserConnections({
           style={{ color: "var(--foreground-muted)" }}
         >
           Blocked accounts can&apos;t send connection requests or recommend
-          Orbits to you.
+          scenarios to you.
         </p>
         {blocks.length === 0 ? (
           <p
@@ -761,7 +761,7 @@ function ProfessionalConnections({
                       style={{ color: "var(--foreground-muted)" }}
                     >
                       {hit.accountRole === "professional"
-                        ? "If they accept, you’ll both be able to recommend Orbits to each other. Private Halo activity stays private on both sides."
+                        ? "If they accept, you’ll both be able to recommend scenarios to each other. Private Halo activity stays private on both sides."
                         : "If they accept, you’ll be able to recommend Halo experiences to them. Their recordings, Journey, transcripts, and analyses remain private."}
                     </p>
                     <div className="flex gap-2">

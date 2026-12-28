@@ -174,11 +174,11 @@ export function JourneySessionDetail({
                   className="halo-btn underline-offset-2 hover:opacity-80 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--violet)]"
                   style={{ color: "var(--foreground-muted)" }}
                 >
-                  Orbit · {session.orbitTitle}
+                  Scenario · {session.orbitTitle}
                 </TransitionLink>
               ) : (
                 <span style={{ color: "var(--foreground-muted)" }}>
-                  Orbit · {session.orbitTitle}
+                  Scenario · {session.orbitTitle}
                 </span>
               )}
             </p>

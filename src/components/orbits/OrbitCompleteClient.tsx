@@ -2,7 +2,6 @@
 
 import { useEffect, useRef, useState, useTransition } from "react";
 import { TransitionLink } from "@/components/transitions/TransitionLink";
-import { PlanetTags } from "@/components/orbits/PlanetTags";
 import { ShareAchievementButton } from "@/components/session/ShareAchievementButton";
 import { StardustChip } from "@/components/cosmetics/StardustChip";
 import {
@@ -10,12 +9,13 @@ import {
   runOrbitSynthesisAction,
 } from "@/lib/orbits/actions";
 import type { OrbitSummativeAnalysisContent } from "@/lib/orbits/types";
-import type { Planet } from "@/lib/prompts";
+import { scenarioPlanetHref } from "@/lib/orbits/planetAssignment";
+import { getVoicePlanetById } from "@/lib/home/voicePlanets";
+import { getOrbitByKey } from "@/lib/orbits/catalog";
 
 export function OrbitCompleteClient({
   orbitKey,
   orbitTitle,
-  planetsInvolved,
   analysis,
   analysisStatus,
   failureMessage,
@@ -24,7 +24,6 @@ export function OrbitCompleteClient({
 }: {
   orbitKey: string;
   orbitTitle: string;
-  planetsInvolved: Planet[];
   analysis: OrbitSummativeAnalysisContent | null;
   analysisStatus: "pending" | "ready" | "failed" | "missing";
   failureMessage?: string | null;
@@ -72,16 +71,21 @@ export function OrbitCompleteClient({
   }
 
   const showPending = localStatus === "pending" || pending;
+  const orbit = getOrbitByKey(orbitKey);
+  const planetHref = orbit ? scenarioPlanetHref(orbitKey) : "/home";
+  const planetLabel = orbit
+    ? (getVoicePlanetById(orbit.homePlanet)?.label ?? "planet")
+    : "Universe";
 
   return (
     <article className="mx-auto w-full max-w-2xl">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <TransitionLink
-          href="/orbits"
+          href={planetHref}
           variant="fade"
           className="text-sm font-medium text-[var(--violet)] underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--violet)]"
         >
-          ← Back to Orbits
+          ← Back to {planetLabel}
         </TransitionLink>
         <TransitionLink
           href="/home"
@@ -96,7 +100,7 @@ export function OrbitCompleteClient({
         className="mt-5 text-[0.6875rem] font-semibold tracking-[0.14em] uppercase"
         style={{ color: "var(--gold)" }}
       >
-        Orbit Complete
+        Scenario complete
       </p>
       <h1
         className="mt-3 font-[family-name:var(--font-display)] text-3xl font-semibold tracking-tight sm:text-5xl"
@@ -114,7 +118,7 @@ export function OrbitCompleteClient({
           }}
         >
           <p className="text-sm font-semibold">
-            +{stardustEarned} Stardust from this Orbit
+            +{stardustEarned} Stardust from this scenario
           </p>
           <StardustChip balance={stardustBalance} compact />
           <TransitionLink
@@ -134,7 +138,7 @@ export function OrbitCompleteClient({
           style={{ color: "var(--foreground-muted)" }}
           aria-live="polite"
         >
-          Finishing your Orbit summary…
+          Finishing your summary…
         </p>
       ) : null}
 
@@ -147,7 +151,7 @@ export function OrbitCompleteClient({
             role="alert"
           >
             {localFailure ||
-              "We're having trouble creating your Orbit summary. Try again."}
+              "We're having trouble creating your summary. Try again."}
           </p>
           <button
             type="button"
@@ -199,22 +203,12 @@ export function OrbitCompleteClient({
                 className="mt-2 text-[0.75rem]"
                 style={{ color: "var(--foreground-muted)" }}
               >
-                Optional. Not required to finish this Orbit.
+                Optional. Not required to finish this scenario.
               </p>
             </section>
           ) : null}
         </div>
       ) : null}
-
-      <section className="mt-12">
-        <h2
-          className="text-[0.8125rem] font-semibold tracking-tight"
-          style={{ color: "var(--foreground)" }}
-        >
-          This Orbit moved through
-        </h2>
-        <PlanetTags planets={planetsInvolved} className="mt-3" />
-      </section>
 
       <div className="mt-12 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
         <TransitionLink
@@ -225,7 +219,7 @@ export function OrbitCompleteClient({
           View in Journey
         </TransitionLink>
         <TransitionLink
-          href="/orbits"
+          href={planetHref}
           variant="fade"
           className="inline-flex min-h-12 items-center justify-center rounded-full px-6 py-3 text-sm font-semibold transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--violet)]"
           style={{
@@ -233,7 +227,7 @@ export function OrbitCompleteClient({
             color: "var(--foreground)",
           }}
         >
-          More Orbits
+          More scenarios
         </TransitionLink>
       </div>
 

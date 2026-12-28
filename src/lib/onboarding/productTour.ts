@@ -3,7 +3,7 @@
  * replayable from Settings.
  *
  * Kept to five steps: what Halo is, the four planets, how to start,
- * Journey, and Orbits.
+ * Journey, and real-life scenarios.
  */
 
 export const PRODUCT_TOUR_STORAGE_KEY = "halo_product_tour_step";
@@ -49,11 +49,11 @@ export const PRODUCT_TOUR_STEPS: readonly ProductTourStep[] = [
     highlight: "nav-journey",
   },
   {
-    id: "orbits",
-    route: "/orbits",
-    title: "Orbits",
-    body: "An Orbit walks you through one real-life situation in six short questions. Connections can recommend one, but they never hear your recordings.",
-    highlight: "nav-orbits",
+    id: "scenarios",
+    route: "/express",
+    title: "Real-life scenarios",
+    body: "Each planet also has scenarios for real situations. Six short questions, a few minutes at a time. Connections can recommend one, but they never hear your recordings.",
+    highlight: "planet-scenarios-heading",
   },
 ] as const;
 

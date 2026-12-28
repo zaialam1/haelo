@@ -44,8 +44,12 @@ type SessionUiPhase =
 type RecordingSessionProps = {
   planet: Planet;
   prompt: SessionPromptPayload;
-  /** Why this reflection matters (Orbit questions). */
+  /** Why this reflection matters (scenario questions). */
   explanation?: string | null;
+  /** Optional eyebrow instead of the session planet label. */
+  eyebrowLabel?: string;
+  /** Visual planet for accent/atmosphere. Saving still uses `planet`. */
+  displayPlanet?: Planet;
   /** Shared planet/orbit navigation + route metadata. Defaults to planet flow. */
   flow?: SessionFlowConfig;
   /** Optional progress / constellation chrome above the prompt. */
@@ -89,6 +93,8 @@ export function RecordingSession({
   planet,
   prompt,
   explanation,
+  eyebrowLabel,
+  displayPlanet,
   flow: flowProp,
   headerSlot,
   firstSession = false,
@@ -96,8 +102,8 @@ export function RecordingSession({
   guestMode = false,
   onSkip,
 }: RecordingSessionProps) {
-  const content = getPlanetPageContent(planet);
-  const voicePlanet = getVoicePlanetById(planet);
+  const content = getPlanetPageContent(displayPlanet ?? planet);
+  const voicePlanet = getVoicePlanetById(displayPlanet ?? planet);
   const accent = voicePlanet?.color ?? "var(--violet)";
   const transition = useOptionalPageTransition();
   const router = useRouter();
@@ -293,7 +299,7 @@ export function RecordingSession({
             className="text-[0.6875rem] font-semibold tracking-[0.14em] uppercase"
             style={{ color: accent }}
           >
-            {content.label}
+            {eyebrowLabel ?? content.label}
           </p>
         </div>
         <div className="flex items-center gap-0.5">
@@ -581,7 +587,7 @@ export function RecordingSession({
             {guestMode
               ? flow.exitLabel
               : flow.source === "orbit"
-                ? "Back to Orbit"
+                ? "Back to scenario"
                 : `Back to ${content.label}`}
           </TransitionLink>
         )}

@@ -69,9 +69,9 @@ export function ProfessionalMarketing({ compact = false }: Props) {
             >
               {[
                 "Explore Halo yourself",
-                "Browse all Orbits",
+                "Browse scenarios on each planet",
                 "Connect with people who choose to connect with you",
-                "Recommend relevant Orbits",
+                "Recommend relevant scenarios",
                 "Keep each person’s private voice work private",
               ].map((item) => (
                 <li key={item} className="flex gap-3">
@@ -107,8 +107,8 @@ export function ProfessionalMarketing({ compact = false }: Props) {
         {!compact ? (
           <p className="mt-8 text-sm leading-relaxed text-[var(--foreground-muted)]">
             Switch between Personal and Professional Mode anytime. Personal Mode
-            is your own practice. Professional Mode is for connections and Orbit
-            recommendations.
+            is your own practice. Professional Mode is for connections and
+            scenario recommendations.
           </p>
         ) : null}
       </div>

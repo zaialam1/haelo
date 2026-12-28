@@ -74,7 +74,7 @@ These are permanent rules for all new copy:
 12. Don't sound like an AI assistant.
 13. Avoid excessive exclamation points.
 14. Don't use forced teenage slang.
-15. Avoid unnecessary celestial metaphors in instructions. Feature names (Universe, Journey, Orbits) are fine; "your constellation is waiting" is not.
+15. Avoid unnecessary celestial metaphors in instructions. Feature names (Universe, Journey) are fine; "your constellation is waiting" is not.
 16. Never add copy merely to fill space.
 17. Make instructions unambiguous.
 18. Prioritize specificity over abstract encouragement.

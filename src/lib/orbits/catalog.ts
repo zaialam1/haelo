@@ -56,6 +56,16 @@ export function getOrbitsByRegion(
   ).sort((a, b) => a.sortOrder - b.sortOrder);
 }
 
+export function getScenariosForPlanet(
+  planet: Planet,
+  opts?: { activeOnly?: boolean },
+): OrbitDefinition[] {
+  const activeOnly = opts?.activeOnly ?? true;
+  return ALL_ORBITS.filter(
+    (o) => o.homePlanet === planet && (!activeOnly || o.isActive),
+  ).sort((a, b) => a.title.localeCompare(b.title));
+}
+
 /** Ordered planet sequence derived from questions (single source of truth). */
 export function getOrbitPlanetSequence(orbit: OrbitDefinition): Planet[] {
   return [...orbit.questions]

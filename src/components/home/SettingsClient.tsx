@@ -481,7 +481,7 @@ export function SettingsClient({
                 className="mt-2 list-disc space-y-1 pl-5 text-sm"
                 style={{ color: "var(--foreground-muted)" }}
               >
-                <li>Recommend Orbits to you</li>
+                <li>Recommend scenarios to you</li>
               </ul>
               <p
                 className="mt-4 text-sm leading-relaxed"
@@ -586,7 +586,7 @@ export function SettingsClient({
                         {new Date(
                           session.completedAt ?? session.createdAt,
                         ).toLocaleDateString()}
-                        {session.source === "orbit" ? " · Orbit" : ""}
+                        {session.source === "orbit" ? " · Scenario" : ""}
                       </p>
                       {confirmSessionId === session.id ? (
                         <div className="mt-2 space-y-2">
@@ -692,8 +692,8 @@ export function SettingsClient({
                 className="text-sm leading-relaxed"
                 style={{ color: "var(--foreground-muted)" }}
               >
-                Record short answers, get specific feedback, and use Orbits when
-                something concrete is going on. Your sessions stay private.
+                Record short answers, get specific feedback, and practice
+                real-life scenarios on each planet. Your sessions stay private.
               </p>
               <button
                 type="button"

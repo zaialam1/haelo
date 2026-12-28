@@ -5,7 +5,9 @@ import {
   getOrbitPlanetsInvolved,
   getActiveOrbits,
   getOrbitsByRegion,
+  getScenariosForPlanet,
 } from "./catalog";
+import type { Planet } from "@/lib/prompts";
 import { CURRENT_CONTENT_VERSION } from "./defineOrbit";
 import type { OrbitRegionKey } from "./types";
 import type {
@@ -284,4 +286,37 @@ export async function buildOrbitList(opts: {
     planetsInvolved: getOrbitPlanetsInvolved(definition),
     planetSequence: getOrbitPlanetSequence(definition),
   }));
+}
+
+export async function buildPlanetScenarioList(opts: {
+  userId: string | null;
+  planet: Planet;
+}): Promise<OrbitListItem[]> {
+  const definitions = getScenariosForPlanet(opts.planet);
+  const progressByKey = new Map<string, UserOrbitProgressRow>();
+  if (opts.userId) {
+    const rows = await listUserOrbitProgress(opts.userId);
+    for (const row of rows) {
+      progressByKey.set(row.orbit_key, row);
+    }
+  }
+
+  const items = definitions.map((definition) => ({
+    definition,
+    progress: progressByKey.get(definition.orbitKey) ?? null,
+    planetsInvolved: getOrbitPlanetsInvolved(definition),
+    planetSequence: getOrbitPlanetSequence(definition),
+  }));
+
+  return items.sort((a, b) => {
+    const rank = (item: OrbitListItem) => {
+      const status = item.progress?.status ?? "not_started";
+      if (status === "in_progress") return 0;
+      if (status === "not_started") return 1;
+      return 2;
+    };
+    const byStatus = rank(a) - rank(b);
+    if (byStatus !== 0) return byStatus;
+    return a.definition.title.localeCompare(b.definition.title);
+  });
 }

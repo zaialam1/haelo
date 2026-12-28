@@ -3,9 +3,8 @@
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { TransitionLink } from "@/components/transitions/TransitionLink";
-import { ORBIT_REGIONS } from "@/lib/orbits/regions";
-import { getOrbitByKey, getActiveOrbits } from "@/lib/orbits/catalog";
-import type { OrbitRegionKey } from "@/lib/orbits/types";
+import { getOrbitByKey, getScenariosForPlanet } from "@/lib/orbits/catalog";
+import { VOICE_PLANETS, type VoicePlanetId } from "@/lib/home/voicePlanets";
 import {
   MESSAGE_MAX_LENGTH,
   PURPOSE_MAX_LENGTH,
@@ -40,7 +39,7 @@ export function RecommendOrbitClient({
   const [recipientUserId, setRecipientUserId] = useState(
     connections[0]?.userId ?? "",
   );
-  const [region, setRegion] = useState<OrbitRegionKey | "">("");
+  const [planet, setPlanet] = useState<VoicePlanetId | "">("");
   const [orbitKey, setOrbitKey] = useState("");
   const [purpose, setPurpose] = useState("");
   const [personalMessage, setPersonalMessage] = useState("");
@@ -48,12 +47,10 @@ export function RecommendOrbitClient({
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const orbitsInRegion = useMemo(() => {
-    if (!region) return [];
-    return getActiveOrbits()
-      .filter((o) => o.regionKey === region)
-      .sort((a, b) => a.sortOrder - b.sortOrder);
-  }, [region]);
+  const scenariosOnPlanet = useMemo(() => {
+    if (!planet) return [];
+    return getScenariosForPlanet(planet);
+  }, [planet]);
 
   const selectedOrbit = orbitKey ? getOrbitByKey(orbitKey) : null;
   const selectedRecipient = connections.find((c) => c.userId === recipientUserId);
@@ -82,8 +79,8 @@ export function RecommendOrbitClient({
     return (
       <div className="space-y-4">
         <p className="text-sm leading-relaxed text-[var(--foreground-muted)]">
-          Connect with someone first. Once they accept, you can recommend an
-          Orbit to them here.
+          Connect with someone first. Once they accept, you can recommend a
+          scenario to them here.
         </p>
         <TransitionLink
           href="/professional/connections"
@@ -234,40 +231,40 @@ export function RecommendOrbitClient({
 
       <div>
         <label className="text-sm font-semibold text-[var(--foreground)]">
-          Region
+          Planet
         </label>
         <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2">
-          {ORBIT_REGIONS.map((r) => (
+          {VOICE_PLANETS.map((p) => (
             <button
-              key={r.key}
+              key={p.id}
               type="button"
               onClick={() => {
-                setRegion(r.key);
+                setPlanet(p.id);
                 setOrbitKey("");
               }}
               className="rounded-2xl border px-3 py-3 text-left text-sm"
               style={{
                 borderColor:
-                  region === r.key
+                  planet === p.id
                     ? "color-mix(in srgb, var(--violet) 45%, transparent)"
                     : "var(--surface-border)",
                 background:
-                  region === r.key ? "var(--violet-soft)" : "var(--surface)",
+                  planet === p.id ? "var(--violet-soft)" : "var(--surface)",
               }}
             >
-              <span className="font-semibold">{r.title}</span>
+              <span className="font-semibold">{p.label}</span>
             </button>
           ))}
         </div>
       </div>
 
-      {region ? (
+      {planet ? (
         <div>
           <label className="text-sm font-semibold text-[var(--foreground)]">
-            Orbit
+            Scenario
           </label>
           <ul className="mt-2 max-h-64 space-y-2 overflow-y-auto">
-            {orbitsInRegion.map((o) => (
+            {scenariosOnPlanet.map((o) => (
               <li key={o.orbitKey}>
                 <button
                   type="button"
@@ -298,7 +295,7 @@ export function RecommendOrbitClient({
               variant="fade"
               className="mt-2 inline-block text-xs font-semibold text-[var(--violet)]"
             >
-              Preview Orbit →
+              Preview scenario →
             </TransitionLink>
           ) : null}
         </div>

@@ -27,7 +27,7 @@ export default function OrbitReflectLoading() {
             background: "color-mix(in srgb, var(--foreground) 5%, transparent)",
           }}
         />
-        <p className="sr-only">Loading Orbit reflection…</p>
+        <p className="sr-only">Loading scenario…</p>
       </div>
     </main>
   );

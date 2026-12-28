@@ -8,7 +8,7 @@ import { createClient } from "@/lib/supabase/server";
 export const metadata: Metadata = {
   title: "Create professional account | Halo",
   description:
-    "Create a Halo professional account to connect with people and recommend Orbits.",
+    "Create a Halo professional account to connect with people and recommend scenarios.",
 };
 
 export default async function ProfessionalSignupPage() {

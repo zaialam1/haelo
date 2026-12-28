@@ -1,48 +1,56 @@
 import { TransitionLink } from "@/components/transitions/TransitionLink";
 import { OrbitCelestialMark } from "@/components/orbits/OrbitCelestialMark";
-import { PlanetTags } from "@/components/orbits/PlanetTags";
 import { beginOrbitAction } from "@/lib/orbits/actions";
+import { scenarioPlanetHref } from "@/lib/orbits/planetAssignment";
 import {
   PLANET_COLOR,
   PLANET_LABEL,
-  deriveOrbitHelpPoints,
-  formatOrbitMeta,
-  orbitCtaLabel,
+  scenarioOverviewCtaLabel,
 } from "@/lib/orbits/ui";
 import type { OrbitDefinition, UserOrbitProgressRow } from "@/lib/orbits/types";
-import type { Planet } from "@/lib/prompts";
+import { getVoicePlanetById } from "@/lib/home/voicePlanets";
 
 export function OrbitDetail({
   orbit,
-  regionTitle,
-  planetSequence,
-  planetsInvolved,
   progress,
   signedIn,
+  completedQuestionKeys = [],
 }: {
   orbit: OrbitDefinition;
-  regionTitle: string;
-  durationLabel: string;
-  planetSequence: Planet[];
-  planetsInvolved: Planet[];
   progress: UserOrbitProgressRow | null;
   signedIn: boolean;
+  completedQuestionKeys?: readonly string[];
 }) {
   const status = progress?.status ?? "not_started";
-  const cta = orbitCtaLabel(status);
-  const helpPoints = deriveOrbitHelpPoints(orbit);
+  const cta = scenarioOverviewCtaLabel(status);
   const loginHref = `/login?next=${encodeURIComponent(`/orbits/${orbit.orbitKey}`)}`;
+  const planet = getVoicePlanetById(orbit.homePlanet);
+  const planetHref = scenarioPlanetHref(orbit.orbitKey);
+  const planetLabel = planet?.label ?? PLANET_LABEL[orbit.homePlanet];
+  const accent = planet?.color ?? PLANET_COLOR[orbit.homePlanet];
+  const completed = new Set(completedQuestionKeys);
+  const questions = [...orbit.questions].sort(
+    (a, b) => a.sequenceNumber - b.sequenceNumber,
+  );
+  const nextQuestion =
+    status === "in_progress"
+      ? questions.find((question) => !completed.has(question.questionKey))
+      : undefined;
+  const completedCount =
+    status === "completed"
+      ? 6
+      : questions.filter((question) => completed.has(question.questionKey)).length;
 
   return (
     <article>
       <TransitionLink
-        href="/orbits"
+        href={planetHref}
         variant="fade"
         className="inline-flex items-center gap-1.5 text-[0.75rem] font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--violet)]"
         style={{ color: "var(--violet)" }}
       >
         <span aria-hidden="true">←</span>
-        {regionTitle}
+        {planetLabel}
       </TransitionLink>
 
       <header className="mt-6 flex gap-5 sm:gap-6">
@@ -51,6 +59,7 @@ export function OrbitDetail({
           regionKey={orbit.regionKey}
           status={status}
           size="lg"
+          accent={accent}
           className="mt-1"
         />
         <div className="min-w-0">
@@ -58,7 +67,7 @@ export function OrbitDetail({
             className="text-[0.75rem] font-medium uppercase tracking-[0.14em]"
             style={{ color: "var(--foreground-muted)" }}
           >
-            Orbit · {regionTitle}
+            {planetLabel} scenario
           </p>
           <h1
             className="mt-1.5 font-[family-name:var(--font-display)] text-3xl font-semibold tracking-tight sm:text-5xl"
@@ -83,13 +92,12 @@ export function OrbitDetail({
               Completed
             </p>
           ) : null}
-          {status === "in_progress" && progress ? (
+          {status === "in_progress" ? (
             <p
               className="mt-2 text-[0.8125rem] font-medium"
-              style={{ color: "var(--violet)" }}
+              style={{ color: "var(--foreground)" }}
             >
-              {Math.min(6, Math.max(1, progress.current_question_index))} of 6
-              questions
+              {completedCount} of 6 done
             </p>
           ) : null}
         </div>
@@ -102,126 +110,75 @@ export function OrbitDetail({
         {orbit.openingBody}
       </div>
 
-      {helpPoints.length > 0 ? (
-        <section className="mt-10" aria-labelledby="orbit-helps-heading">
-          <h2
-            id="orbit-helps-heading"
-            className="text-[0.8125rem] font-semibold tracking-tight"
-            style={{ color: "var(--foreground)" }}
-          >
-            What this Orbit helps you do
-          </h2>
-          <ul className="mt-3 space-y-2.5">
-            {helpPoints.map((point) => (
-              <li key={point} className="flex gap-2.5">
-                <span
-                  className="mt-2 size-1 shrink-0 rounded-full"
-                  style={{
-                    background: "var(--violet)",
-                    boxShadow:
-                      "0 0 8px color-mix(in srgb, var(--violet) 40%, transparent)",
-                  }}
-                  aria-hidden="true"
-                />
-                <span
-                  className="text-[0.875rem] leading-relaxed"
-                  style={{ color: "var(--foreground-muted)" }}
-                >
-                  {point}
-                </span>
-              </li>
-            ))}
-          </ul>
-        </section>
-      ) : null}
-
-      <section className="mt-10" aria-labelledby="orbit-planets-heading">
+      <section className="mt-10" aria-labelledby="scenario-questions-heading">
         <h2
-          id="orbit-planets-heading"
-          className="text-[0.8125rem] font-semibold tracking-tight"
-          style={{ color: "var(--foreground)" }}
+          id="scenario-questions-heading"
+          className="font-[family-name:var(--font-fraunces)] text-xl tracking-tight"
+          style={{
+            color: "var(--foreground)",
+            fontVariationSettings: '"opsz" 72, "SOFT" 40, "WONK" 0, "wght" 550',
+          }}
         >
-          Planets involved
+          Questions
         </h2>
-        <PlanetTags
-          planets={planetSequence}
-          sequenced
-          className="mt-3"
-        />
-        <p className="sr-only">
-          Unique planets:{" "}
-          {planetsInvolved.map((p) => p).join(", ")}
-        </p>
-      </section>
-
-      <section className="mt-10" aria-labelledby="orbit-questions-heading">
-        <h2
-          id="orbit-questions-heading"
-          className="text-[0.8125rem] font-semibold tracking-tight"
-          style={{ color: "var(--foreground)" }}
-        >
-          Questions in this Orbit
-        </h2>
-        <p
-          className="mt-1.5 text-[0.8125rem] leading-relaxed"
-          style={{ color: "var(--foreground-muted)" }}
-        >
-          Six questions, in order. Each one uses a different planet.
-        </p>
-        <ol className="mt-4 space-y-4">
-          {[...orbit.questions]
-            .sort((a, b) => a.sequenceNumber - b.sequenceNumber)
-            .map((question) => (
+        <ol className="mt-4 space-y-3">
+          {questions.map((question) => {
+            const isDone =
+              status === "completed" || completed.has(question.questionKey);
+            const isCurrent =
+              Boolean(nextQuestion) &&
+              nextQuestion?.questionKey === question.questionKey &&
+              !isDone;
+            const stateLabel = isDone ? "Done" : isCurrent ? "Up next" : "Not yet";
+            return (
               <li
                 key={question.questionKey}
-                className="flex gap-3 sm:gap-3.5"
+                aria-label={`Question ${question.sequenceNumber}, ${stateLabel.toLowerCase()}: ${question.prompt}`}
+                className="flex gap-3 rounded-3xl border px-4 py-3.5 sm:gap-3.5 sm:px-5"
+                style={{
+                  borderColor: isCurrent
+                    ? `color-mix(in srgb, ${accent} 55%, transparent)`
+                    : `color-mix(in srgb, ${accent} 28%, transparent)`,
+                  background: isDone
+                    ? `color-mix(in srgb, ${accent} 12%, var(--surface, var(--background)))`
+                    : `color-mix(in srgb, ${accent} 7%, var(--surface, var(--background)))`,
+                }}
               >
                 <span
-                  className="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full text-[0.6875rem] font-semibold tabular-nums"
+                  className="mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-full text-[0.75rem] font-semibold tabular-nums"
                   style={{
-                    background:
-                      "color-mix(in srgb, var(--violet) 14%, transparent)",
-                    color: "var(--violet)",
+                    background: isDone
+                      ? accent
+                      : `color-mix(in srgb, ${accent} 18%, transparent)`,
+                    color: isDone ? "var(--on-violet)" : "var(--foreground)",
                   }}
                   aria-hidden="true"
                 >
-                  {question.sequenceNumber}
+                  {isDone ? "✓" : question.sequenceNumber}
                 </span>
-                <div className="min-w-0">
-                  <p className="inline-flex items-center gap-1.5">
-                    <span
-                      className="size-1.5 rounded-full"
-                      style={{
-                        background: PLANET_COLOR[question.planet],
-                        boxShadow: `0 0 8px color-mix(in srgb, ${PLANET_COLOR[question.planet]} 55%, transparent)`,
-                      }}
-                      aria-hidden="true"
-                    />
-                    <span
-                      className="text-[0.6875rem] font-medium tracking-wide"
-                      style={{ color: "var(--foreground-muted)" }}
-                    >
-                      {PLANET_LABEL[question.planet]}
-                    </span>
-                  </p>
+                <div className="min-w-0 flex-1">
                   <p
-                    className="mt-1 text-[0.9375rem] leading-snug sm:text-base"
+                    className="text-[0.9375rem] leading-snug sm:text-base"
                     style={{ color: "var(--foreground)" }}
                   >
                     {question.prompt}
                   </p>
+                  <p
+                    className="mt-1.5 text-[0.75rem] font-medium"
+                    style={{
+                      color: isCurrent
+                        ? "var(--foreground)"
+                        : "var(--foreground-muted)",
+                    }}
+                  >
+                    {stateLabel}
+                  </p>
                 </div>
               </li>
-            ))}
+            );
+          })}
         </ol>
       </section>
-
-      <p
-        className="mt-6 text-[0.8125rem]"
-        style={{ color: "var(--foreground-muted)" }}
-      >
-        {formatOrbitMeta(orbit)}
-      </p>
 
       <div className="mt-8">
         {signedIn ? (
@@ -248,28 +205,10 @@ export function OrbitDetail({
               color: "var(--on-violet)",
             }}
           >
-            Log in to begin
+            Log in to practice
           </TransitionLink>
         )}
       </div>
-
-      {status === "completed" ? (
-        <p
-          className="mt-4 max-w-md text-[0.8125rem] leading-relaxed"
-          style={{ color: "var(--foreground-muted)" }}
-        >
-          You&apos;ve completed this Orbit. Open it again to see your summary.
-        </p>
-      ) : null}
-
-      {status === "in_progress" ? (
-        <p
-          className="mt-4 max-w-md text-[0.8125rem] leading-relaxed"
-          style={{ color: "var(--foreground-muted)" }}
-        >
-          Continue when you&apos;re ready. One question at a time.
-        </p>
-      ) : null}
     </article>
   );
 }

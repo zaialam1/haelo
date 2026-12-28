@@ -52,6 +52,8 @@ export type OrbitDefinition = {
   orbitKey: string;
   title: string;
   regionKey: OrbitRegionKey;
+  /** Planet page where this scenario is offered. */
+  homePlanet: Planet;
   shortDescription: string;
   situation: string;
   openingTitle: string;

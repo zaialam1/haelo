@@ -32,7 +32,7 @@ export type OrbitReflectionForSynthesis = {
  * Shared writing rules are appended by withBrandVoice
  * (see src/lib/ai/brandVoice.ts and docs/HAELO_BRAND_VOICE.md).
  */
-const SUMMATIVE_SYSTEM_PROMPT = withBrandVoice(`You are Halo. A teenager (about 13 to 18) just answered six spoken questions about one real situation. This guided set is called an Orbit.
+const SUMMATIVE_SYSTEM_PROMPT = withBrandVoice(`You are Halo. A teenager (about 13 to 18) just answered six spoken questions about one real situation. This guided set is a scenario.
 You are writing the summary they read at the end: what became clearer across all six answers.
 
 Tone: warm but plain, specific, honest. Write like someone who listened to all six answers and is telling them what stood out. Not a therapist, not a teacher, not a cheerleader.
@@ -143,7 +143,7 @@ export async function generateOrbitSummativeAnalysis(opts: {
     })
     .join("\n\n");
 
-  const userPrompt = `Orbit title: ${opts.orbit.title}
+  const userPrompt = `Scenario title: ${opts.orbit.title}
 Situation: ${opts.orbit.situation}
 Opening: ${opts.orbit.openingBody}
 
@@ -162,7 +162,7 @@ Return JSON with this shape:
 
   const inputModeration = await moderateText(userPrompt);
   if (!inputModeration.ok || inputModeration.flagged) {
-    throw new Error("Orbit summary isn’t available right now.");
+    throw new Error("Scenario summary isn’t available right now.");
   }
 
   const response = await fetch("https://api.openai.com/v1/chat/completions", {
@@ -208,7 +208,7 @@ Return JSON with this shape:
   }
   const outputModeration = await moderateText(contentText);
   if (!outputModeration.ok || outputModeration.flagged || analysisOutputLooksUnsafe(contentText)) {
-    throw new Error("Orbit summary isn’t available right now.");
+    throw new Error("Scenario summary isn’t available right now.");
   }
 
   return {

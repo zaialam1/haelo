@@ -1,4 +1,5 @@
 import type { Planet } from "@/lib/prompts";
+import { getScenarioHomePlanet } from "./planetAssignment";
 import type {
   OrbitDefinition,
   OrbitQuestionDefinition,
@@ -74,6 +75,7 @@ export function defineOrbit(input: OrbitInput): OrbitDefinition {
     orbitKey: input.orbitKey,
     title: input.title,
     regionKey: input.regionKey,
+    homePlanet: getScenarioHomePlanet(input.orbitKey),
     shortDescription: input.shortDescription,
     situation: input.situation,
     openingTitle: input.openingTitle,

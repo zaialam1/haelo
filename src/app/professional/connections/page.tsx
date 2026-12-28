@@ -10,7 +10,7 @@ import { formatUsernameDisplay } from "@/lib/profiles/username";
 
 export const metadata: Metadata = {
   title: "Connections | Professional | Halo",
-  description: "Connect with people on Halo before recommending an Orbit.",
+  description: "Connect with people on Halo before recommending a scenario.",
 };
 
 export default async function ProfessionalConnectionsPage() {

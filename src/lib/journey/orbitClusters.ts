@@ -146,7 +146,7 @@ export function buildOrbitClusterSessions(
     const title =
       progress.orbit_title_snapshot?.trim() ||
       orbit?.title ||
-      "Completed Orbit";
+      "Completed scenario";
 
     const rawResponses = byProgress.get(progress.id) ?? [];
     const responses = orderOrbitResponses(rawResponses, progress.orbit_key).map(
@@ -194,7 +194,7 @@ export function buildOrbitClusterSessions(
       sessionId: `orbit-cluster:${progress.id}`,
       recordedAt: progress.completed_at,
       planet: "uncategorized",
-      planetLabel: "Orbit",
+      planetLabel: "Scenario",
       prompt: title,
       promptId: null,
       sessionType: null,

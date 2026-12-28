@@ -146,7 +146,7 @@ export function JourneyExperience({
               style={{ color: "var(--foreground-muted)" }}
             >
               {filter === "all"
-                ? "Complete an Orbit or a planet session to place a star in your overall Journey."
+                ? "Complete a scenario or a planet session to place a star in your overall Journey."
                 : `Practice on ${filterLabel ?? "this planet"} to add stars here, or switch back to All.`}
             </p>
           </div>

@@ -3,14 +3,9 @@ import { notFound } from "next/navigation";
 import { HomeBottomNav } from "@/components/home/HomeBottomNav";
 import { HomeNavWithRole } from "@/components/home/HomeNavWithRole";
 import { OrbitDetail } from "@/components/orbits/OrbitDetail";
-import {
-  formatOrbitDuration,
-  getOrbitByKey,
-  getOrbitPlanetSequence,
-  getOrbitPlanetsInvolved,
-} from "@/lib/orbits/catalog";
-import { getOrbitRegion } from "@/lib/orbits/regions";
+import { getOrbitByKey } from "@/lib/orbits/catalog";
 import { getUserOrbitProgress } from "@/lib/orbits/progress";
+import { listOrbitProgressSessions } from "@/lib/orbits/runtime";
 import { createClient } from "@/lib/supabase/server";
 
 type OrbitDetailPageProps = {
@@ -23,7 +18,7 @@ export async function generateMetadata({
   const { orbitKey } = await params;
   const orbit = getOrbitByKey(orbitKey);
   return {
-    title: orbit ? `${orbit.title} | Orbits | Halo` : "Orbit | Halo",
+    title: orbit ? `${orbit.title} | Halo` : "Scenario | Halo",
     description: orbit?.shortDescription,
   };
 }
@@ -33,7 +28,6 @@ export default async function OrbitDetailPage({ params }: OrbitDetailPageProps) 
   const orbit = getOrbitByKey(orbitKey);
   if (!orbit || !orbit.isActive) notFound();
 
-  const region = getOrbitRegion(orbit.regionKey);
   const supabase = await createClient();
   const {
     data: { user },
@@ -42,6 +36,13 @@ export default async function OrbitDetailPage({ params }: OrbitDetailPageProps) 
   const progress = user
     ? await getUserOrbitProgress(user.id, orbit.orbitKey)
     : null;
+  const sessions =
+    user && progress
+      ? await listOrbitProgressSessions(user.id, progress.id)
+      : [];
+  const completedQuestionKeys = sessions
+    .filter((session) => session.status === "completed" && session.orbit_question_key)
+    .map((session) => session.orbit_question_key as string);
 
   return (
     <div className="orbits-page relative min-h-dvh w-full overflow-x-hidden">
@@ -58,17 +59,14 @@ export default async function OrbitDetailPage({ params }: OrbitDetailPageProps) 
         aria-hidden="true"
       />
 
-      <HomeNavWithRole  />
+      <HomeNavWithRole />
       <main className="relative z-10 w-full pb-28 pt-16 sm:pt-20">
         <div className="mx-auto w-full max-w-4xl px-4 sm:px-8 lg:px-12">
           <OrbitDetail
             orbit={orbit}
-            regionTitle={region?.title ?? orbit.regionKey}
-            durationLabel={formatOrbitDuration(orbit)}
-            planetSequence={getOrbitPlanetSequence(orbit)}
-            planetsInvolved={getOrbitPlanetsInvolved(orbit)}
             progress={progress}
             signedIn={Boolean(user)}
+            completedQuestionKeys={completedQuestionKeys}
           />
         </div>
       </main>

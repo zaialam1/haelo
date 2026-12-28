@@ -56,7 +56,7 @@ export default function PrivacyPage() {
           <li>Speaking exercises, written reflections, and responses.</li>
           <li>AI-generated feedback and communication progress metrics.</li>
           <li>Optional self-reported comfort check-ins.</li>
-          <li>Orbit activity, Journey history, and practice progress.</li>
+          <li>Scenario activity, Journey history, and practice progress.</li>
           <li>Connections, recommendations, reports, and account preferences.</li>
           <li>
             Technical information necessary to operate, secure, and maintain the
@@ -81,7 +81,7 @@ export default function PrivacyPage() {
           <li>Help you understand changes in your communication over time.</li>
           <li>Maintain your account and practice history.</li>
           <li>Manage eligibility and parental permission.</li>
-          <li>Facilitate connections and Orbit recommendations.</li>
+          <li>Facilitate connections and scenario recommendations.</li>
           <li>
             Protect the platform, investigate reports, and address technical
             problems.
@@ -103,7 +103,7 @@ export default function PrivacyPage() {
         <p>
           A separate AI analysis process uses transcripts, exercise context, and
           available communication metrics to generate personalized feedback. This
-          process may also support recording comparisons, Orbit recommendations,
+          process may also support recording comparisons, scenario recommendations,
           and My Voice summaries. The intended default analysis model is
           gpt-6.2-sol. The analysis model does not receive the raw audio file.
         </p>
@@ -144,7 +144,7 @@ export default function PrivacyPage() {
       <LegalSection title="6. Professionals and connections">
         <p>
           Verified professional accounts can connect with users and recommend
-          relevant Orbits.
+          relevant scenarios.
         </p>
         <p>
           Connecting with a professional does not give that professional access

@@ -130,8 +130,8 @@ export function evaluateMilestones(ctx: MilestoneContext): MilestoneCandidate[] 
   if (ctx.completedOrbitCount >= 1) {
     tryPush(out, have, {
       milestoneKey: "first_orbit",
-      title: "First Orbit",
-      body: "You finished your first Orbit.",
+      title: "First scenario",
+      body: "You finished your first scenario.",
       category: "exploration",
     });
   }
@@ -139,8 +139,8 @@ export function evaluateMilestones(ctx: MilestoneContext): MilestoneCandidate[] 
   for (const region of ctx.completedRegions) {
     tryPush(out, have, {
       milestoneKey: `first_orbit_region:${region}`,
-      title: "New Orbit region",
-      body: "You finished an Orbit in a new region.",
+      title: "New scenario set",
+      body: "You finished a scenario in a new set.",
       category: "exploration",
       sourceMetadata: { region },
     });

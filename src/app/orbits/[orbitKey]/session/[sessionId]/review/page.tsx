@@ -3,7 +3,9 @@ import { notFound, redirect } from "next/navigation";
 import { OrbitProgressConstellation } from "@/components/orbits/OrbitProgressConstellation";
 import { OrbitSessionShell } from "@/components/orbits/OrbitSessionShell";
 import { SessionReviewClient } from "@/components/session/SessionReviewClient";
+import { TransitionLink } from "@/components/transitions/TransitionLink";
 import { getOrbitByKey, getOrbitQuestionByKey } from "@/lib/orbits/catalog";
+import { PLANET_LABEL } from "@/lib/orbits/ui";
 import { getSessionDetailForUser } from "@/lib/sessions/getSession";
 import { createClient } from "@/lib/supabase/server";
 
@@ -19,7 +21,7 @@ export async function generateMetadata({
   return {
     title: orbit
       ? `${orbit.title} · Review | Halo`
-      : "Orbit Review | Halo",
+      : "Scenario review | Halo",
   };
 }
 
@@ -60,15 +62,25 @@ export default async function OrbitSessionReviewPage({ params }: PageProps) {
   const completedCount = question ? question.sequenceNumber - 1 : 0;
 
   return (
-    <OrbitSessionShell planet={session.planet}>
+    <OrbitSessionShell planet={orbit.homePlanet}>
       {question ? (
         <div className="mb-6">
-          <p
-            className="text-[0.75rem] font-medium"
-            style={{ color: "var(--foreground-muted)" }}
-          >
-            {orbit.title}
-          </p>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <p
+              className="text-[0.75rem] font-medium"
+              style={{ color: "var(--foreground-muted)" }}
+            >
+              {orbit.title}
+            </p>
+            <TransitionLink
+              href={`/orbits/${orbit.orbitKey}`}
+              variant="fade"
+              className="text-[0.75rem] font-medium underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--violet)]"
+              style={{ color: "var(--violet)" }}
+            >
+              See questions
+            </TransitionLink>
+          </div>
           <div className="mt-3">
             <OrbitProgressConstellation
               current={question.sequenceNumber}
@@ -82,6 +94,7 @@ export default async function OrbitSessionReviewPage({ params }: PageProps) {
         sessionId={sessionId}
         initialSession={session}
         orbitKey={orbitKey}
+        eyebrowLabel={PLANET_LABEL[orbit.homePlanet]}
       />
     </OrbitSessionShell>
   );

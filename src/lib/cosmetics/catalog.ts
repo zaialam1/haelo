@@ -294,7 +294,7 @@ export const COSMETICS_CATALOG: readonly CosmeticDefinition[] = [
   {
     key: "orbit_spark",
     name: "Orbit Spark",
-    blurb: "A bright fleck from finishing an Orbit.",
+    blurb: "A bright fleck from finishing a scenario.",
     slotTypes: ["outer_comet", "sky"],
     price: 25,
     rarity: "rare",

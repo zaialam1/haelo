@@ -3,10 +3,7 @@ import { notFound, redirect } from "next/navigation";
 import { HomeBottomNav } from "@/components/home/HomeBottomNav";
 import { HomeNavWithRole } from "@/components/home/HomeNavWithRole";
 import { OrbitCompleteClient } from "@/components/orbits/OrbitCompleteClient";
-import {
-  getOrbitByKey,
-  getOrbitPlanetsInvolved,
-} from "@/lib/orbits/catalog";
+import { getOrbitByKey } from "@/lib/orbits/catalog";
 import { getUserOrbitProgress } from "@/lib/orbits/progress";
 import { listOrbitProgressSessions } from "@/lib/orbits/runtime";
 import { getOrbitSummativeAnalysisForProgress } from "@/lib/orbits/synthesize";
@@ -28,7 +25,7 @@ export async function generateMetadata({
   return {
     title: orbit
       ? `${orbit.title} · Complete | Halo`
-      : "Orbit Complete | Halo",
+      : "Scenario complete | Halo",
   };
 }
 
@@ -130,7 +127,6 @@ export default async function OrbitCompletePage({ params }: PageProps) {
           <OrbitCompleteClient
             orbitKey={orbit.orbitKey}
             orbitTitle={orbit.title}
-            planetsInvolved={getOrbitPlanetsInvolved(orbit)}
             analysis={analysis}
             analysisStatus={analysisStatus}
             failureMessage={failureMessage}

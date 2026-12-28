@@ -237,7 +237,7 @@ function scoreItem(
   const why =
     hits[0] ??
     (score > 0
-      ? "This Orbit covers a situation close to what you typed."
+      ? "This scenario covers a situation close to what you typed."
       : "");
   return { score, why };
 }

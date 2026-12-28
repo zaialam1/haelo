@@ -24,7 +24,7 @@ export async function generateMetadata({
   return {
     title: orbit
       ? `${orbit.title} | Recommended | Halo`
-      : "Recommended Orbit | Halo",
+      : "Recommended scenario | Halo",
   };
 }
 

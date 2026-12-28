@@ -21,7 +21,7 @@ export async function generateMetadata({
   return {
     title: orbit
       ? `${orbit.title} · Reflect | Halo`
-      : "Orbit Reflection | Halo",
+      : "Scenario | Halo",
   };
 }
 
@@ -72,7 +72,7 @@ export default async function OrbitReflectPage({ params }: PageProps) {
   );
 
   return (
-    <OrbitSessionShell planet={question.planet}>
+    <OrbitSessionShell planet={orbit.homePlanet}>
       <OrbitReflectionClient
         orbit={orbit}
         question={question}

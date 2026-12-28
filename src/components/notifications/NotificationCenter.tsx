@@ -16,12 +16,12 @@ const TYPE_COPY: Record<
     context: "Someone wants to connect with you.",
   },
   orbit_recommendation: {
-    title: "Orbit recommendation",
-    context: "An Orbit was recommended to you.",
+    title: "Scenario recommendation",
+    context: "A scenario was recommended to you.",
   },
   orbit_recommendation_reminder: {
-    title: "Orbit reminder",
-    context: "A recommended Orbit is available whenever you're ready.",
+    title: "Scenario reminder",
+    context: "A recommended scenario is available whenever you're ready.",
   },
   celestial_discovery: {
     title: "New decoration",

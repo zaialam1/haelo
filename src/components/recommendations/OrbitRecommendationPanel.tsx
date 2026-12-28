@@ -70,7 +70,7 @@ export function OrbitRecommendationPanel({
   const isReminder = notification.type === "orbit_recommendation_reminder";
   const href = notification.referenceId
     ? `/orbits/recommended/${notification.referenceId}`
-    : "/orbits";
+    : "/home";
 
   return (
     <div className="space-y-4">
@@ -82,8 +82,8 @@ export function OrbitRecommendationPanel({
           }}
         >
           {isReminder
-            ? "Orbit reminder"
-            : "An Orbit was recommended to you"}
+            ? "Scenario reminder"
+            : "A scenario was recommended to you"}
         </p>
         <button
           type="button"
@@ -106,12 +106,12 @@ export function OrbitRecommendationPanel({
                 '"opsz" 72, "SOFT" 35, "WONK" 0, "wght" 500',
             }}
           >
-            {orbitTitle ?? "A recommended Orbit"}
+            {orbitTitle ?? "A recommended scenario"}
           </p>
           <p className="text-sm leading-relaxed text-[var(--foreground-muted)]">
             {isReminder
-              ? `${orbitTitle ?? "This Orbit"} is still waiting in Recommended for you.`
-              : "Someone you’re connected with thought this Orbit might be useful."}
+              ? `${orbitTitle ?? "This scenario"} is still waiting in Recommended for you.`
+              : "Someone you’re connected with thought this scenario might be useful."}
           </p>
         </>
       )}

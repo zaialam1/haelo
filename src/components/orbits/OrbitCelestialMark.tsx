@@ -9,6 +9,7 @@ type OrbitCelestialMarkProps = {
   status?: "not_started" | "in_progress" | "completed";
   size?: "sm" | "md" | "lg";
   className?: string;
+  accent?: string;
 };
 
 export function OrbitCelestialMark({
@@ -17,9 +18,10 @@ export function OrbitCelestialMark({
   status = "not_started",
   size = "md",
   className = "",
+  accent: accentOverride,
 }: OrbitCelestialMarkProps) {
   const seed = getOrbitVisualSeed(orbitKey);
-  const accent = REGION_ACCENT[regionKey];
+  const accent = accentOverride ?? REGION_ACCENT[regionKey];
   const dim = size === "sm" ? "2.5rem" : size === "lg" ? "3.75rem" : "3.25rem";
   const core = size === "sm" ? 10 : size === "lg" ? 15 : 13;
 

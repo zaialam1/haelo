@@ -1229,6 +1229,10 @@ html.dark .journey-orbit-panel[data-open="true"] {
   background: color-mix(in srgb, var(--violet) 8%, transparent);
 }
 
+.planet-scenario-card:hover {
+  box-shadow: 0 14px 32px color-mix(in srgb, var(--violet) 16%, transparent);
+}
+
 html.dark .planet-session-row:hover {
   background: color-mix(in srgb, var(--violet) 14%, transparent);
 }

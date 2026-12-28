@@ -12,9 +12,9 @@ import {
 import { formatUsernameDisplay } from "@/lib/profiles/username";
 
 export const metadata: Metadata = {
-  title: "Recommend an Orbit | Halo",
+  title: "Recommend a scenario | Halo",
   description:
-    "Recommend a guided Orbit to someone who has accepted a connection.",
+    "Recommend a guided scenario to someone who has accepted a connection.",
 };
 
 export default async function ProfessionalRecommendPage() {
@@ -48,7 +48,7 @@ export default async function ProfessionalRecommendPage() {
               fontVariationSettings: '"opsz" 84, "SOFT" 45, "WONK" 0, "wght" 550',
             }}
           >
-            Recommend an Orbit
+            Recommend a scenario
           </h1>
           <section
             className="mt-8 rounded-2xl border px-5 py-6 text-center"
@@ -67,16 +67,16 @@ export default async function ProfessionalRecommendPage() {
               Professional access pending
             </h2>
             <p className="mt-3 text-sm leading-relaxed text-[var(--foreground-muted)]">
-              Recommending Orbits becomes available once your professional
-              account is verified. You can still explore Orbits in Personal Mode.
+              Recommending scenarios becomes available once your professional
+              account is verified. You can still explore scenarios in Personal Mode.
             </p>
             <TransitionLink
-              href="/orbits"
+              href="/home"
               variant="fade"
               className="mt-5 inline-flex rounded-full border px-5 py-2.5 text-sm font-semibold text-[var(--violet)]"
               style={{ borderColor: "var(--hairline)" }}
             >
-              Explore Orbits
+              Explore planets
             </TransitionLink>
           </section>
         </main>
@@ -105,7 +105,7 @@ export default async function ProfessionalRecommendPage() {
             fontVariationSettings: '"opsz" 84, "SOFT" 45, "WONK" 0, "wght" 550',
           }}
         >
-          Recommend an Orbit
+          Recommend a scenario
         </h1>
         <p className="mx-auto mt-2 max-w-md text-center text-sm leading-relaxed text-[var(--foreground-muted)]">
           Choose something that could help someone practice what they&rsquo;re

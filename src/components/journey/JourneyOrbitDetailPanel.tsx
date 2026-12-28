@@ -90,7 +90,7 @@ function OrbitMiniConstellation({
         className="text-[0.9375rem] leading-relaxed"
         style={{ color: "var(--foreground-muted)" }}
       >
-        Individual sessions from this Orbit could not be loaded.
+        Individual sessions from this scenario could not be loaded.
       </p>
     );
   }
@@ -215,14 +215,14 @@ function SummativeBlock({
   const showPending = localStatus === "pending" || pending;
 
   return (
-    <PanelSection title="Orbit summary">
+    <PanelSection title="Scenario summary">
       {showPending ? (
         <p
           className="text-[0.9375rem] leading-relaxed"
           style={{ color: "var(--foreground-muted)" }}
           aria-live="polite"
         >
-          Still building your Orbit summary…
+          Still building your summary…
         </p>
       ) : null}
 
@@ -235,7 +235,7 @@ function SummativeBlock({
             role="alert"
           >
             {localFailure ||
-              "The Orbit summary isn’t available yet. You can try again."}
+              "The summary isn’t available yet. You can try again."}
           </p>
           <button
             type="button"
@@ -316,7 +316,7 @@ export function JourneyOrbitDetailPanel({
     }
   }, [open, cluster?.sessionId, selectedResponse?.sessionId]);
 
-  const title = cluster?.orbitTitle ?? cluster?.prompt ?? "Orbit";
+  const title = cluster?.orbitTitle ?? cluster?.prompt ?? "Scenario";
   const started = formatDate(cluster?.orbitStartedAt);
   const completed = formatDate(
     cluster?.orbitCompletedAt ?? cluster?.recordedAt,
@@ -363,17 +363,7 @@ export function JourneyOrbitDetailPanel({
                   className="text-[0.6875rem] font-semibold tracking-[0.14em] uppercase"
                   style={{ color: "var(--gold)" }}
                 >
-                  Orbit
-                  {cluster.orbitRegionTitle ? (
-                    <>
-                      <span className="mx-2 opacity-40" aria-hidden="true">
-                        ·
-                      </span>
-                      <span style={{ color: "var(--foreground-muted)" }}>
-                        {cluster.orbitRegionTitle}
-                      </span>
-                    </>
-                  ) : null}
+                  Scenario
                 </p>
                 <h2
                   id={titleId}
@@ -392,7 +382,7 @@ export function JourneyOrbitDetailPanel({
                 onClick={onClose}
                 className="journey-btn journey-btn-ghost rounded-full px-2.5 py-1 text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--violet)]"
                 style={{ color: "var(--foreground-muted)" }}
-                aria-label="Close Orbit details"
+                aria-label="Close scenario details"
               >
                 Close
               </button>
@@ -482,7 +472,7 @@ export function JourneyOrbitDetailPanel({
                         color: "var(--foreground)",
                       }}
                     >
-                      Open Orbit complete page
+                      Open scenario summary
                     </TransitionLink>
                   </div>
                 ) : null}

@@ -90,7 +90,7 @@ export function orbitSessionFlow(opts: {
   return {
     source: "orbit",
     exitHref: `/orbits/${orbitKey}`,
-    exitLabel: "Leave Orbit",
+    exitLabel: "Leave scenario",
     reviewHref: (sessionId) =>
       `/orbits/${orbitKey}/session/${sessionId}/review`,
     retryHref: (sessionId) =>
@@ -99,7 +99,7 @@ export function orbitSessionFlow(opts: {
       `/orbits/${orbitKey}/session/${sessionId}/compare`,
     // Resume engine decides next question vs synthesis.
     afterCompleteHref: () => `/orbits/${orbitKey}/reflect`,
-    finishLabel: "Continue Orbit",
+    finishLabel: "Continue",
     lookLaterLabel: "Read feedback later",
     reviewTitle: "Your answer",
     completeTitle: "Answer saved",

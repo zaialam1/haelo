@@ -41,6 +41,10 @@ export async function beginOrbitAction(formData: FormData) {
   const progress = await startOrResumeOrbit(user.id, orbitKey);
   revalidatePath("/orbits");
   revalidatePath(`/orbits/${orbitKey}`);
+  revalidatePath("/express");
+  revalidatePath("/stand");
+  revalidatePath("/connect");
+  revalidatePath("/explore");
 
   if (progress.status === "completed") {
     redirect(`/orbits/${orbitKey}/complete`);

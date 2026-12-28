@@ -76,10 +76,10 @@ function nodeAriaLabel(n: JourneyNode): string {
   if (variant === "orbit_cluster") {
     const count = n.orbitResponses?.length ?? 6;
     const title = n.orbitTitle ?? n.prompt;
-    return `${title} Orbit, completed ${longDate(n.recordedAt)}, ${count} sessions.`;
+    return `${title} scenario, completed ${longDate(n.recordedAt)}, ${count} sessions.`;
   }
   if (variant === "orbit") {
-    return `${n.planetLabel} Orbit session on ${shortDate(n.recordedAt)}: ${truncate(n.prompt, 60)}`;
+    return `${n.planetLabel} scenario session on ${shortDate(n.recordedAt)}: ${truncate(n.prompt, 60)}`;
   }
   return `${n.planetLabel} session on ${shortDate(n.recordedAt)}: ${truncate(n.prompt, 60)}`;
 }
@@ -646,7 +646,7 @@ export function JourneyConstellation({
                   className="text-[0.625rem] font-semibold tracking-[0.1em] uppercase"
                   style={{ color: "var(--gold)" }}
                 >
-                  Orbit
+                  Scenario
                   <span className="mx-1.5 opacity-40">·</span>
                   <span style={{ color: "var(--foreground-muted)" }}>
                     {shortDate(hovered.recordedAt)}
@@ -684,7 +684,7 @@ export function JourneyConstellation({
                     <>
                       <span className="mx-1.5 opacity-40">·</span>
                       <span style={{ color: "var(--foreground-muted)" }}>
-                        Orbit
+                        Scenario
                       </span>
                     </>
                   ) : null}
