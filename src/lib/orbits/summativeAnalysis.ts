@@ -4,6 +4,7 @@
  */
 
 import {
+  buildOpenAIChatCompletionBody,
   getOpenAIAnalysisModel,
   getOpenAIApiKey,
 } from "@/lib/openai";
@@ -12,6 +13,12 @@ import type { OrbitDefinition } from "@/lib/orbits/types";
 import type { OrbitSummativeAnalysisContent } from "@/lib/orbits/types";
 import { PLANET_LABEL } from "@/lib/orbits/ui";
 import { getAnalysisProviderStatus } from "@/lib/sessions/analysisProvider";
+import {
+  analysisOutputLooksUnsafe,
+  moderateText,
+  withSafetyIdentifier,
+  YOUTH_SAFETY_PROMPT_RULES,
+} from "@/lib/openaiSafety";
 
 export type OrbitReflectionForSynthesis = {
   sequenceNumber: number;
@@ -30,7 +37,7 @@ You are writing the summary they read at the end: what became clearer across all
 
 Tone: warm but plain, specific, honest. Write like someone who listened to all six answers and is telling them what stood out. Not a therapist, not a teacher, not a cheerleader.
 
-Focus on: what became clearer across the whole set. This is NOT a second pass of individual-response coaching.
+Focus on: what they articulated more clearly, themes they returned to, changes in perspective they explicitly expressed, communication skills they practiced, and exercises worth revisiting. This is NOT a second pass of individual-response coaching.
 
 Rules:
 - Base every claim on the transcripts and context provided. Do not invent quotes or facts.
@@ -98,6 +105,7 @@ function parseSummativeJson(raw: string): OrbitSummativeAnalysisContent {
 export async function generateOrbitSummativeAnalysis(opts: {
   orbit: OrbitDefinition;
   reflections: OrbitReflectionForSynthesis[];
+  userId?: string | null;
 }): Promise<{
   content: OrbitSummativeAnalysisContent;
   modelMetadata: Record<string, unknown>;
@@ -152,21 +160,33 @@ Return JSON with this shape:
   "practicePrompt": string | null
 }`;
 
+  const inputModeration = await moderateText(userPrompt);
+  if (!inputModeration.ok || inputModeration.flagged) {
+    throw new Error("Orbit summary isn’t available right now.");
+  }
+
   const response = await fetch("https://api.openai.com/v1/chat/completions", {
     method: "POST",
     headers: {
       Authorization: `Bearer ${apiKey}`,
       "Content-Type": "application/json",
     },
-    body: JSON.stringify({
-      model,
-      temperature: 0.5,
-      response_format: { type: "json_object" },
-      messages: [
-        { role: "system", content: SUMMATIVE_SYSTEM_PROMPT },
-        { role: "user", content: userPrompt },
-      ],
-    }),
+    body: JSON.stringify(
+      withSafetyIdentifier(
+        buildOpenAIChatCompletionBody({
+          model,
+          temperature: 0.5,
+          messages: [
+            {
+              role: "system",
+              content: `${SUMMATIVE_SYSTEM_PROMPT}\n\n${YOUTH_SAFETY_PROMPT_RULES}`,
+            },
+            { role: "user", content: userPrompt },
+          ],
+        }),
+        opts.userId,
+      ),
+    ),
   });
 
   if (!response.ok) {
@@ -185,6 +205,10 @@ Return JSON with this shape:
   const contentText = payload.choices?.[0]?.message?.content;
   if (!contentText) {
     throw new Error("OpenAI returned an empty summative analysis.");
+  }
+  const outputModeration = await moderateText(contentText);
+  if (!outputModeration.ok || outputModeration.flagged || analysisOutputLooksUnsafe(contentText)) {
+    throw new Error("Orbit summary isn’t available right now.");
   }
 
   return {

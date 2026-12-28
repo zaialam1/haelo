@@ -96,7 +96,7 @@ Walk in as yourself, not as a version you invented for the room.`,
         planet: "stand",
         prompt:
           "What part of yourself do you not want to shrink just to fit in?",
-        explanation: "You shouldn't have to disappear to belong.",
+        explanation: "You don't have to disappear to belong.",
       },
     ],
   }),

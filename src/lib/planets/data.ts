@@ -31,7 +31,22 @@ const GROWTH_LIMIT = 3;
 const REFLECTION_SELECT =
   "id, user_id, topic_id, subtopic_id, prompt_text, recorded_at, audio_url, transcript, duration_seconds, confidence, meaningfulness, growth_signal, stood_out, voice_notes, theme_label, created_at, question_id, session_type, session_id, question_ids, prompt_texts, question_timestamps";
 
-const SESSION_SELECT = `
+const SESSION_ATTEMPTS_SELECT = `
+  session_attempts (
+    id,
+    session_id,
+    attempt_number,
+    storage_path,
+    mime_type,
+    file_size_bytes,
+    duration_seconds,
+    transcript,
+    transcript_status,
+    created_at
+  )
+`;
+
+const SESSION_SELECT_CORE = `
   id,
   user_id,
   planet,
@@ -50,18 +65,36 @@ const SESSION_SELECT = `
   analysis_status,
   created_at,
   completed_at,
-  session_attempts (
+  ${SESSION_ATTEMPTS_SELECT}
+`;
+
+const SESSION_SELECT = `
+  ${SESSION_SELECT_CORE},
+  session_analyses (
     id,
     session_id,
-    attempt_number,
-    storage_path,
-    mime_type,
-    file_size_bytes,
-    duration_seconds,
-    transcript,
-    transcript_status,
-    created_at
-  ),
+    status,
+    strength_title,
+    strength_description,
+    observation_title,
+    observation_description,
+    content_title,
+    content_description,
+    delivery_title,
+    delivery_description,
+    analysis_schema_version,
+    safety_flag,
+    evidence,
+    experiment_title,
+    experiment_instruction,
+    comparison_observation,
+    created_at,
+    completed_at
+  )
+`;
+
+const SESSION_SELECT_WITHOUT_NEW_ANALYSIS = `
+  ${SESSION_SELECT_CORE},
   session_analyses (
     id,
     session_id,
@@ -170,6 +203,9 @@ function mapInProgressPracticeSessions(
       haloObservation: null,
       analysisStrength: analysis?.strength ?? null,
       analysisObservation: analysis?.observation ?? null,
+      analysisContent: analysis?.content ?? analysis?.observation ?? null,
+      analysisDelivery: analysis?.delivery ?? null,
+      analysisSchemaVersion: analysis?.analysisSchemaVersion ?? null,
       analysisEvidence: analysis?.evidence ?? null,
       analysisExperiment: analysis?.experiment ?? null,
       voiceNotes: [],
@@ -226,12 +262,27 @@ async function getPlanetPracticeSessions(
     .order("created_at", { ascending: false })
     .limit(40);
 
-  if (error) {
-    console.error("[planet] sessions fetch failed:", error.message);
-    return [];
+  if (!error) {
+    return (data ?? []) as SessionWithAttempts[];
   }
 
-  return (data ?? []) as SessionWithAttempts[];
+  if (/content_title|delivery_title|analysis_schema_version|safety_flag/i.test(error.message)) {
+    const fallback = await supabase
+      .from("sessions")
+      .select(SESSION_SELECT_WITHOUT_NEW_ANALYSIS)
+      .eq("user_id", userId)
+      .eq("planet", planetId)
+      .order("created_at", { ascending: false })
+      .limit(40);
+    if (fallback.error) {
+      console.error("[planet] sessions fetch failed:", fallback.error.message);
+      return [];
+    }
+    return (fallback.data ?? []) as SessionWithAttempts[];
+  }
+
+  console.error("[planet] sessions fetch failed:", error.message);
+  return [];
 }
 
 async function getPlanetReflections(

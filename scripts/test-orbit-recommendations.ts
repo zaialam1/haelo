@@ -25,11 +25,11 @@ function testLimits() {
 
 function testOrbitCatalogReusable() {
   const orbits = getActiveOrbits();
-  assert.equal(orbits.length, 40);
+  assert.equal(orbits.length, 50);
   const sample = orbits[0];
   assert.ok(getOrbitByKey(sample.orbitKey));
   assert.ok(sample.version >= 1);
-  console.log("ok: canonical 40 Orbits reusable for recommend UI");
+  console.log("ok: canonical 50 Orbits reusable for recommend UI");
 }
 
 function main() {

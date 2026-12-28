@@ -182,7 +182,10 @@ async function regenerateAndPersist(
   history: Awaited<ReturnType<typeof gatherMyVoiceHistory>>,
 ): Promise<UserVoiceSummaryRow | null> {
   if (!history.synthesisInput) return null;
-  const generated = await generateMyVoiceSummaryContent(history.synthesisInput);
+  const generated = await generateMyVoiceSummaryContent(
+    history.synthesisInput,
+    userId,
+  );
   return upsertOwnVoiceSummary({
     userId,
     content: generated.content,

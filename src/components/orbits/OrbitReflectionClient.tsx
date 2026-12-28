@@ -31,33 +31,6 @@ export function OrbitReflectionClient({
     orbitVersion: progress.orbit_version || orbit.version,
   });
 
-  // #region agent log
-  fetch("http://127.0.0.1:7260/ingest/327a9bfd-1a4e-4e3a-9bbf-2eff52fa2f90", {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      "X-Debug-Session-Id": "965f52",
-    },
-    body: JSON.stringify({
-      sessionId: "965f52",
-      runId: "post-fix",
-      hypothesisId: "A",
-      location: "OrbitReflectionClient.tsx:render",
-      message: "OrbitReflectionClient building flow for RecordingSession",
-      data: {
-        hasUseClientDirective: true,
-        flowSource: flow.source,
-        reviewHrefType: typeof flow.reviewHref,
-        retryHrefType: typeof flow.retryHref,
-        afterCompleteHrefType: typeof flow.afterCompleteHref,
-        orbitKey: orbit.orbitKey,
-        questionKey: question.questionKey,
-      },
-      timestamp: Date.now(),
-    }),
-  }).catch(() => {});
-  // #endregion
-
   return (
     <RecordingSession
       planet={question.planet}

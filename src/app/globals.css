@@ -474,10 +474,31 @@ html.dark .universe-nebula-constellations {
   opacity: 0.92;
 }
 
+.cosmetic-companion {
+  animation: cosmetic-breathe 3.8s ease-in-out infinite;
+  transform-origin: center;
+}
+
+@keyframes cosmetic-breathe {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-1.5px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cosmetic-companion {
+    animation: none;
+  }
+}
+
 .home-utility-panel {
   position: absolute;
-  top: 0;
-  left: calc(100% + 0.65rem);
+  top: calc(100% + 0.55rem);
+  left: 0;
   z-index: 60;
   width: min(17.5rem, calc(100vw - 5.5rem));
   border-radius: 0.875rem;
@@ -2252,5 +2273,77 @@ a.professional-home__activity-card:hover {
   .weekly-constellation * ,
   .celestial-decoration {
     animation: none !important;
+  }
+}
+
+.halo-btn:active:not(:disabled):not([aria-disabled="true"]),
+button:active:not(:disabled):not([aria-disabled="true"]) {
+  transform: scale(0.985);
+  opacity: 0.9;
+}
+
+.halo-processing {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+}
+
+.halo-processing-orbit {
+  position: relative;
+  width: 1.35rem;
+  height: 1.35rem;
+  flex: 0 0 auto;
+}
+
+.halo-processing-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  border: 1.5px solid color-mix(in srgb, var(--violet) 35%, transparent);
+}
+
+.halo-processing-dot {
+  position: absolute;
+  top: -0.12rem;
+  left: 50%;
+  width: 0.38rem;
+  height: 0.38rem;
+  margin-left: -0.19rem;
+  border-radius: 999px;
+  background: var(--gold);
+  transform-origin: 0.19rem 0.8rem;
+  animation: halo-orbit 1.6s linear infinite;
+}
+
+.halo-skeleton {
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--violet) 8%, var(--surface)) 0%,
+    color-mix(in srgb, var(--gold) 16%, var(--surface)) 50%,
+    color-mix(in srgb, var(--violet) 8%, var(--surface)) 100%
+  );
+  background-size: 200% 100%;
+  animation: halo-skeleton 1.4s ease-in-out infinite;
+}
+
+@keyframes halo-orbit {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes halo-skeleton {
+  0% {
+    background-position: 100% 0;
+  }
+  100% {
+    background-position: -100% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .halo-processing-dot,
+  .halo-skeleton {
+    animation: none;
   }
 }

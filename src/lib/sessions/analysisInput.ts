@@ -1,4 +1,5 @@
 import type { Planet } from "@/lib/prompts";
+import { getPromptById, snapshotMatchesCurrentPrompt } from "@/lib/prompts";
 import type { SessionSource } from "@/lib/sessions/types";
 import {
   deriveSpeechMetrics,
@@ -7,24 +8,33 @@ import {
 
 /**
  * Acoustic / prosody features from the recording itself.
- *
- * Currently unused: Whisper returns plain text only, and the analysis LLM
- * does not receive the audio file. Keep this shape so richer delivery analysis
- * can be added later without rewriting the prompt contract.
+ * Populated by on-device analysis when reliable. Never invented.
  */
 export type AcousticMetrics =
   | {
       available: false;
       reason: string;
+      algorithmVersion?: string;
+      durationSeconds?: number;
+      quality?: "high" | "medium" | "low";
     }
   | {
       available: true;
-      /** Reserved fields — populate only when truly computed. */
+      algorithmVersion?: string;
+      quality?: "high" | "medium" | "low";
+      durationSeconds?: number;
+      speechDurationSeconds?: number;
+      silenceDurationSeconds?: number;
       averagePauseMs?: number;
       pauseCount?: number;
+      longPauseCount?: number;
+      speakingRateVariation?: number;
       pitchVariation?: number;
       energyVariation?: number;
+      volumeVariation?: number;
       volumeConsistency?: number;
+      deliveryShift?: number;
+      notes?: string[];
     };
 
 export type OrbitAnalysisContext = {
@@ -37,6 +47,10 @@ export type AnalysisQuestionContext = {
   sourceType: SessionSource;
   promptId?: string | null;
   orbit?: OrbitAnalysisContext | null;
+  promptFormat?: string | null;
+  psychologicalObjective?: string | null;
+  communicationTask?: string | null;
+  topicTags?: readonly string[] | null;
 };
 
 /**
@@ -51,8 +65,15 @@ export type SessionAnalysisInput = {
   sourceType: SessionSource;
   attemptNumber: number;
   priorTranscript?: string | null;
+  priorFeedback?: {
+    strength?: { title: string; description: string } | null;
+    content?: { title: string; description: string } | null;
+    delivery?: { title: string; description: string } | null;
+    experiment?: { title: string; instruction: string } | null;
+  } | null;
   speechMetrics: SpeechMetrics | null;
   acousticMetrics: AcousticMetrics;
+  priorAcousticMetrics?: AcousticMetrics | null;
   questionContext: AnalysisQuestionContext;
   durationSeconds?: number | null;
 };
@@ -65,15 +86,23 @@ export type BuildSessionAnalysisInputArgs = {
   sourceType: SessionSource;
   attemptNumber: number;
   priorTranscript?: string | null;
+  priorFeedback?: SessionAnalysisInput["priorFeedback"];
   durationSeconds?: number | null;
   promptId?: string | null;
   orbit?: OrbitAnalysisContext | null;
+  acousticMetrics?: AcousticMetrics | null;
+  priorAcousticMetrics?: AcousticMetrics | null;
 };
 
 export function unavailableAcousticMetrics(
-  reason = "No acoustic analysis is computed yet. The model receives transcript-derived speech metrics only, not the recording.",
+  reason = "No acoustic analysis is available for this recording.",
 ): AcousticMetrics {
   return { available: false, reason };
+}
+
+function promptMeta(promptId?: string | null) {
+  if (!promptId) return null;
+  return getPromptById(promptId) ?? null;
 }
 
 /**
@@ -86,6 +115,9 @@ export function buildSessionAnalysisInput(
   const speechMetrics = transcript
     ? deriveSpeechMetrics(transcript, args.durationSeconds)
     : null;
+  const meta = snapshotMatchesCurrentPrompt(args.promptId, args.promptText)
+    ? promptMeta(args.promptId)
+    : null;
 
   return {
     sessionId: args.sessionId,
@@ -95,12 +127,18 @@ export function buildSessionAnalysisInput(
     sourceType: args.sourceType,
     attemptNumber: args.attemptNumber,
     priorTranscript: args.priorTranscript?.trim() || undefined,
+    priorFeedback: args.priorFeedback ?? null,
     speechMetrics,
-    acousticMetrics: unavailableAcousticMetrics(),
+    acousticMetrics: args.acousticMetrics ?? unavailableAcousticMetrics(),
+    priorAcousticMetrics: args.priorAcousticMetrics ?? null,
     questionContext: {
       sourceType: args.sourceType,
       promptId: args.promptId ?? null,
       orbit: args.orbit ?? null,
+      promptFormat: meta?.format ?? null,
+      psychologicalObjective: meta?.psychologicalObjective ?? null,
+      communicationTask: meta?.communicationTask ?? null,
+      topicTags: meta?.topicTags ?? null,
     },
     durationSeconds: args.durationSeconds ?? null,
   };

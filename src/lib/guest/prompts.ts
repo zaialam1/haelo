@@ -40,10 +40,14 @@ export function rememberGuestPromptId(promptId: string): void {
 export function pickGuestPrompt(options?: {
   preferPlanet?: Planet;
   recentPromptIds?: string[];
+  excludePromptId?: string;
   random?: () => number;
 }): HaloPrompt {
   const random = options?.random ?? Math.random;
-  const recent = options?.recentPromptIds ?? readRecentPromptIds();
+  const recent = [
+    ...(options?.recentPromptIds ?? readRecentPromptIds()),
+    ...(options?.excludePromptId ? [options.excludePromptId] : []),
+  ];
 
   const planetOrder: Planet[] = options?.preferPlanet
     ? [
@@ -59,6 +63,7 @@ export function pickGuestPrompt(options?: {
       firstSession: true,
       preferredDepth: "lighter",
       recentPromptIds: recent,
+      excludePromptId: options?.excludePromptId,
       random,
     });
     if (prompt) return prompt;
@@ -69,6 +74,7 @@ export function pickGuestPrompt(options?: {
     planet: "express",
     planetLevel: 1,
     firstSession: true,
+    excludePromptId: options?.excludePromptId,
     random,
   });
   if (!fallback) {

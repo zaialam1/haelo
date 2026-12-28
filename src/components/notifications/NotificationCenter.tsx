@@ -21,7 +21,7 @@ const TYPE_COPY: Record<
   },
   orbit_recommendation_reminder: {
     title: "Orbit reminder",
-    context: "A recommended Orbit is still waiting.",
+    context: "A recommended Orbit is available whenever you're ready.",
   },
   celestial_discovery: {
     title: "New decoration",

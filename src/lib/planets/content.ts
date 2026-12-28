@@ -46,9 +46,9 @@ export const PLANET_PAGES: Record<VoicePlanetId, PlanetPageContent> = {
   express: {
     id: "express",
     label: "Express",
-    shortLine: "Put what's in your head into words.",
+    shortLine: "Put what you think and feel into words.",
     tryThis:
-      "What's something you've been thinking about lately but haven't really said out loud?",
+      "Someone asks why a particular song means so much to you. Explain it.",
     sessionCta: "Start Express session",
     sessionHref: "/session/express",
     growth: [],
@@ -63,9 +63,9 @@ export const PLANET_PAGES: Record<VoicePlanetId, PlanetPageContent> = {
   stand: {
     id: "stand",
     label: "Stand",
-    shortLine: "Say what you think without backing down.",
+    shortLine: "Trust yourself and speak up for what matters.",
     tryThis:
-      "Someone disagrees with an opinion you care about. Explain what you think without apologizing for having the opinion.",
+      "Your friends want to do something you don't want to do. Explain your decision.",
     sessionCta: "Start Stand session",
     sessionHref: "/session/stand",
     growth: [],
@@ -80,9 +80,9 @@ export const PLANET_PAGES: Record<VoicePlanetId, PlanetPageContent> = {
   connect: {
     id: "connect",
     label: "Connect",
-    shortLine: "Say it so the other person gets it.",
+    shortLine: "Feel more comfortable connecting with others.",
     tryThis:
-      "A friend did something that bothered you. What would you want to say to them?",
+      "You arrive at a party where you barely know anyone. Start a conversation.",
     sessionCta: "Start Connect session",
     sessionHref: "/session/connect",
     growth: [],
@@ -97,8 +97,9 @@ export const PLANET_PAGES: Record<VoicePlanetId, PlanetPageContent> = {
   explore: {
     id: "explore",
     label: "Explore",
-    shortLine: "Think out loud and see where you land.",
-    tryThis: "What's something you've changed your mind about recently?",
+    shortLine: "Understand yourself and the way you think.",
+    tryThis:
+      "You see photos of friends hanging out without you. Talk through what you might assume, and what else could explain it.",
     sessionCta: "Start Explore session",
     sessionHref: "/session/explore",
     growth: [],

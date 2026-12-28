@@ -15,6 +15,7 @@ export function agentLog(payload: {
     data: payload.data ?? {},
     timestamp: Date.now(),
   };
+  if (process.env.NODE_ENV === "production") return;
   // Also mirror to console for Next browser terminal capture
   console.log("[agent-debug]", body.message, body.data);
   fetch("/api/debug-log", {

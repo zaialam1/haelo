@@ -176,7 +176,6 @@ export function SignupForm() {
       } else {
         router.push(href);
       }
-      router.refresh();
     }
 
     try {
@@ -312,7 +311,12 @@ export function SignupForm() {
     !submitting && usernameAvailability === "available";
 
   return (
-    <form className="flex flex-col gap-5" onSubmit={onSubmit} noValidate>
+    <form
+      className="flex flex-col gap-5"
+      method="post"
+      onSubmit={onSubmit}
+      noValidate
+    >
       <div>
         <h1
           className="font-[family-name:var(--font-fraunces)] text-[1.85rem] leading-tight text-[var(--foreground)] sm:text-[2rem]"

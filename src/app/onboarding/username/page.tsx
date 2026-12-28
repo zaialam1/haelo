@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { AuthShell } from "@/components/auth/AuthShell";
 import { UsernameSetupForm } from "@/components/onboarding/UsernameSetupForm";
+import { claimPendingUsernameFromMetadataAction } from "@/lib/profiles/actions";
 import { ensureOwnProfile } from "@/lib/profiles/data";
 import { createClient } from "@/lib/supabase/server";
 
@@ -20,6 +21,7 @@ export default async function UsernameOnboardingPage() {
     redirect("/login?next=/onboarding/username");
   }
 
+  await claimPendingUsernameFromMetadataAction();
   const profile = await ensureOwnProfile();
   if (profile?.usernameNormalized) {
     redirect("/home");

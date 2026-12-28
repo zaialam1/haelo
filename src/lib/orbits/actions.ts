@@ -15,6 +15,7 @@ import {
 } from "@/lib/orbits/search";
 import { ensureOrbitSummativeAnalysis } from "@/lib/orbits/synthesize";
 import type { OrbitSummativeAnalysisContent } from "@/lib/orbits/types";
+import { requirePracticeEligible } from "@/lib/eligibility/server";
 import { createClient } from "@/lib/supabase/server";
 
 export async function beginOrbitAction(formData: FormData) {
@@ -106,8 +107,15 @@ export async function searchOrbitsAction(
     data: { user },
   } = await supabase.auth.getUser();
 
+  if (user) {
+    const eligibility = await requirePracticeEligible();
+    if (!eligibility.ok) {
+      return { matches: [], usedFallback: false, emptyReason: "no_match" };
+    }
+  }
+
   const items = await buildOrbitList({ userId: user?.id ?? null });
-  const result = await searchOrbits(query, items);
+  const result = await searchOrbits(query, items, user?.id ?? null);
 
   if (user && query.trim()) {
     const regionKeys = Array.from(

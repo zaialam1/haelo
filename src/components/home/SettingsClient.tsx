@@ -524,9 +524,10 @@ export function SettingsClient({
                 style={{ color: "var(--foreground-muted)" }}
               >
                 When Halo analyzes a reflection, it receives your transcript
-                and a few delivery signals (like pace). It never receives your
-                raw audio file for analysis, and it never shares that analysis
-                with connections.
+                and derived speaking signals, including pace and optional
+                on-device acoustic stats. It never receives your raw audio
+                file for analysis, and it never shares that analysis or
+                optional comfort check-ins with connections.
               </p>
               <p
                 className="mt-3 text-sm leading-relaxed"

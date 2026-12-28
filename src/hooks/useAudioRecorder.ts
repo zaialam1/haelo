@@ -52,6 +52,8 @@ export type UseAudioRecorderResult = {
   countdownValue: number | null;
   /** Live / final transcript from Web Speech when the browser supports it. */
   transcript: string;
+  /** Recent microphone amplitude samples, 0–1, fixed visual window. */
+  levels: number[];
   startRecording: () => Promise<void>;
   stopRecording: () => void;
   retake: () => void;
@@ -137,6 +139,7 @@ export function useAudioRecorder(
   const [objectUrl, setObjectUrl] = useState<string | null>(null);
   const [countdownValue, setCountdownValue] = useState<number | null>(null);
   const [transcript, setTranscript] = useState("");
+  const [levels, setLevels] = useState<number[]>([]);
 
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
@@ -152,6 +155,12 @@ export function useAudioRecorder(
   const finalTranscriptRef = useRef("");
   const interimTranscriptRef = useRef("");
   const keepRecognitionAliveRef = useRef(false);
+  const audioContextRef = useRef<AudioContext | null>(null);
+  const analyserRef = useRef<AnalyserNode | null>(null);
+  const meterTimerRef = useRef<number | null>(null);
+  const meterPeakRef = useRef(0.08);
+  const meterSmoothRef = useRef(0.08);
+  const levelsRef = useRef<number[]>([]);
 
   useEffect(() => {
     maxSecondsRef.current = maxSeconds;
@@ -165,10 +174,72 @@ export function useAudioRecorder(
     setObjectUrl(null);
   }, []);
 
+  const stopMeter = useCallback(() => {
+    if (meterTimerRef.current != null) {
+      window.clearInterval(meterTimerRef.current);
+      meterTimerRef.current = null;
+    }
+    analyserRef.current = null;
+    const ctx = audioContextRef.current;
+    audioContextRef.current = null;
+    if (ctx && ctx.state !== "closed") {
+      void ctx.close().catch(() => {});
+    }
+    meterPeakRef.current = 0.08;
+    meterSmoothRef.current = 0.08;
+    levelsRef.current = [];
+    setLevels([]);
+  }, []);
+
   const stopTracks = useCallback(() => {
+    stopMeter();
     streamRef.current?.getTracks().forEach((t) => t.stop());
     streamRef.current = null;
-  }, []);
+  }, [stopMeter]);
+
+  const startMeter = useCallback((stream: MediaStream) => {
+    stopMeter();
+    const AudioCtx =
+      window.AudioContext ||
+      (window as unknown as { webkitAudioContext?: typeof AudioContext })
+        .webkitAudioContext;
+    if (!AudioCtx) return;
+
+    const ctx = new AudioCtx();
+    const source = ctx.createMediaStreamSource(stream);
+    const analyser = ctx.createAnalyser();
+    analyser.fftSize = 1024;
+    analyser.smoothingTimeConstant = 0.35;
+    source.connect(analyser);
+    audioContextRef.current = ctx;
+    analyserRef.current = analyser;
+    if (ctx.state === "suspended") {
+      void ctx.resume().catch(() => {});
+    }
+
+    const timeData = new Uint8Array(analyser.fftSize);
+    meterTimerRef.current = window.setInterval(() => {
+      const node = analyserRef.current;
+      if (!node) return;
+      node.getByteTimeDomainData(timeData);
+      let sum = 0;
+      for (let i = 0; i < timeData.length; i += 1) {
+        const centered = (timeData[i]! - 128) / 128;
+        sum += centered * centered;
+      }
+      const rms = Math.sqrt(sum / timeData.length);
+      const silenceFloor = 0.018;
+      const voiced = rms < silenceFloor ? 0 : rms;
+      meterPeakRef.current = Math.max(voiced, meterPeakRef.current * 0.985, 0.08);
+      const normalized = Math.min(1, voiced / meterPeakRef.current);
+      meterSmoothRef.current =
+        meterSmoothRef.current * 0.45 + normalized * 0.55;
+      const sample = Math.max(0.08, meterSmoothRef.current);
+      const next = [...levelsRef.current, sample].slice(-48);
+      levelsRef.current = next;
+      setLevels(next);
+    }, 50);
+  }, [stopMeter]);
 
   const stopSpeechRecognition = useCallback(() => {
     keepRecognitionAliveRef.current = false;
@@ -501,6 +572,7 @@ export function useAudioRecorder(
         return;
       }
       streamRef.current = stream;
+      startMeter(stream);
       await waitForMicReady(stream);
       if (generation !== startGenerationRef.current) {
         stopTracks();
@@ -540,6 +612,7 @@ export function useAudioRecorder(
     cleanupRecorder,
     countdownSeconds,
     revokeObjectUrl,
+    startMeter,
     startRecorderFromOpenStream,
   ]);
 
@@ -586,6 +659,7 @@ export function useAudioRecorder(
     objectUrl,
     countdownValue,
     transcript,
+    levels,
     startRecording,
     stopRecording,
     retake,

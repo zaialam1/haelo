@@ -79,6 +79,11 @@ const GENERIC_PHRASES: readonly string[] = [
   "what does authenticity mean",
   "mixed feelings are normal",
   "fear is information",
+  "practice saying it out loud",
+  "private voice practice for teens",
+  "talking gets easier with practice",
+  "four kinds of talking",
+  "four kinds of practice",
 ];
 
 const EM_DASH_PATTERNS: readonly RegExp[] = [

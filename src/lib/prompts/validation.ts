@@ -5,9 +5,10 @@ import type {
   Planet,
   PromptChallenge,
   PromptDepth,
+  PromptFormat,
   PromptSkill,
 } from "./types";
-import { PLANETS, SKILLS_BY_PLANET } from "./types";
+import { PLANETS, PROMPT_FORMATS, PROMPT_SENSITIVITIES, SKILLS_BY_PLANET } from "./types";
 
 const DEPTHS: readonly PromptDepth[] = ["light", "personal", "deep"];
 const CHALLENGES: readonly PromptChallenge[] = [
@@ -16,6 +17,19 @@ const CHALLENGES: readonly PromptChallenge[] = [
   "stretch",
 ];
 const LEVELS: readonly DisplayLevel[] = [1, 2, 3, 4, 5];
+
+const STANDALONE_FOLLOWUPS = [
+  /^why\??$/i,
+  /^say that out loud\.?$/i,
+  /^what might you have said\??$/i,
+  /^what might be a better response\??$/i,
+  /^what helped you do that\??$/i,
+  /^what caused the change\??$/i,
+  /^what changed it\??$/i,
+  /^do you like that role\??$/i,
+  /^why did it matter\??$/i,
+  /^what happened that made it easier\??$/i,
+];
 
 export type PromptValidationIssue = {
   code: string;
@@ -170,6 +184,79 @@ export function validatePromptBank(
         code: "planet",
         promptId: prompt.id,
         message: `Unknown planet ${String(prompt.planet)}`,
+      });
+    }
+
+    if (!prompt.format || !(PROMPT_FORMATS as readonly string[]).includes(prompt.format)) {
+      issues.push({
+        code: "format",
+        promptId: prompt.id,
+        planet: prompt.planet,
+        message: `Missing or invalid format ${String(prompt.format)}`,
+      });
+    }
+    if (!prompt.psychologicalObjective?.trim()) {
+      issues.push({
+        code: "psychologicalObjective",
+        promptId: prompt.id,
+        planet: prompt.planet,
+        message: "Missing psychologicalObjective",
+      });
+    }
+    if (!prompt.communicationTask?.trim()) {
+      issues.push({
+        code: "communicationTask",
+        promptId: prompt.id,
+        planet: prompt.planet,
+        message: "Missing communicationTask",
+      });
+    }
+    if (!prompt.sensitivity || !(PROMPT_SENSITIVITIES as readonly string[]).includes(prompt.sensitivity)) {
+      issues.push({
+        code: "sensitivity",
+        promptId: prompt.id,
+        planet: prompt.planet,
+        message: `Missing or invalid sensitivity ${String(prompt.sensitivity)}`,
+      });
+    }
+
+    const trimmed = prompt.prompt.trim();
+    if (
+      STANDALONE_FOLLOWUPS.some((pattern) => pattern.test(trimmed)) ||
+      trimmed.split(/\s+/).length < 4
+    ) {
+      issues.push({
+        code: "standalone_context",
+        promptId: prompt.id,
+        planet: prompt.planet,
+        message: `Prompt is not understandable on its own: "${trimmed}"`,
+      });
+    }
+  }
+
+  for (const planet of PLANETS) {
+    const planetPrompts = prompts.filter((p) => p.planet === planet);
+    const formats: Record<PromptFormat, number> = {
+      scenario: 0,
+      reflection: 0,
+      opinion: 0,
+      light: 0,
+    };
+    for (const prompt of planetPrompts) {
+      if (prompt.format) formats[prompt.format] += 1;
+    }
+    if (formats.scenario < 45) {
+      issues.push({
+        code: "format_distribution",
+        planet,
+        message: `${planet} needs at least 45 scenario prompts, found ${formats.scenario}.`,
+      });
+    }
+    if (formats.reflection < 30) {
+      issues.push({
+        code: "format_distribution",
+        planet,
+        message: `${planet} needs at least 30 reflection prompts, found ${formats.reflection}.`,
       });
     }
   }

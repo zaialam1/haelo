@@ -1,13 +1,29 @@
 import type { Metadata } from "next";
+import { redirect } from "next/navigation";
 import { AuthShell } from "@/components/auth/AuthShell";
 import { SignupForm } from "@/components/auth/SignupForm";
+import { cookieAllowsPractice, getOwnEligibility } from "@/lib/eligibility/server";
+import { createClient } from "@/lib/supabase/server";
 
 export const metadata: Metadata = {
   title: "Create account | Halo",
   description: "Create a Halo account to save your sessions.",
 };
 
-export default function SignupPage() {
+export default async function SignupPage() {
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (user) {
+    const eligibility = await getOwnEligibility();
+    if (!eligibility?.practiceEligible) {
+      redirect("/eligibility?next=/signup");
+    }
+  } else if (!(await cookieAllowsPractice())) {
+    redirect("/eligibility?next=/signup");
+  }
+
   return (
     <AuthShell
       brand={
@@ -19,7 +35,7 @@ export default function SignupPage() {
               letterSpacing: "-0.02em",
             }}
           >
-            Practice saying it out loud.
+            Build confidence for real life.
           </h2>
         </>
       }

@@ -6,7 +6,9 @@ import { useOptionalPageTransition } from "@/components/transitions/PageTransiti
 import { useRouter, useSearchParams } from "next/navigation";
 import { useId, useState } from "react";
 import { resolvePostAuthPathAction } from "@/lib/auth/postAuth";
+import { safeNextPath } from "@/lib/auth/paths";
 import { signIn } from "@/lib/auth/signin";
+import { createClient } from "@/lib/supabase/client";
 
 type FieldErrors = {
   email?: string;
@@ -108,17 +110,33 @@ export function LoginForm() {
         return;
       }
 
-      const next = await resolvePostAuthPathAction(
-        searchParams.get("next"),
-        "/home",
-      );
+      let next = safeNextPath(searchParams.get("next"), "/home");
+      try {
+        next = await resolvePostAuthPathAction(
+          searchParams.get("next"),
+          "/home",
+        );
+      } catch {
+        // Session is already created. Keep going instead of showing a false login error.
+      }
       if (transition) {
-        transition.navigate({ href: next, variant: "fade" });
+        await transition.navigate({ href: next, variant: "fade" });
       } else {
         router.push(next);
       }
-      router.refresh();
     } catch {
+      try {
+        const supabase = createClient();
+        const {
+          data: { session },
+        } = await supabase.auth.getSession();
+        if (session) {
+          router.push(safeNextPath(searchParams.get("next"), "/home"));
+          return;
+        }
+      } catch {
+        // Fall through to the generic error.
+      }
       setErrors({
         form: "Something went wrong. Try again.",
       });
@@ -128,7 +146,12 @@ export function LoginForm() {
   }
 
   return (
-    <form className="flex flex-col gap-5" onSubmit={onSubmit} noValidate>
+    <form
+      className="flex flex-col gap-5"
+      method="post"
+      onSubmit={onSubmit}
+      noValidate
+    >
       <div>
         <h1
           className="font-[family-name:var(--font-fraunces)] text-[1.85rem] leading-tight text-[var(--foreground)] sm:text-[2rem]"

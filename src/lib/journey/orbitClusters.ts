@@ -175,8 +175,17 @@ export function buildOrbitClusterSessions(
 
     const summative = resolveSummative(analysesByProgressId.get(progress.id));
 
+    const versions = new Set(
+      responses.map((r) => r.journeyMetricsVersion?.trim() || "1"),
+    );
+    const comparableResponses =
+      versions.size <= 1
+        ? responses
+        : responses.filter(
+            (r) => (r.journeyMetricsVersion?.trim() || "1") === "2",
+          );
     const clusterVoiceConfidenceScore = averageOrbitVoiceConfidence(
-      responses.map((r) =>
+      comparableResponses.map((r) =>
         getScoredMetricValue(r.journeyMetrics, "voice_confidence"),
       ),
     );

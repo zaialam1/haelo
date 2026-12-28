@@ -89,6 +89,19 @@ export function planetCoverageFromSessions(
   return coverage;
 }
 
+function summarizeSelfReportedComfort(
+  sessions: SessionWithAttempts[],
+): MyVoiceSynthesisInput["selfReportedComfort"] {
+  const values = sessions
+    .map((s) => s.comfort_after)
+    .filter((v): v is number => typeof v === "number" && v >= 1 && v <= 5);
+  if (values.length === 0) return null;
+  return {
+    responseCount: values.length,
+    note: "These are optional self-reports about comfort expressing themselves. They are not AI observations and not acoustic measurements.",
+  };
+}
+
 function analysisRows(session: SessionWithAttempts) {
   const raw = session.session_analyses;
   if (!raw) return [];
@@ -317,6 +330,7 @@ export async function gatherMyVoiceHistory(
     return {
       recordedAt: sessionTime(session),
       metrics: (analysis?.journey_metrics as JourneyMetricResult[] | null) ?? null,
+      metricsVersion: analysis?.journey_metrics_version ?? null,
     };
   });
 
@@ -343,6 +357,7 @@ export async function gatherMyVoiceHistory(
     metricTrends: computeAllMetricTrends(metricSamples),
     representativeAnalyses,
     orbitSummaries,
+    selfReportedComfort: summarizeSelfReportedComfort(eligibleSessions),
   };
 
   return {

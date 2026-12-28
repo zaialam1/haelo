@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
+import { redirect } from "next/navigation";
 import { AuthShell } from "@/components/auth/AuthShell";
 import { ProfessionalSignupForm } from "@/components/auth/ProfessionalSignupForm";
+import { getOwnEligibility, readEligibilityCookie } from "@/lib/eligibility/server";
+import { createClient } from "@/lib/supabase/server";
 
 export const metadata: Metadata = {
   title: "Create professional account | Halo",
@@ -8,7 +11,23 @@ export const metadata: Metadata = {
     "Create a Halo professional account to connect with people and recommend Orbits.",
 };
 
-export default function ProfessionalSignupPage() {
+export default async function ProfessionalSignupPage() {
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (user) {
+    const eligibility = await getOwnEligibility();
+    if (!eligibility?.adult) {
+      redirect("/eligibility?next=/signup/professional");
+    }
+  } else {
+    const ticket = await readEligibilityCookie();
+    if (!ticket || ticket.ageBand !== "18_plus") {
+      redirect("/eligibility?next=/signup/professional");
+    }
+  }
+
   return (
     <AuthShell
       brand={

@@ -14,10 +14,6 @@ type TransitionLinkProps = Omit<ComponentProps<typeof Link>, "onClick"> & {
   onClick?: (e: MouseEvent<HTMLAnchorElement>) => void;
 };
 
-/**
- * App link that still supports the transition API, but navigates immediately.
- * Prefetch stays enabled so RSC payloads warm on hover/viewport.
- */
 export function TransitionLink({
   href,
   variant = "fade",
@@ -29,7 +25,6 @@ export function TransitionLink({
   className,
   ...rest
 }: TransitionLinkProps) {
-  void accent;
   const transition = useOptionalPageTransition();
   const mergedClassName = ["halo-btn", className].filter(Boolean).join(" ");
 
@@ -39,7 +34,6 @@ export function TransitionLink({
       replace={replace}
       prefetch={prefetch}
       className={mergedClassName}
-      scroll={scroll}
       {...rest}
       onClick={(e) => {
         onClick?.(e);
@@ -50,14 +44,21 @@ export function TransitionLink({
           return;
         }
 
-        // Instant push via context so callers that depend on navigate() still work;
-        // Link's default navigation is prevented only to keep a single code path.
         e.preventDefault();
+        const rect = (e.currentTarget as HTMLElement).getBoundingClientRect();
+        const originX = ((rect.left + rect.width / 2) / window.innerWidth) * 100;
+        const originY = ((rect.top + rect.height / 2) / window.innerHeight) * 100;
+
         transition.navigate({
           href: typeof href === "string" ? href : href.pathname ?? "/",
           variant,
+          accent,
+          originX,
+          originY,
         });
       }}
+      // When the transition provider owns navigation, it scrolls under the veil.
+      scroll={scroll ?? (transition ? false : undefined)}
     />
   );
 }

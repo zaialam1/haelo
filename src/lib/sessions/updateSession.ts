@@ -1,5 +1,5 @@
 import { createClient } from "@/lib/supabase/client";
-import { processGamificationEvent } from "@/lib/gamification/process";
+import { runGamificationEventAction } from "@/lib/gamification/actions";
 import type {
   AuthenticityChoice,
   SessionReflectionUpdate,
@@ -22,7 +22,7 @@ export async function updateSessionReflection(
 ): Promise<void> {
   const { supabase, user } = await requireUser();
 
-  const patch: Record<string, string | null> = {};
+  const patch: Record<string, string | number | null> = {};
   if (update.feelingReflection !== undefined) {
     patch.feeling_reflection = update.feelingReflection;
   }
@@ -33,6 +33,11 @@ export async function updateSessionReflection(
     const trimmed = update.userReflection?.trim() || null;
     patch.user_reflection = trimmed;
   }
+  if (update.comfortAfter !== undefined) {
+    const value = update.comfortAfter;
+    patch.comfort_after =
+      typeof value === "number" && value >= 1 && value <= 5 ? value : null;
+  }
 
   if (Object.keys(patch).length === 0) return;
 
@@ -41,6 +46,20 @@ export async function updateSessionReflection(
     .update(patch)
     .eq("id", sessionId)
     .eq("user_id", user.id);
+
+  if (error && /comfort_/i.test(error.message)) {
+    delete patch.comfort_after;
+    if (Object.keys(patch).length === 0) return;
+    const retry = await supabase
+      .from("sessions")
+      .update(patch)
+      .eq("id", sessionId)
+      .eq("user_id", user.id);
+    if (retry.error) {
+      throw new Error(retry.error.message || "Could not save your reflection.");
+    }
+    return;
+  }
 
   if (error) {
     throw new Error(error.message || "Could not save your reflection.");
@@ -133,12 +152,12 @@ export async function completeSession(sessionId: string): Promise<void> {
 
   // Gamification is idempotent — safe even if session was already completed.
   try {
-    await processGamificationEvent(supabase, user.id, {
+    await runGamificationEventAction({
       type: "session_completed",
       sessionId,
     });
     if (orbitJustCompleted && orbitProgressId) {
-      await processGamificationEvent(supabase, user.id, {
+      await runGamificationEventAction({
         type: "orbit_completed",
         orbitProgressId,
       });

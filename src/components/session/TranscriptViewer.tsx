@@ -1,5 +1,6 @@
 "use client";
 
+import { formatTranscriptForDisplay } from "@/lib/sessions/formatTranscript";
 import type { TranscriptStatus } from "@/lib/sessions/types";
 
 export type TranscriptViewerProps = {
@@ -14,7 +15,7 @@ function statusMessage(status: TranscriptStatus | null | undefined): string {
   switch (status) {
     case "pending":
     case "not_started":
-      return "Transcript is on its way.";
+      return "Preparing your transcript…";
     case "unavailable":
       return "This recording doesn’t have a transcript.";
     case "failed":
@@ -32,8 +33,10 @@ export function TranscriptViewer({
   className,
   maxHeightClassName = "max-h-48",
 }: TranscriptViewerProps) {
-  const readyText = transcript?.trim() ?? "";
-  const isReady = status === "ready" && readyText.length > 0;
+  const rawText = transcript?.trim() ?? "";
+  const readyText = formatTranscriptForDisplay(rawText);
+  const isReady =
+    (status === "ready" || status === "pending") && rawText.length > 0;
 
   if (isReady) {
     return (

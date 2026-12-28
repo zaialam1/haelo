@@ -6,11 +6,22 @@ import {
 } from "@/lib/journey/metrics";
 import { toClientSafeErrorMessage } from "@/lib/openai";
 import { getOrbitByKey } from "@/lib/orbits/catalog";
-import { buildSessionAnalysisInput } from "@/lib/sessions/analysisInput";
+import { validateAcousticMetrics } from "@/lib/audio/validateAcousticMetrics";
+import {
+  assessTranscriptDistress,
+  DISTRESS_SUPPORT_COPY,
+} from "@/lib/safety/distress";
+import {
+  buildSessionAnalysisInput,
+  unavailableAcousticMetrics,
+} from "@/lib/sessions/analysisInput";
 import {
   generateSessionAnalysis,
   getAnalysisProviderStatus,
 } from "@/lib/sessions/analysisProvider";
+import { transcriptLooksLikeSpeech } from "@/lib/sessions/formatTranscript";
+import { mapAnalysisRow, pickAnalysisRow } from "@/lib/sessions/analysisMap";
+import type { SessionAnalysisRow } from "@/lib/sessions/types";
 import {
   getTranscriptionProviderStatus,
   transcribeAudio,
@@ -103,9 +114,18 @@ async function saveReadyAnalysis(
   payload: {
     strength: { title: string; description: string };
     observation: { title: string; description: string };
+    content?: { title: string; description: string };
+    delivery?: { title: string; description: string };
     evidence: AnalysisEvidence[];
     experiment: { title: string; instruction: string };
     comparisonObservation?: string;
+    comparison?: {
+      whatChanged: string;
+      whatWorked: string;
+      keepPracticing: string;
+    };
+    analysisSchemaVersion?: string;
+    safetyFlag?: string | null;
     journeyMetrics: JourneyMetricResult[];
     model?: string | null;
   },
@@ -118,6 +138,13 @@ async function saveReadyAnalysis(
     strength_description: payload.strength.description,
     observation_title: payload.observation.title,
     observation_description: payload.observation.description,
+    content_title: payload.content?.title ?? payload.observation.title,
+    content_description:
+      payload.content?.description ?? payload.observation.description,
+    delivery_title: payload.delivery?.title ?? null,
+    delivery_description: payload.delivery?.description ?? null,
+    analysis_schema_version: payload.analysisSchemaVersion ?? "2",
+    safety_flag: payload.safetyFlag ?? null,
     evidence: payload.evidence,
     experiment_title: payload.experiment.title,
     experiment_instruction: payload.experiment.instruction,
@@ -160,11 +187,26 @@ async function saveReadyAnalysis(
   // Prefer writing Journey metrics. If the migration is not applied yet,
   // fall back to coaching-only so analysis UI does not get stuck.
   let { error } = await upsert({ ...coachingRow, ...journeyFields });
-  if (error && /journey_metrics/i.test(error.message)) {
+  if (error && /journey_metrics|content_title|delivery_title|analysis_schema_version|safety_flag/i.test(error.message)) {
     console.warn(
-      `[sessions/process] ${sessionId}: journey_metrics columns missing — saving coaching without Journey scores. Apply migration 20260806_journey_metrics.sql.`,
+      `[sessions/process] ${sessionId}: newer analysis columns missing — saving legacy coaching fields. Apply pending migrations.`,
     );
-    ({ error } = await upsert(coachingRow));
+    const legacyRow = {
+      status: coachingRow.status,
+      strength_title: coachingRow.strength_title,
+      strength_description: coachingRow.strength_description,
+      observation_title: coachingRow.observation_title,
+      observation_description: coachingRow.observation_description,
+      evidence: coachingRow.evidence,
+      experiment_title: coachingRow.experiment_title,
+      experiment_instruction: coachingRow.experiment_instruction,
+      comparison_observation: coachingRow.comparison_observation,
+      completed_at: coachingRow.completed_at,
+    };
+    ({ error } = await upsert({ ...legacyRow, ...journeyFields }));
+    if (error && /journey_metrics/i.test(error.message)) {
+      ({ error } = await upsert(legacyRow));
+    }
   }
 
   if (error) {
@@ -194,13 +236,25 @@ async function signedUrlForPath(storagePath: string): Promise<string | null> {
 
 async function ensureAttemptTranscript(
   attempt: SessionAttemptRow,
+  userId: string,
 ): Promise<string | null> {
-  if (attempt.transcript_status === "ready" && attempt.transcript?.trim()) {
-    return attempt.transcript;
+  const existing = attempt.transcript?.trim() || null;
+  const existingIsSpeech = transcriptLooksLikeSpeech(existing);
+  const whisperReady =
+    attempt.transcript_status === "ready" &&
+    existingIsSpeech &&
+    /[.!?]/.test(existing ?? "");
+
+  if (whisperReady) {
+    return existing;
   }
 
   const transcriptionStatus = getTranscriptionProviderStatus();
   if (!transcriptionStatus.available) {
+    if (existing) {
+      await markAttemptTranscript(attempt.id, "ready", existing);
+      return existing;
+    }
     await markAttemptTranscript(attempt.id, "unavailable", null);
     return null;
   }
@@ -211,7 +265,15 @@ async function ensureAttemptTranscript(
       storagePath: attempt.storage_path,
       mimeType: attempt.mime_type,
       signedUrl: signedUrl ?? undefined,
+      userId,
     });
+    if (
+      existingIsSpeech &&
+      !transcriptLooksLikeSpeech(result.text)
+    ) {
+      await markAttemptTranscript(attempt.id, "ready", existing);
+      return existing;
+    }
     await markAttemptTranscript(attempt.id, "ready", result.text);
     return result.text;
   } catch (e) {
@@ -219,6 +281,10 @@ async function ensureAttemptTranscript(
       "[sessions/process] transcription failed:",
       e instanceof Error ? e.message : e,
     );
+    if (existing) {
+      await markAttemptTranscript(attempt.id, "ready", existing);
+      return existing;
+    }
     await markAttemptTranscript(attempt.id, "failed", null);
     return null;
   }
@@ -233,11 +299,42 @@ export async function processSessionAnalysis(
   userId: string,
 ): Promise<ProcessResult> {
   const supabase = await createClient();
+  const { data: eligibilityData } = await supabase.rpc("get_own_eligibility");
+  const eligibility = eligibilityData as { practice_eligible?: boolean } | null;
+  if (!eligibility?.practice_eligible) {
+    return {
+      transcriptStatus: "unavailable",
+      analysisStatus: "failed",
+      message: "Finish the age check before practicing.",
+    };
+  }
 
-  const { data: session, error: sessionError } = await supabase
-    .from("sessions")
-    .select(
-      `
+  const sessionSelectWithAcoustics = `
+      id,
+      user_id,
+      planet,
+      prompt_id,
+      prompt_text_snapshot,
+      source,
+      orbit_key,
+      orbit_question_key,
+      analysis_status,
+      session_attempts (
+        id,
+        session_id,
+        attempt_number,
+        storage_path,
+        mime_type,
+        file_size_bytes,
+        duration_seconds,
+        transcript,
+        transcript_status,
+        acoustic_metrics,
+        acoustic_algorithm_version,
+        created_at
+      )
+    `;
+  const sessionSelectLegacy = `
       id,
       user_id,
       planet,
@@ -259,11 +356,23 @@ export async function processSessionAnalysis(
         transcript_status,
         created_at
       )
-    `,
-    )
+    `;
+
+  let { data: session, error: sessionError } = await supabase
+    .from("sessions")
+    .select(sessionSelectWithAcoustics)
     .eq("id", sessionId)
     .eq("user_id", userId)
     .maybeSingle();
+
+  if (sessionError && /acoustic_/i.test(sessionError.message)) {
+    ({ data: session, error: sessionError } = await supabase
+      .from("sessions")
+      .select(sessionSelectLegacy)
+      .eq("id", sessionId)
+      .eq("user_id", userId)
+      .maybeSingle());
+  }
 
   if (sessionError || !session) {
     throw new Error("Session not found.");
@@ -281,12 +390,21 @@ export async function processSessionAnalysis(
     throw new Error("Session has no recordings to analyze.");
   }
 
+  const { data: priorAnalysisRow } = await supabase
+    .from("session_analyses")
+    .select("*")
+    .eq("session_id", sessionId)
+    .maybeSingle();
+  const priorAnalysis = mapAnalysisRow(
+    pickAnalysisRow(priorAnalysisRow as SessionAnalysisRow | null),
+  );
+
   await upsertAnalysisPending(sessionId);
 
-  const firstTranscript = await ensureAttemptTranscript(primary);
+  const firstTranscript = await ensureAttemptTranscript(primary, userId);
   const second = attempts.find((a) => a.attempt_number === 2) ?? null;
   const secondTranscript = second
-    ? await ensureAttemptTranscript(second)
+    ? await ensureAttemptTranscript(second, userId)
     : null;
 
   const analysisStatus = getAnalysisProviderStatus();
@@ -300,8 +418,11 @@ export async function processSessionAnalysis(
   }
 
   try {
-    const activeAttempt = second ?? primary;
-    const activeTranscript = second ? secondTranscript : firstTranscript;
+    const secondIsSpeech = transcriptLooksLikeSpeech(secondTranscript);
+    const firstIsSpeech = transcriptLooksLikeSpeech(firstTranscript);
+    const useSecond = Boolean(second) && (secondIsSpeech || !firstIsSpeech);
+    const activeAttempt = useSecond && second ? second : primary;
+    const activeTranscript = useSecond ? secondTranscript : firstTranscript;
 
     let orbitContext: {
       orbitTitle: string;
@@ -320,20 +441,133 @@ export async function processSessionAnalysis(
       }
     }
 
+    const distress = assessTranscriptDistress(activeTranscript);
+    if (distress.flagged) {
+      await saveReadyAnalysis(sessionId, {
+        strength: {
+          title: DISTRESS_SUPPORT_COPY.title,
+          description: DISTRESS_SUPPORT_COPY.body,
+        },
+        observation: {
+          title: "Getting help",
+          description:
+            "This is not speaking feedback. If you might be in danger, contact a trusted adult or local emergency services now.",
+        },
+        content: {
+          title: "Getting help",
+          description:
+            "This is not speaking feedback. If you might be in danger, contact a trusted adult or local emergency services now.",
+        },
+        delivery: {
+          title: "Support resources",
+          description: DISTRESS_SUPPORT_COPY.resources
+            .map((item) => `${item.label}. ${item.detail}.`)
+            .join(" "),
+        },
+        evidence: [],
+        experiment: {
+          title: "Talk to someone who can help",
+          instruction:
+            "Reach out to a trusted adult, counselor, or local emergency services. Halo cannot monitor or respond to emergencies.",
+        },
+        analysisSchemaVersion: "2",
+        safetyFlag: distress.category,
+        journeyMetrics: [],
+      });
+      return {
+        transcriptStatus: firstTranscript ? "ready" : "unavailable",
+        analysisStatus: "ready",
+        message: "Support response saved.",
+      };
+    }
+
+    if (!transcriptLooksLikeSpeech(activeTranscript)) {
+      await markAnalysisFailed(sessionId);
+      return {
+        transcriptStatus: firstTranscript ? "ready" : "unavailable",
+        analysisStatus: "failed",
+        message:
+          "Feedback isn’t available for this recording yet. Your recording is saved.",
+      };
+    }
+
     const analysisInput = buildSessionAnalysisInput({
       sessionId,
       planet: sessionRow.planet,
       promptText: sessionRow.prompt_text_snapshot,
       transcript: activeTranscript,
       sourceType: sessionRow.source ?? "planet",
-      attemptNumber: second ? 2 : 1,
-      priorTranscript: second ? firstTranscript : undefined,
+      attemptNumber: useSecond ? 2 : 1,
+      priorTranscript: useSecond ? firstTranscript : undefined,
+      priorFeedback: useSecond
+        ? {
+            strength: priorAnalysis?.strength ?? null,
+            content: priorAnalysis?.content ?? priorAnalysis?.observation ?? null,
+            delivery: priorAnalysis?.delivery ?? null,
+            experiment: priorAnalysis?.experiment ?? null,
+          }
+        : null,
       durationSeconds: activeAttempt.duration_seconds,
       promptId: sessionRow.prompt_id,
       orbit: orbitContext,
+      acousticMetrics: activeAttempt.acoustic_metrics
+        ? validateAcousticMetrics(activeAttempt.acoustic_metrics)
+        : unavailableAcousticMetrics(
+            "No acoustic metrics were stored for this recording.",
+          ),
+      priorAcousticMetrics: useSecond
+        ? primary.acoustic_metrics
+          ? validateAcousticMetrics(primary.acoustic_metrics)
+          : unavailableAcousticMetrics(
+              "No acoustic metrics were stored for the first recording.",
+            )
+        : null,
     });
 
-    const result = await generateSessionAnalysis(analysisInput);
+    let result;
+    try {
+      result = await generateSessionAnalysis(analysisInput, userId);
+    } catch (error) {
+      if (error instanceof Error && error.message === "SAFETY_MODERATION_FLAGGED") {
+        await saveReadyAnalysis(sessionId, {
+          strength: {
+            title: DISTRESS_SUPPORT_COPY.title,
+            description: DISTRESS_SUPPORT_COPY.body,
+          },
+          observation: {
+            title: "Getting help",
+            description:
+              "This is not speaking feedback. If you might be in danger, contact a trusted adult or local emergency services now.",
+          },
+          content: {
+            title: "Getting help",
+            description:
+              "This is not speaking feedback. If you might be in danger, contact a trusted adult or local emergency services now.",
+          },
+          delivery: {
+            title: "Support resources",
+            description: DISTRESS_SUPPORT_COPY.resources
+              .map((item) => `${item.label}. ${item.detail}.`)
+              .join(" "),
+          },
+          evidence: [],
+          experiment: {
+            title: "Talk to someone who can help",
+            instruction:
+              "Reach out to a trusted adult, counselor, or local emergency services. Halo cannot monitor or respond to emergencies.",
+          },
+          analysisSchemaVersion: "2",
+          safetyFlag: "moderation",
+          journeyMetrics: [],
+        });
+        return {
+          transcriptStatus: firstTranscript ? "ready" : "unavailable",
+          analysisStatus: "ready",
+          message: "Support response saved.",
+        };
+      }
+      throw error;
+    }
 
     await saveReadyAnalysis(sessionId, result);
     return {
@@ -342,6 +576,35 @@ export async function processSessionAnalysis(
       message: "Analysis complete.",
     };
   } catch (e) {
+    if (
+      priorAnalysis?.status === "ready" &&
+      second &&
+      priorAnalysis.strength &&
+      priorAnalysis.observation &&
+      priorAnalysis.experiment
+    ) {
+      await saveReadyAnalysis(sessionId, {
+        strength: priorAnalysis.strength,
+        observation: priorAnalysis.observation,
+        content: priorAnalysis.content,
+        delivery: priorAnalysis.delivery,
+        evidence: priorAnalysis.evidence ?? [],
+        experiment: priorAnalysis.experiment,
+        comparisonObservation: priorAnalysis.comparisonObservation,
+        analysisSchemaVersion: priorAnalysis.analysisSchemaVersion ?? "2",
+        safetyFlag: priorAnalysis.safetyFlag,
+        journeyMetrics: priorAnalysis.journeyMetrics ?? [],
+        model: priorAnalysis.journeyMetricsModel,
+      });
+      return {
+        transcriptStatus: firstTranscript ? "ready" : "unavailable",
+        analysisStatus: "ready",
+        message: toClientSafeErrorMessage(
+          e,
+          "The comparison could not be completed. Your recordings are saved.",
+        ),
+      };
+    }
     await markAnalysisFailed(sessionId);
     return {
       transcriptStatus: firstTranscript ? "ready" : "unavailable",

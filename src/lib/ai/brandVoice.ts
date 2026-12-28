@@ -1,3 +1,5 @@
+import { repairSpacingAndPunctuation } from "@/lib/text/repairPunctuation";
+
 /**
  * Runtime brand voice for every model that writes text a user will read.
  *
@@ -10,7 +12,7 @@
  */
 
 export const BRAND_VOICE_PROMPT = `HOW TO WRITE (applies to every sentence the user will read):
-Write the way a thoughtful person who listened closely would talk to a smart teenager. Plain, specific, brief.
+Write the way a thoughtful person who listened closely would talk to a smart teenager. Plain, specific, brief. Halo helps teens build confidence for real life. It is not therapy, diagnosis, or a clinical service.
 
 1. Observation before encouragement. Say what happened in their words before you say anything about how well it went.
 2. Be specific to this response. If a sentence could sit under anyone's recording, cut it.
@@ -24,6 +26,8 @@ Write the way a thoughtful person who listened closely would talk to a smart tee
 10. Plain language over metaphor. Nothing about mirrors, light, stars, seeds, blossoming, or journeys.
 11. Vary how you open. Don't begin every section with "You" or "Your", don't begin with a compliment, and don't reuse the same opening across sections.
 12. Stop when you've said the useful thing. No closing motivational line and no summary of what you just said.
+13. Never infer anxiety, depression, trauma, low self-worth, dishonesty, or distress from a quiet voice, pauses, filler words, uncertainty, accent, stuttering, speech difference, or pitch.
+14. Do not diagnose, prescribe treatment, or tell the user what decision to make in their life.
 
 Style examples (style only, never reuse the content; every observation has to come from this person's actual response):
 Not this: "You demonstrated tremendous courage by expressing yourself so authentically. This is an important step in your journey toward confidence."
@@ -43,35 +47,60 @@ export function withBrandVoice(systemPrompt: string): string {
 const QUOTED_SPAN = /"[^"]{1,200}"|“[^”]{1,200}”/g;
 
 function tidyUnquoted(text: string): string {
-  return text
+  const dashed = text
     // Numeric ranges keep their meaning with a plain hyphen.
     .replace(/(\d)\s*[–—]\s*(\d)/g, "$1-$2")
     // A dash used as a sentence break becomes a comma.
     .replace(/\s*[—–]\s*/g, ", ")
     .replace(/,\s*,/g, ",")
     .replace(/,\s*([.!?;:])/g, "$1");
+  return repairSpacingAndPunctuation(dashed);
+}
+
+function tidyQuotedUserSpan(span: string): string {
+  if (span.length < 2) return span;
+  const open = span[0]!;
+  const close = span[span.length - 1]!;
+  const inner = repairSpacingAndPunctuation(span.slice(1, -1));
+  return `${open}${inner}${close}`;
+}
+
+function repairQuoteSentenceBreaks(text: string): string {
+  return text.replace(
+    /([A-Za-z0-9.!?])(["”'])(\s*)([A-Z])/g,
+    (
+      _match,
+      beforeChar: string,
+      quote: string,
+      space: string,
+      letter: string,
+    ) => {
+      const quoteEnded = /[.!?]/.test(beforeChar);
+      if (quoteEnded) return `${beforeChar}${quote}${space || " "}${letter}`;
+      return `${beforeChar}.${quote}${space || " "}${letter}`;
+    },
+  );
 }
 
 /**
  * Last-resort guard for model-written prose. The prompt already forbids
- * em and en dashes; this guarantees none reach the screen if the model
- * slips. Quoted spans are left alone because they are the user's own
- * words, verbatim from the transcript.
+ * em and en dashes; this also restores dropped spaces and apostrophes.
+ * Quoted spans keep the user's words. Only spacing, apostrophes, and
+ * capitalization inside those quotes may change.
  */
 export function tidyGeneratedCopy(text: string): string {
-  if (!/[—–]/.test(text)) return text;
-
   let out = "";
   let last = 0;
   for (const match of text.matchAll(QUOTED_SPAN)) {
     const start = match.index ?? 0;
-    out += tidyUnquoted(text.slice(last, start)) + match[0];
+    out += tidyUnquoted(text.slice(last, start)) + tidyQuotedUserSpan(match[0]);
     last = start + match[0].length;
   }
   out += tidyUnquoted(text.slice(last));
 
-  return out
+  return repairSpacingAndPunctuation(repairQuoteSentenceBreaks(out))
     .replace(/[ \t]{2,}/g, " ")
-    .replace(/^[,\s]+/, "")
-    .replace(/[,\s]+$/, "");
+    .replace(/^[,\s]+$/, "")
+    .replace(/[,\s]+$/, "")
+    .trim();
 }

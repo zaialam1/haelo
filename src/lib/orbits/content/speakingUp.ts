@@ -11,7 +11,7 @@ export const SPEAKING_UP_ORBITS: readonly OrbitDefinition[] = [
     openingTitle: "Draw the Line",
     openingBody: `Sometimes you know something bothers you, but saying "stop" feels harder.
 
-Say where your line is, in your own words.`,
+Say where your line is, in your own words. This is practice for trusting yourself, not a script you have to use.`,
     sortOrder: 1,
     questions: [
       {

@@ -1,20 +1,27 @@
 /**
  * Natural-language Orbit search.
  *
- * Ranks the 40 Orbit definitions against a short user situation description.
+ * Ranks the Orbit definitions against a short user situation description.
  * AI classifies relevance only — no diagnosis, therapy, crisis interpretation,
  * or advice. Raw query text is never persisted.
  */
 
 import { tidyGeneratedCopy, withBrandVoice } from "@/lib/ai/brandVoice";
 import {
+  buildOpenAIChatCompletionBody,
   getOpenAIAnalysisModel,
   getOpenAIApiKey,
 } from "@/lib/openai";
 import { getActiveOrbits, getOrbitByKey } from "@/lib/orbits/catalog";
 import { getOrbitRegion } from "@/lib/orbits/regions";
 import { getAnalysisProviderStatus } from "@/lib/sessions/analysisProvider";
-import { matchesOrbitSearch } from "@/lib/orbits/ui";
+import {
+  analysisOutputLooksUnsafe,
+  moderateText,
+  withSafetyIdentifier,
+  YOUTH_SAFETY_PROMPT_RULES,
+} from "@/lib/openaiSafety";
+import { rankOrbitsLocally } from "@/lib/orbits/localSearch";
 import type { OrbitListItem, OrbitRegionKey } from "@/lib/orbits/types";
 
 export type OrbitSearchMatch = {
@@ -55,7 +62,8 @@ Rules:
 - Do NOT invent Orbits. Only use orbitKeys from the provided catalog.
 - Each "why" is the only text the user reads. Make it one short sentence that links what they typed to what the Orbit covers (e.g. "This one is about telling a friend something they won't want to hear."). Don't comment on how they feel and don't restate their whole situation.
 - If nothing is a good fit, return an empty matches array.
-- Respond with JSON only: { "matches": [ { "orbitKey": string, "why": string } ] }`);
+- Respond with JSON only: { "matches": [ { "orbitKey": string, "why": string } ] }
+${YOUTH_SAFETY_PROMPT_RULES}`);
 
 function compactCatalog(): CompactOrbitMeta[] {
   return getActiveOrbits().map((orbit) => ({
@@ -115,12 +123,19 @@ function parseAiMatches(raw: unknown): OrbitSearchMatch[] {
   return out;
 }
 
-async function rankWithOpenAI(query: string): Promise<OrbitSearchMatch[]> {
+async function rankWithOpenAI(
+  query: string,
+  userId?: string | null,
+): Promise<OrbitSearchMatch[]> {
   const apiKey = getOpenAIApiKey();
   if (!apiKey) throw new Error("OPENAI_API_KEY is not set.");
 
   const model = getOpenAIAnalysisModel();
   const catalog = compactCatalog();
+  const moderation = await moderateText(query);
+  if (!moderation.ok || moderation.flagged) {
+    return [];
+  }
 
   const response = await fetch("https://api.openai.com/v1/chat/completions", {
     method: "POST",
@@ -128,21 +143,25 @@ async function rankWithOpenAI(query: string): Promise<OrbitSearchMatch[]> {
       Authorization: `Bearer ${apiKey}`,
       "Content-Type": "application/json",
     },
-    body: JSON.stringify({
-      model,
-      temperature: 0.2,
-      response_format: { type: "json_object" },
-      messages: [
-        { role: "system", content: SEARCH_SYSTEM_PROMPT },
-        {
-          role: "user",
-          content: JSON.stringify({
-            situation: query.slice(0, 400),
-            orbits: catalog,
-          }),
-        },
-      ],
-    }),
+    body: JSON.stringify(
+      withSafetyIdentifier(
+        buildOpenAIChatCompletionBody({
+          model,
+          temperature: 0.2,
+          messages: [
+            { role: "system", content: SEARCH_SYSTEM_PROMPT },
+            {
+              role: "user",
+              content: JSON.stringify({
+                situation: query.slice(0, 400),
+                orbits: catalog,
+              }),
+            },
+          ],
+        }),
+        userId,
+      ),
+    ),
   });
 
   if (!response.ok) {
@@ -160,6 +179,15 @@ async function rankWithOpenAI(query: string): Promise<OrbitSearchMatch[]> {
     throw new Error("Orbit search returned empty content.");
   }
 
+  const outputModeration = await moderateText(content);
+  if (
+    !outputModeration.ok ||
+    outputModeration.flagged ||
+    analysisOutputLooksUnsafe(content)
+  ) {
+    throw new Error("Orbit search isn’t available right now.");
+  }
+
   let parsed: unknown;
   try {
     parsed = JSON.parse(content);
@@ -170,29 +198,12 @@ async function rankWithOpenAI(query: string): Promise<OrbitSearchMatch[]> {
   return parseAiMatches(parsed);
 }
 
-/** Deterministic substring fallback using existing matchesOrbitSearch. */
+/** Deterministic local ranking using titles, situations, questions, and synonyms. */
 export function fallbackOrbitSearch(
   query: string,
   items: OrbitListItem[],
 ): OrbitSearchMatch[] {
-  const q = query.trim();
-  if (!q) return [];
-
-  const scored: OrbitSearchMatch[] = [];
-  for (const item of items) {
-    const regionTitle =
-      getOrbitRegion(item.definition.regionKey)?.title ?? "";
-    if (!matchesOrbitSearch(item, q, regionTitle)) continue;
-    scored.push({
-      orbitKey: item.definition.orbitKey,
-      title: item.definition.title,
-      shortDescription: item.definition.shortDescription,
-      regionKey: item.definition.regionKey,
-      why: "Its title or description is close to what you typed.",
-    });
-    if (scored.length >= 3) break;
-  }
-  return scored;
+  return rankOrbitsLocally(query, items, 3);
 }
 
 /**
@@ -201,31 +212,46 @@ export function fallbackOrbitSearch(
 export async function searchOrbits(
   query: string,
   items: OrbitListItem[],
+  userId?: string | null,
 ): Promise<OrbitSearchResult> {
   const trimmed = query.trim();
   if (!trimmed) {
     return { matches: [], usedFallback: false, emptyReason: "empty_query" };
   }
 
+  const localMatches = fallbackOrbitSearch(trimmed, items);
+  const localKeys = new Set(
+    rankOrbitsLocally(trimmed, items, 4).map((match) => match.orbitKey),
+  );
   const status = getAnalysisProviderStatus();
   if (status.available && status.provider === "openai") {
     try {
-      const matches = await rankWithOpenAI(trimmed);
-      return {
-        matches,
-        usedFallback: false,
-        emptyReason: matches.length === 0 ? "no_match" : "none",
-      };
+      const aiMatches = await rankWithOpenAI(trimmed, userId);
+      const relevantAi = aiMatches.filter((match) =>
+        localKeys.has(match.orbitKey),
+      );
+      const merged = [...relevantAi];
+      for (const match of localMatches) {
+        if (merged.length >= 3) break;
+        if (merged.some((row) => row.orbitKey === match.orbitKey)) continue;
+        merged.push(match);
+      }
+      if (merged.length > 0) {
+        return {
+          matches: merged.slice(0, 3),
+          usedFallback: relevantAi.length === 0,
+          emptyReason: "none",
+        };
+      }
     } catch {
-      // Fall through to substring search.
+      // Fall through to local ranking.
     }
   }
 
-  const fallback = fallbackOrbitSearch(trimmed, items);
   return {
-    matches: fallback,
+    matches: localMatches,
     usedFallback: true,
-    emptyReason: fallback.length === 0 ? "no_match" : "none",
+    emptyReason: localMatches.length === 0 ? "no_match" : "none",
   };
 }
 

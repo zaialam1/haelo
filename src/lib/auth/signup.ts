@@ -1,5 +1,6 @@
 import { createClient } from "@/lib/supabase/client";
 import { validateUsername } from "@/lib/profiles/username";
+import { attachSignupEligibilityTicketAction } from "@/lib/eligibility/actions";
 import type { SignUpInput, SignUpResult } from "./types";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -29,6 +30,27 @@ function mapSignUpError(message: string): SignUpResult {
       ok: false,
       code: "weak_password",
       message: "Use a stronger password (at least 8 characters).",
+    };
+  }
+
+  if (lower.includes("rate limit") || lower.includes("too many")) {
+    return {
+      ok: false,
+      code: "unknown",
+      message: "Too many emails just went out. Wait a minute and try again.",
+    };
+  }
+
+  if (
+    lower.includes("confirmation email") ||
+    lower.includes("error sending") ||
+    lower.includes("unexpected_failure") ||
+    message.trim() === "{}"
+  ) {
+    return {
+      ok: false,
+      code: "unknown",
+      message: "Could not send the confirmation email. Try again in a minute.",
     };
   }
 
@@ -126,6 +148,22 @@ export async function signUp(input: SignUpInput): Promise<SignUpResult> {
   }
 
   const supabase = createClient();
+  const {
+    data: { user: existingBeforeSignup },
+  } = await supabase.auth.getUser();
+  if (!existingBeforeSignup) {
+    const eligibility = await fetch("/api/eligibility/guest-ready", {
+      method: "GET",
+      credentials: "include",
+    });
+    if (!eligibility.ok) {
+      return {
+        ok: false,
+        code: "unknown",
+        message: "Finish the age check before creating an account.",
+      };
+    }
+  }
 
   // Re-check availability before creating the auth user.
   const { data: availability } = await supabase.rpc(
@@ -186,6 +224,8 @@ export async function signUp(input: SignUpInput): Promise<SignUpResult> {
     // Anonymous until the confirmation email is opened (when confirmations are on).
     const needsEmailConfirmation = Boolean(converted?.is_anonymous);
 
+    await attachSignupEligibilityTicketAction();
+
     let usernameClaimed = false;
     if (converted && !needsEmailConfirmation) {
       const claim = await claimUsernameIfPossible(
@@ -229,6 +269,14 @@ export async function signUp(input: SignUpInput): Promise<SignUpResult> {
 
   let usernameClaimed = false;
   if (data.session) {
+    const attached = await attachSignupEligibilityTicketAction();
+    if (!attached.ok || !attached.practiceEligible) {
+      return {
+        ok: false,
+        code: "unknown",
+        message: "Finish the age check before creating an account.",
+      };
+    }
     const claim = await claimUsernameIfPossible(
       supabase,
       usernameResult.normalized,

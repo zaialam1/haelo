@@ -1,8 +1,8 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { SESSION_AUDIO_BUCKET } from "@/config/recording";
 import { createClient } from "@/lib/supabase/server";
+import { removeStoragePaths } from "@/lib/storage/cleanup";
 
 export type DeletableSessionSummary = {
   id: string;
@@ -85,7 +85,13 @@ export async function deleteSessionAction(
     .filter((p): p is string => Boolean(p));
 
   if (paths.length > 0) {
-    await supabase.storage.from(SESSION_AUDIO_BUCKET).remove(paths);
+    const removed = await removeStoragePaths(supabase, paths);
+    if (!removed.ok) {
+      return {
+        ok: false,
+        message: removed.message || "Could not delete stored recordings.",
+      };
+    }
   }
 
   const { error: deleteError } = await supabase

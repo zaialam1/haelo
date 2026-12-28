@@ -4,6 +4,10 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
+    "dev:testing": "node scripts/dev-testing.mjs",
+    "db:testing:apply": "node scripts/apply-testing-migrations.mjs",
+    "db:testing:verify": "node scripts/verify-testing-db.mjs",
+    "db:testing:bundle": "node scripts/build-testing-setup-sql.mjs",
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
@@ -21,7 +25,9 @@
     "test:gamification": "npx tsx scripts/test-gamification.ts",
     "test:launch-readiness": "npx tsx scripts/test-launch-readiness.ts",
     "test:password-reset": "npx tsx scripts/test-password-reset.ts",
-    "test:interactions": "npx tsx scripts/test-interaction-regression.ts"
+    "test:interactions": "npx tsx scripts/test-interaction-regression.ts",
+    "test:confidence-platform": "npx tsx scripts/test-confidence-platform.ts",
+    "test:youth-safety": "npx tsx scripts/test-youth-safety.ts"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.4",
@@ -40,6 +46,7 @@
     "babel-plugin-react-compiler": "1.0.0",
     "eslint": "^9",
     "eslint-config-next": "16.2.12",
+    "pg": "^8.23.1",
     "tailwindcss": "^4",
     "tsx": "^4.23.8",
     "typescript": "^5"

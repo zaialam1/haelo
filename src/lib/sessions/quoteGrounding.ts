@@ -43,13 +43,9 @@ export function resolveQuoteAgainstTranscript(
   const trimmed = quote.trim();
   if (!trimmed || !transcript.trim()) return null;
 
-  // 1) Direct case-insensitive / whitespace-tolerant includes, then recover casing.
-  const lowerTranscript = transcript.toLowerCase();
-  const lowerQuote = trimmed.toLowerCase();
-  const directIdx = lowerTranscript.indexOf(lowerQuote);
-  if (directIdx >= 0) {
-    return transcript.slice(directIdx, directIdx + trimmed.length).trim();
-  }
+  // 1) Direct case-insensitive match on whole words, then recover casing.
+  const direct = findWholeQuote(transcript, trimmed);
+  if (direct) return direct;
 
   // 2) Punctuation-normalized includes on the full strings.
   const normQuote = normalizeForMatch(trimmed);
@@ -61,14 +57,37 @@ export function resolveQuoteAgainstTranscript(
 
   // 3) Consecutive word-sequence match (handles light rephrasing of punctuation only).
   const quoteWords = tokenizeWords(trimmed);
+  if (quoteWords.length < 2) {
+    // Single-word quotes are too easy to match by accident.
+    return null;
+  }
   if (quoteWords.length < 3) {
     // Short quotes need a near-exact hit to avoid false positives.
-    if (quoteWords.length === 0) return null;
     const recovered = recoverSpanByWords(quoteWords, transcript);
     return recovered;
   }
 
   return recoverSpanByWords(quoteWords, transcript);
+}
+
+function findWholeQuote(transcript: string, quote: string): string | null {
+  const lowerTranscript = transcript.toLowerCase();
+  const lowerQuote = quote.toLowerCase();
+  let from = 0;
+  while (from <= lowerTranscript.length - lowerQuote.length) {
+    const idx = lowerTranscript.indexOf(lowerQuote, from);
+    if (idx < 0) return null;
+    const before = idx === 0 ? "" : transcript[idx - 1]!;
+    const afterIdx = idx + quote.length;
+    const after = afterIdx >= transcript.length ? "" : transcript[afterIdx]!;
+    const boundaryBefore = !before || !/[\p{L}\p{N}']/u.test(before);
+    const boundaryAfter = !after || !/[\p{L}\p{N}']/u.test(after);
+    if (boundaryBefore && boundaryAfter) {
+      return transcript.slice(idx, idx + quote.length).trim();
+    }
+    from = idx + 1;
+  }
+  return null;
 }
 
 function recoverSpanByWords(
@@ -112,7 +131,7 @@ function recoverSpanByWords(
 export function extractQuotedSpans(text: string): string[] {
   if (!text.trim()) return [];
   const pattern =
-    /"([^"]{1,200})"|'([^']{1,200})'|“([^”]{1,200})”|‘([^’]{1,200})’/g;
+    /"([^"]{1,200})"|“([^”]{1,200})”|(?:^|[\s(,])'((?:[^']|'(?=[A-Za-z])){1,200})'(?=$|[\s).,!?;:])|(?:^|[\s(,])‘((?:[^’]|’(?=[A-Za-z])){1,200})’(?=$|[\s).,!?;:])/g;
   const found: string[] = [];
   let m: RegExpExecArray | null;
   while ((m = pattern.exec(text)) !== null) {
@@ -225,7 +244,7 @@ export function collectObservationEvidence(
 }
 
 const QUOTE_PATTERN =
-  /"([^"]{1,200})"|'([^']{1,200})'|“([^”]{1,200})”|‘([^’]{1,200})’/g;
+  /"([^"]{1,200})"|“([^”]{1,200})”|(^|[\s(,])'((?:[^']|'(?=[A-Za-z])){1,200})'(?=$|[\s).,!?;:])|(^|[\s(,])‘((?:[^’]|’(?=[A-Za-z])){1,200})’(?=$|[\s).,!?;:])/g;
 
 /**
  * Keep grounded quotation marks. Demote ungrounded spans to plain prose
@@ -238,15 +257,16 @@ export function stripUngroundedQuotes(
   if (!text.trim()) return text;
 
   return text
-    .replace(QUOTE_PATTERN, (full, d1, s1, c1, c2) => {
-      const inner = (d1 ?? s1 ?? c1 ?? c2 ?? "").trim();
+    .replace(QUOTE_PATTERN, (full, d1, curly, lead1, single, lead2, curlySingle) => {
+      const inner = (d1 ?? curly ?? single ?? curlySingle ?? "").trim();
       if (!inner) return full;
       const resolved = resolveQuoteAgainstTranscript(inner, transcript);
-      if (!resolved) return inner;
-      // Prefer the transcript's exact wording inside the same quote style.
-      const open = full[0];
-      const close = full[full.length - 1];
-      return `${open}${resolved}${close}`;
+      const lead = lead1 ?? lead2 ?? "";
+      if (!resolved) return `${lead}${inner}`;
+      if (d1) return `"${resolved}"`;
+      if (curly) return `“${resolved}”`;
+      if (single) return `${lead}'${resolved}'`;
+      return `${lead}‘${resolved}’`;
     })
     .replace(/\s{2,}/g, " ")
     .trim();

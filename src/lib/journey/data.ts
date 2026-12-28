@@ -63,6 +63,12 @@ const SESSION_ANALYSES_SELECT_WITH_METRICS = `
     strength_description,
     observation_title,
     observation_description,
+    content_title,
+    content_description,
+    delivery_title,
+    delivery_description,
+    analysis_schema_version,
+    safety_flag,
     evidence,
     experiment_title,
     experiment_instruction,
@@ -99,8 +105,31 @@ const SESSION_SELECT_CORE = `
   ${SESSION_ATTEMPTS_SELECT}
 `;
 
+const SESSION_SELECT_CORE_WITH_COMFORT = `
+  id,
+  user_id,
+  planet,
+  prompt_id,
+  prompt_text_snapshot,
+  status,
+  source,
+  orbit_key,
+  orbit_question_key,
+  user_orbit_progress_id,
+  orbit_version,
+  user_reflection,
+  feeling_reflection,
+  sounded_like_you,
+  authenticity_choice,
+  comfort_after,
+  analysis_status,
+  created_at,
+  completed_at,
+  ${SESSION_ATTEMPTS_SELECT}
+`;
+
 const SESSION_SELECT = `
-  ${SESSION_SELECT_CORE},
+  ${SESSION_SELECT_CORE_WITH_COMFORT},
   ${SESSION_ANALYSES_SELECT_WITH_METRICS}
 `;
 
@@ -143,9 +172,13 @@ export async function getCompletedPracticeSessionsForUser(
   }
 
   // Migration 20260806_journey_metrics.sql not applied yet — load without scores.
-  if (/journey_metrics/i.test(error.message)) {
+  if (
+    /journey_metrics|comfort_|content_title|delivery_title|analysis_schema_version|safety_flag/i.test(
+      error.message,
+    )
+  ) {
     console.warn(
-      "[journey] journey_metrics columns missing — loading sessions without Journey scores. Apply migration 20260806_journey_metrics.sql.",
+      "[journey] newer session columns missing — loading sessions without Journey scores or comfort check-ins.",
     );
     const fallback = await supabase
       .from("sessions")

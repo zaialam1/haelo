@@ -85,6 +85,12 @@ export type PromptCategory =
   | ConnectCategory
   | ExploreCategory;
 
+/** How the user is asked to respond. */
+export type PromptFormat = "scenario" | "reflection" | "opinion" | "light";
+
+/** How exposing the prompt is. Higher difficulty should not mean higher sensitivity. */
+export type PromptSensitivity = "low" | "medium" | "high";
+
 export type HaloPrompt = {
   id: string;
   planet: Planet;
@@ -94,7 +100,26 @@ export type HaloPrompt = {
   skill: PromptSkill;
   challenge: PromptChallenge;
   displayLevel: DisplayLevel;
+  format?: PromptFormat;
+  psychologicalObjective?: string;
+  communicationTask?: string;
+  skills?: readonly string[];
+  topicTags?: readonly string[];
+  sensitivity?: PromptSensitivity;
 };
+
+export const PROMPT_FORMATS: readonly PromptFormat[] = [
+  "scenario",
+  "reflection",
+  "opinion",
+  "light",
+] as const;
+
+export const PROMPT_SENSITIVITIES: readonly PromptSensitivity[] = [
+  "low",
+  "medium",
+  "high",
+] as const;
 
 export const EXPRESS_SKILLS: readonly ExpressSkill[] = [
   "free_expression",

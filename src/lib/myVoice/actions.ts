@@ -1,5 +1,6 @@
 "use server";
 
+import { requirePracticeEligible } from "@/lib/eligibility/server";
 import { createClient } from "@/lib/supabase/server";
 import { openMyVoiceForUser, regenerateMyVoiceForUser } from "./ensure";
 import { trackMyVoiceEvent } from "./events";
@@ -23,6 +24,15 @@ export async function openMyVoiceAction(): Promise<OpenMyVoiceResult> {
     };
   }
 
+  const eligibility = await requirePracticeEligible();
+  if (!eligibility.ok) {
+    return {
+      ok: false,
+      error: "not_eligible",
+      message: eligibility.message,
+    };
+  }
+
   const view = await openMyVoiceForUser({ userId: user.id });
   return { ok: true, view };
 }
@@ -38,6 +48,15 @@ export async function retryMyVoiceAction(): Promise<OpenMyVoiceResult> {
       ok: false,
       error: "unauthenticated",
       message: "Log in to open My Voice.",
+    };
+  }
+
+  const eligibility = await requirePracticeEligible();
+  if (!eligibility.ok) {
+    return {
+      ok: false,
+      error: "not_eligible",
+      message: eligibility.message,
     };
   }
 

@@ -24,6 +24,7 @@ const REGION_SHORT: Record<OrbitRegionKey, string> = {
   speaking_up: "Speak Up",
   figuring_things_out: "Figure Out",
   putting_yourself_out_there: "Out There",
+  life_in_a_digital_world: "Digital",
 };
 
 const LABEL_POS: Record<
@@ -163,17 +164,29 @@ export function RegionMapNetwork({
     ...REGION_MAP_LAYOUT[r.key],
   }));
 
-  // Perimeter square first (emphasized), then soft diagonals
-  const perimeter: [number, number][] = [
-    [0, 1],
-    [1, 3],
-    [3, 2],
-    [2, 0],
-  ];
-  const diagonals: [number, number][] = [
-    [0, 3],
-    [1, 2],
-  ];
+  const cornerKeys = [
+    "friendships_people",
+    "speaking_up",
+    "putting_yourself_out_there",
+    "figuring_things_out",
+  ] as const;
+  const corners = cornerKeys
+    .map((key) => points.find((p) => p.key === key))
+    .filter((p): p is (typeof points)[number] => Boolean(p));
+  const center = points.find((p) => p.key === "life_in_a_digital_world");
+
+  const perimeter: Array<[(typeof points)[number], (typeof points)[number]]> = [];
+  for (let i = 0; i < corners.length; i++) {
+    const a = corners[i];
+    const b = corners[(i + 1) % corners.length];
+    if (a && b) perimeter.push([a, b]);
+  }
+  const diagonals: Array<[(typeof points)[number], (typeof points)[number]]> = [];
+  if (corners[0] && corners[2]) diagonals.push([corners[0], corners[2]]);
+  if (corners[1] && corners[3]) diagonals.push([corners[1], corners[3]]);
+  if (center) {
+    for (const corner of corners) diagonals.push([center, corner]);
+  }
 
   return (
     <svg
@@ -192,9 +205,7 @@ export function RegionMapNetwork({
         </filter>
       </defs>
 
-      {diagonals.map(([a, b]) => {
-        const pa = points[a];
-        const pb = points[b];
+      {diagonals.map(([pa, pb]) => {
         return (
           <line
             key={`diag-${pa.key}-${pb.key}`}
@@ -210,9 +221,7 @@ export function RegionMapNetwork({
         );
       })}
 
-      {perimeter.map(([a, b]) => {
-        const pa = points[a];
-        const pb = points[b];
+      {perimeter.map(([pa, pb]) => {
         const involvesActive =
           activeRegion != null &&
           (pa.key === activeRegion || pb.key === activeRegion);

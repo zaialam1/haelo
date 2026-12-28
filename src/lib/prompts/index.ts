@@ -7,7 +7,11 @@ export {
   PROMPTS_BY_PLANET,
   getPromptById,
   getPromptsForPlanet,
+  getPromptTextForLookup,
+  getHistoricalPromptText,
+  snapshotMatchesCurrentPrompt,
   isPlanet,
+  LEGACY_PROMPT_TEXTS,
 } from "./catalog";
 export * from "./types";
 export * from "./config";

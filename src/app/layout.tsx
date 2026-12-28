@@ -18,21 +18,27 @@ const jakarta = Plus_Jakarta_Sans({
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://www.halo-speak.com"),
-  title: "Halo: Practice saying it out loud",
+  title: "Halo: Build confidence for real life",
   description:
-    "Halo is private voice practice for teens. Answer a short question out loud and get specific feedback on how it came across.",
+    "Halo is a free, psychology-informed voice practice app that helps teenagers build confidence, explore their thoughts and emotions, and navigate real-life social situations.",
   openGraph: {
+    title: "Halo: Build confidence for real life",
+    description:
+      "Practice difficult conversations, explore your thoughts and emotions, and become more comfortable expressing yourself.",
     images: [
       {
         url: "/og.png",
-        width: 1200,
-        height: 629,
+        width: 1280,
+        height: 720,
         type: "image/png",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
+    title: "Halo: Build confidence for real life",
+    description:
+      "Practice difficult conversations, explore your thoughts and emotions, and become more comfortable expressing yourself.",
     images: ["/og.png"],
   },
 };

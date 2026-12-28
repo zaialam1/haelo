@@ -68,6 +68,15 @@ async function requireVerifiedProfessional() {
       message: "Only Halo professionals can search for connections.",
     };
   }
+  const { getOwnEligibility } = await import("@/lib/eligibility/server");
+  const eligibility = await getOwnEligibility();
+  if (!eligibility?.adult) {
+    return {
+      ok: false as const,
+      error: "forbidden" as const,
+      message: "Professional tools are for adults 18 and older.",
+    };
+  }
   const professional = await getOwnProfessionalProfile(profile.id);
   if (!professional || professional.verificationStatus !== "verified") {
     return {
@@ -102,7 +111,7 @@ export async function searchHaloUsernameAction(
   }
 
   const supabase = await createClient();
-  const { data, error } = await supabase.rpc("search_halo_username", {
+  const { data, error } = await supabase.rpc("search_haelo_username", {
     raw_username: local.normalized,
   });
 

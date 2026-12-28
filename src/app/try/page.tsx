@@ -1,15 +1,21 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { GuestTryClient } from "@/components/try/GuestTryClient";
+import { cookieAllowsPractice, getOwnEligibility } from "@/lib/eligibility/server";
 import { createClient } from "@/lib/supabase/server";
 
 export const metadata: Metadata = {
   title: "Try Halo",
   description:
-    "Try a short Halo voice practice without an account. Create an account anytime to keep your Journey.",
+    "Try a short Halo exercise without an account. Create an account anytime to keep your Journey.",
 };
 
-export default async function TryPage() {
+type TryPageProps = {
+  searchParams: Promise<{ skip?: string }>;
+};
+
+export default async function TryPage({ searchParams }: TryPageProps) {
+  const { skip } = await searchParams;
   const supabase = await createClient();
   const {
     data: { user },
@@ -17,6 +23,18 @@ export default async function TryPage() {
 
   if (user && !user.is_anonymous) {
     redirect("/home");
+  }
+
+  if (!user) {
+    const cookieOk = await cookieAllowsPractice();
+    if (!cookieOk) {
+      redirect("/eligibility?next=/try");
+    }
+  } else {
+    const eligibility = await getOwnEligibility();
+    if (!eligibility?.practiceEligible) {
+      redirect("/eligibility?next=/try");
+    }
   }
 
   let sessionsUsed = 0;
@@ -44,6 +62,7 @@ export default async function TryPage() {
       <GuestTryClient
         sessionsUsed={sessionsUsed}
         isRepeatGuest={isRepeatGuest}
+        skipPromptId={skip}
       />
     </main>
   );

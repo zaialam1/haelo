@@ -16,9 +16,10 @@ Runtime AI rules: `src/lib/ai/brandVoice.ts` (use `withBrandVoice(...)` for ever
 - Never use em dashes (`—`) in user-facing copy. Avoid stylistic en dashes as sentence breaks. Rewrite; do not comma-swap.
 - Prefer fewer words. Delete unnecessary subtitles and filler explanations.
 - Sound like a thoughtful human writing for smart teens (13–18): natural, clear, understated, occasionally playful. Not ChatGPT, not therapy, not corporate wellness, not motivational poster.
-- Smart, not academic. Warm, not sentimental. Confident, not motivational. Playful, not childish. Curious, not intrusive. Specific, not generic. Natural, not artificially polished. Minimal, not empty.
-- Questions should feel interesting to answer out loud, not like worksheets.
-- Feedback and AI prompts must stay specific, observational, and honest. No generic praise, no assumed emotions, no growth-journey language.
+- Smart, not academic. Warm, not sentimental. Confident, not motivational. Playful, not childish. Curious, not intrusive. Specific, not generic. Natural, not artificially polished. Minimal, not empty. Psychologically informed, not clinical.
+- Halo helps teens build confidence for real life. It is not a therapy app, diagnostic tool, or substitute for professional care.
+- Questions should feel interesting to answer out loud, not like worksheets. Every randomly selected planet prompt must make sense without earlier context.
+- Feedback and AI prompts must stay specific, observational, and honest. No generic praise, no assumed emotions, no growth-journey language. Do not infer mental health or personality from voice, pauses, or word choice.
 - Preserve accessibility labels, safety/consent messaging, and instructions required to complete a task.
 - Do not change functionality, scoring, navigation, or design system while editing copy.
 - After substantive copy edits, run `npm run check:copy`.

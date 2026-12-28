@@ -25,6 +25,7 @@ export const REGION_ACCENT: Record<OrbitRegionKey, string> = {
   speaking_up: "var(--violet)",
   figuring_things_out: "var(--gold)",
   putting_yourself_out_there: "#6B9BC7",
+  life_in_a_digital_world: "#C48BB5",
 };
 
 /** Spatial placement of region clusters on the Orbits star map (% of map). */
@@ -41,6 +42,7 @@ export const REGION_MAP_LAYOUT: Record<
   speaking_up: { x: 86, y: 14, labelToward: "sw" },
   figuring_things_out: { x: 14, y: 86, labelToward: "ne" },
   putting_yourself_out_there: { x: 86, y: 86, labelToward: "nw" },
+  life_in_a_digital_world: { x: 50, y: 50, labelToward: "se" },
 };
 
 /**

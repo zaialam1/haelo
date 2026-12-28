@@ -24,21 +24,21 @@ export const PRODUCT_TOUR_STEPS: readonly ProductTourStep[] = [
     id: "universe",
     route: "/home",
     title: "This is your Universe",
-    body: "Halo is a private place to practice speaking out loud. No feed. No leaderboard.",
+    body: "Halo helps you practice confidence and communication. No feed. No leaderboard.",
     highlight: "universe",
   },
   {
     id: "planets",
     route: "/home",
     title: "Four planets",
-    body: "Express, Stand, Connect, and Explore. Each one is a different kind of practice.",
+    body: "Express, Stand, Connect, and Explore. Each one works on a different skill.",
     highlight: "universe",
   },
   {
     id: "practice",
     route: "/home",
     title: "Start a session",
-    body: "Tap a planet, get a question, and answer out loud. You get feedback when you're done.",
+    body: "Answer a question or a realistic scenario out loud. You get useful feedback when you're done.",
     highlight: "planet-express",
   },
   {
@@ -52,7 +52,7 @@ export const PRODUCT_TOUR_STEPS: readonly ProductTourStep[] = [
     id: "orbits",
     route: "/orbits",
     title: "Orbits",
-    body: "An Orbit walks you through one real situation in six short questions. Connections can recommend one, but they never hear your recordings.",
+    body: "An Orbit walks you through one real-life situation in six short questions. Connections can recommend one, but they never hear your recordings.",
     highlight: "nav-orbits",
   },
 ] as const;

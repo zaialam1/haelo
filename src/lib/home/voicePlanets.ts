@@ -34,7 +34,7 @@ export const VOICE_PLANETS: VoicePlanet[] = [
   {
     id: "express",
     label: "Express",
-    tagline: "Put what's in your head into words.",
+    tagline: "Put what you think and feel into words.",
     href: "/express",
     color: "#E8A0BF",
     x: 17,
@@ -52,7 +52,7 @@ export const VOICE_PLANETS: VoicePlanet[] = [
   {
     id: "stand",
     label: "Stand",
-    tagline: "Say what you think without backing down.",
+    tagline: "Trust yourself and speak up for what matters.",
     href: "/stand",
     color: "#5B4B8A",
     x: 82,
@@ -70,7 +70,7 @@ export const VOICE_PLANETS: VoicePlanet[] = [
   {
     id: "connect",
     label: "Connect",
-    tagline: "Say it so the other person gets it.",
+    tagline: "Feel more comfortable connecting with others.",
     href: "/connect",
     color: "#6B9BC7",
     x: 20,
@@ -88,7 +88,7 @@ export const VOICE_PLANETS: VoicePlanet[] = [
   {
     id: "explore",
     label: "Explore",
-    tagline: "Think out loud and see where you land.",
+    tagline: "Understand yourself and the way you think.",
     href: "/explore",
     color: "#E9A98A",
     x: 81,

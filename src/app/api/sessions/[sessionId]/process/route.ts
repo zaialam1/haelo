@@ -1,7 +1,9 @@
 import { NextResponse } from "next/server";
 import { GUEST_MAX_SESSIONS } from "@/lib/guest/config";
+import { isMaintenanceMode } from "@/lib/maintenance";
 import { toClientSafeErrorMessage } from "@/lib/openai";
 import { processSessionAnalysis } from "@/lib/sessions/processAnalysis";
+import { requireRecordingAllowed } from "@/lib/eligibility/server";
 import { createClient } from "@/lib/supabase/server";
 
 type RouteContext = {
@@ -13,6 +15,10 @@ type RouteContext = {
  * Idempotent enough for client fire-and-forget after save.
  */
 export async function POST(_request: Request, context: RouteContext) {
+  if (isMaintenanceMode()) {
+    return NextResponse.json({ error: "maintenance" }, { status: 503 });
+  }
+
   const { sessionId } = await context.params;
 
   if (!sessionId || typeof sessionId !== "string") {
@@ -26,6 +32,11 @@ export async function POST(_request: Request, context: RouteContext) {
 
   if (!user) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
+  const eligibility = await requireRecordingAllowed();
+  if (!eligibility.ok) {
+    return NextResponse.json({ error: eligibility.message }, { status: 403 });
   }
 
   // Defense in depth: anonymous guests cannot process beyond the soft cap.

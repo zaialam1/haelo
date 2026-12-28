@@ -2,7 +2,12 @@
 
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
+import { RecordingDisclosure } from "@/components/recording/RecordingDisclosure";
+import { RecordingWaveform } from "@/components/recording/RecordingWaveform";
+import { acceptRecordingDisclosureAction } from "@/lib/eligibility/actions";
+import { createClient } from "@/lib/supabase/client";
 import { ResponseReview } from "@/components/session/ResponseReview";
+import { HaloProcessing } from "@/components/ui/HaloProcessing";
 import { IntroMoment } from "@/components/onboarding/IntroMoment";
 import { ThemeIconToggle } from "@/components/theme/ThemeIconToggle";
 import { TransitionLink } from "@/components/transitions/TransitionLink";
@@ -12,6 +17,7 @@ import { useAudioRecorder } from "@/hooks/useAudioRecorder";
 import { getPlanetPageContent } from "@/lib/planets/content";
 import { getVoicePlanetById } from "@/lib/home/voicePlanets";
 import type { Planet } from "@/lib/prompts";
+import { analyzeRecordingBlob } from "@/lib/audio/acousticAnalysis";
 import {
   kickoffSessionProcessing,
   saveSessionAttempt,
@@ -50,12 +56,33 @@ type RecordingSessionProps = {
   showIntro?: boolean;
   /** Anonymous guest try — skip account onboarding hooks; fire guest analytics. */
   guestMode?: boolean;
+  /** Optional skip for planet/daily practice. Skip is never penalized. */
+  onSkip?: () => void;
 };
 
 function formatTime(seconds: number): string {
   const m = Math.floor(seconds / 60);
   const s = seconds % 60;
   return `${m}:${String(s).padStart(2, "0")}`;
+}
+
+const CONTEXTUAL_REMINDERS = [
+  "You don't need to have the perfect words.",
+  "You can take a second before answering.",
+  "You can disagree without being unkind.",
+  "You can be quiet and still be confident.",
+  "You don't have to answer every question.",
+  "Try saying the simplest version of what you mean.",
+] as const;
+
+/** Occasional, not every session. Skip is never penalized. */
+function contextualReminder(promptId: string): string | null {
+  let hash = 0;
+  for (let i = 0; i < promptId.length; i++) {
+    hash = (hash * 31 + promptId.charCodeAt(i)) >>> 0;
+  }
+  if (hash % 4 !== 0) return null;
+  return CONTEXTUAL_REMINDERS[hash % CONTEXTUAL_REMINDERS.length] ?? null;
 }
 
 export function RecordingSession({
@@ -67,6 +94,7 @@ export function RecordingSession({
   firstSession = false,
   showIntro = false,
   guestMode = false,
+  onSkip,
 }: RecordingSessionProps) {
   const content = getPlanetPageContent(planet);
   const voicePlanet = getVoicePlanetById(planet);
@@ -83,11 +111,35 @@ export function RecordingSession({
 
   const [saveError, setSaveError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+  const [disclosureReady, setDisclosureReady] = useState(false);
+  const [disclosureBusy, setDisclosureBusy] = useState(false);
   const savingLockRef = useRef(false);
   const firstSessionMarked = useRef(false);
 
   const sessionStartedMarked = useRef(false);
   const recordingStartedMarked = useRef(false);
+
+  useEffect(() => {
+    let cancelled = false;
+    async function loadDisclosure() {
+      try {
+        const supabase = createClient();
+        const { data } = await supabase.rpc("get_own_eligibility");
+        const payload = data as {
+          recording_disclosure_accepted?: boolean;
+        } | null;
+        if (!cancelled) {
+          setDisclosureReady(Boolean(payload?.recording_disclosure_accepted));
+        }
+      } catch {
+        if (!cancelled) setDisclosureReady(false);
+      }
+    }
+    void loadDisclosure();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   useEffect(() => {
     if (sessionStartedMarked.current) return;
@@ -171,6 +223,9 @@ export function RecordingSession({
     setSaveError(null);
 
     try {
+      const acousticMetrics = await analyzeRecordingBlob(recorder.blob).catch(
+        () => null,
+      );
       const result = await saveSessionAttempt({
         planet,
         promptId: prompt.id,
@@ -181,6 +236,7 @@ export function RecordingSession({
         source: flow.source,
         attemptNumber: 1,
         transcript: recorder.transcript,
+        acousticMetrics,
         orbitKey: flow.orbit?.orbitKey,
         orbitQuestionKey: flow.orbit?.orbitQuestionKey,
         userOrbitProgressId: flow.orbit?.userOrbitProgressId,
@@ -293,24 +349,39 @@ export function RecordingSession({
           </div>
         ) : null}
 
-        {firstSession ? (
-          <p
-            className="mt-5 max-w-lg text-[0.9375rem] leading-relaxed"
-            style={{ color: "var(--violet)" }}
-          >
-            Just start talking. You can retake it if you want.
-          </p>
+        {!disclosureReady ? (
+          <RecordingDisclosure
+            busy={disclosureBusy}
+            onAccept={() => {
+              setDisclosureBusy(true);
+              void acceptRecordingDisclosureAction().then((result) => {
+                setDisclosureBusy(false);
+                if (result.ok) setDisclosureReady(true);
+                else setSaveError(result.message);
+              });
+            }}
+          />
         ) : null}
 
-        {(phase === "ready" || phase === "error") && (
+        {disclosureReady && (phase === "ready" || phase === "error") && (
           <p
             className="mt-5 max-w-lg text-[0.9375rem] leading-relaxed"
             style={{ color: "var(--foreground-muted)" }}
           >
-            You have up to {formatTime(DEFAULT_MAX_RECORDING_SECONDS)}. Stop
-            whenever you&rsquo;re done.
+            Say whatever comes naturally. You have up to{" "}
+            {formatTime(DEFAULT_MAX_RECORDING_SECONDS)}. Stop when you&rsquo;re
+            done, or try another take.
           </p>
         )}
+
+        {(phase === "ready" || phase === "error") && contextualReminder(prompt.id) ? (
+          <p
+            className="mt-3 max-w-lg text-[0.875rem] leading-relaxed"
+            style={{ color: "var(--foreground-muted)" }}
+          >
+            {contextualReminder(prompt.id)}
+          </p>
+        ) : null}
 
         <div
           id={statusId}
@@ -361,13 +432,15 @@ export function RecordingSession({
                   · {formatTime(recorder.remainingSeconds)} left
                 </span>
               </p>
+              <RecordingWaveform
+                levels={recorder.levels}
+                accentColor={accent}
+              />
             </div>
           )}
 
           {phase === "uploading" && (
-            <p className="text-sm font-medium" style={{ color: accent }}>
-              Saving…
-            </p>
+            <HaloProcessing message="Saving your recording…" />
           )}
         </div>
 
@@ -412,8 +485,9 @@ export function RecordingSession({
         )}
       </div>
 
-      <div className="flex flex-wrap items-center gap-3 pb-[max(0.5rem,env(safe-area-inset-bottom))]">
-        {(phase === "ready" ||
+      <div className="flex flex-col gap-3 pb-[max(0.5rem,env(safe-area-inset-bottom))] sm:flex-row sm:flex-wrap sm:items-center">
+        {disclosureReady &&
+        (phase === "ready" ||
           (phase === "error" &&
             recorder.error?.kind !== "unsupported")) && (
           <button
@@ -473,6 +547,20 @@ export function RecordingSession({
             </button>
           </>
         )}
+
+        {onSkip && (phase === "ready" || phase === "error") ? (
+          <button
+            type="button"
+            onClick={onSkip}
+            className="inline-flex min-h-12 items-center gap-2 rounded-full px-5 py-3.5 text-sm font-semibold transition-opacity hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--violet)]"
+            style={{
+              background: "color-mix(in srgb, var(--violet) 10%, transparent)",
+              color: "var(--foreground)",
+            }}
+          >
+            Try another question
+          </button>
+        ) : null}
 
         {phase === "uploading" && (
           <button

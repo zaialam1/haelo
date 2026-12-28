@@ -6,6 +6,7 @@ import {
   baseAudioMimeType,
   isUsableRecordingBlob,
 } from "@/lib/sessions/audioMime";
+import { validateAcousticMetrics } from "@/lib/audio/validateAcousticMetrics";
 import type {
   SaveSessionInput,
   SaveSessionResult,
@@ -70,6 +71,18 @@ export async function saveSessionAttempt(
 
   if (!user) {
     throw new Error("Log in to save your session.");
+  }
+
+  const { data: eligibilityData } = await supabase.rpc("get_own_eligibility");
+  const eligibility = eligibilityData as {
+    practice_eligible?: boolean;
+    recording_disclosure_accepted?: boolean;
+  } | null;
+  if (!eligibility?.practice_eligible) {
+    throw new Error("Finish the age check before practicing.");
+  }
+  if (!eligibility.recording_disclosure_accepted) {
+    throw new Error("Read the recording notice before you record.");
   }
 
   if (!isUsableRecordingBlob(input.blob)) {
@@ -173,20 +186,40 @@ export async function saveSessionAttempt(
   }
 
   const liveTranscript = input.transcript?.trim() || null;
+  const acoustic = input.acousticMetrics
+    ? validateAcousticMetrics(input.acousticMetrics)
+    : null;
 
-  const { error: attemptError } = await supabase
+  const attemptRow: Record<string, unknown> = {
+    id: attemptId,
+    session_id: sessionId,
+    attempt_number: attemptNumber,
+    storage_path: storagePath,
+    mime_type: mimeType,
+    file_size_bytes: input.blob.size,
+    duration_seconds: Math.max(0, Math.round(input.durationSeconds)),
+    transcript: liveTranscript,
+    // Keep the live browser transcript, but leave status pending so Whisper
+    // can add punctuation without treating the unformatted text as final.
+    transcript_status: "pending",
+  };
+  if (acoustic) {
+    attemptRow.acoustic_metrics = acoustic;
+    attemptRow.acoustic_algorithm_version =
+      acoustic.algorithmVersion ?? "1";
+  }
+
+  let { error: attemptError } = await supabase
     .from("session_attempts")
-    .insert({
-      id: attemptId,
-      session_id: sessionId,
-      attempt_number: attemptNumber,
-      storage_path: storagePath,
-      mime_type: mimeType,
-      file_size_bytes: input.blob.size,
-      duration_seconds: Math.max(0, Math.round(input.durationSeconds)),
-      transcript: liveTranscript,
-      transcript_status: liveTranscript ? "ready" : "pending",
-    });
+    .insert(attemptRow);
+
+  if (attemptError && /acoustic_/i.test(attemptError.message)) {
+    delete attemptRow.acoustic_metrics;
+    delete attemptRow.acoustic_algorithm_version;
+    ({ error: attemptError } = await supabase
+      .from("session_attempts")
+      .insert(attemptRow));
+  }
 
   if (attemptError) {
     await supabase.storage.from(SESSION_AUDIO_BUCKET).remove([storagePath]);

@@ -1,57 +1,17 @@
 "use server";
 
-import { SESSION_AUDIO_BUCKET } from "@/config/recording";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
+import { deleteAnalyticsPerson } from "@/lib/analytics/deletion";
+import { removeUserAudioFolder } from "@/lib/storage/cleanup";
 
 export type DeleteAccountResult =
   | { ok: true }
   | { ok: false; message: string };
 
 /**
- * Remove every Storage object under `{userId}/` in the session audio bucket.
- * Best-effort — auth deletion still proceeds if listing fails.
- */
-async function removeUserAudioFolder(
-  admin: ReturnType<typeof createAdminClient>,
-  userId: string,
-): Promise<void> {
-  try {
-    const { data: entries } = await admin.storage
-      .from(SESSION_AUDIO_BUCKET)
-      .list(userId, { limit: 1000 });
-
-    if (!entries || entries.length === 0) return;
-
-    // Session folders: {userId}/{sessionId}/{attempt}.ext
-    const paths: string[] = [];
-    for (const entry of entries) {
-      if (entry.id === null) {
-        // Folder — list children
-        const { data: children } = await admin.storage
-          .from(SESSION_AUDIO_BUCKET)
-          .list(`${userId}/${entry.name}`, { limit: 1000 });
-        for (const child of children ?? []) {
-          if (child.name) {
-            paths.push(`${userId}/${entry.name}/${child.name}`);
-          }
-        }
-      } else if (entry.name) {
-        paths.push(`${userId}/${entry.name}`);
-      }
-    }
-
-    if (paths.length > 0) {
-      await admin.storage.from(SESSION_AUDIO_BUCKET).remove(paths);
-    }
-  } catch {
-    // Storage cleanup is best-effort; account delete must still proceed.
-  }
-}
-
-/**
  * Permanently delete the signed-in auth user (and cascade app data).
- * Also removes session audio from Storage before the auth delete.
+ * Storage and analytics cleanup must succeed before the account is removed.
  * Requires SUPABASE_SERVICE_ROLE_KEY on the server.
  */
 export async function deleteAccountAction(): Promise<DeleteAccountResult> {
@@ -75,7 +35,21 @@ export async function deleteAccountAction(): Promise<DeleteAccountResult> {
 
   try {
     const admin = createAdminClient();
-    await removeUserAudioFolder(admin, user.id);
+    const storage = await removeUserAudioFolder(admin, user.id);
+    if (!storage.ok) {
+      return {
+        ok: false,
+        message: storage.message || "Could not delete stored recordings.",
+      };
+    }
+
+    const analytics = await deleteAnalyticsPerson(user.id);
+    if (analytics.attempted && !analytics.ok) {
+      return {
+        ok: false,
+        message: analytics.message || "Could not delete analytics data.",
+      };
+    }
 
     const { error } = await admin.auth.admin.deleteUser(user.id);
     if (error) {

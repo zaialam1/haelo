@@ -133,12 +133,24 @@ export function ProfessionalLoginForm() {
       }
 
       if (transition) {
-        transition.navigate({ href: finished.next, variant: "fade" });
+        await transition.navigate({ href: finished.next, variant: "fade" });
       } else {
         router.push(finished.next);
       }
       router.refresh();
     } catch {
+      try {
+        const supabase = createClient();
+        const {
+          data: { session },
+        } = await supabase.auth.getSession();
+        if (session) {
+          router.push("/professional/home");
+          return;
+        }
+      } catch {
+        // Fall through to the generic error.
+      }
       setErrors({ form: "Something went wrong. Try again." });
     } finally {
       setSubmitting(false);
@@ -185,7 +197,12 @@ export function ProfessionalLoginForm() {
   }
 
   return (
-    <form className="flex flex-col gap-5" onSubmit={onSubmit} noValidate>
+    <form
+      className="flex flex-col gap-5"
+      method="post"
+      onSubmit={onSubmit}
+      noValidate
+    >
       <div>
         <h1
           className="font-[family-name:var(--font-fraunces)] text-[1.85rem] leading-tight sm:text-[2rem]"

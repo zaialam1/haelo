@@ -2,6 +2,7 @@ import { CONNECT_PROMPTS } from "./connect";
 import { EXPLORE_PROMPTS } from "./explore";
 import { EXPRESS_PROMPTS } from "./express";
 import { STAND_PROMPTS } from "./stand";
+import { LEGACY_PROMPT_TEXTS } from "./legacyTexts";
 import type { HaloPrompt, Planet } from "./types";
 import { PLANETS } from "./types";
 
@@ -29,4 +30,43 @@ export function getPromptsForPlanet(planet: Planet): readonly HaloPrompt[] {
 
 export function isPlanet(value: string): value is Planet {
   return (PLANETS as readonly string[]).includes(value);
+}
+
+export { LEGACY_PROMPT_TEXTS };
+
+function normalizePromptText(text: string): string {
+  return text
+    .trim()
+    .replace(/[’‘]/g, "'")
+    .replace(/[“”]/g, '"')
+    .replace(/\s+/g, " ");
+}
+
+/** Current catalog text, falling back to pre-revision wording if needed. */
+export function getPromptTextForLookup(id: string): string | undefined {
+  return getPromptById(id)?.prompt ?? LEGACY_PROMPT_TEXTS[id];
+}
+
+/**
+ * Historical wording for a reused prompt ID.
+ * Prefer the session snapshot, then the pre-revision map, then the catalog.
+ */
+export function getHistoricalPromptText(
+  id: string,
+  snapshot?: string | null,
+): string | undefined {
+  const fromSnapshot = snapshot?.trim();
+  if (fromSnapshot) return fromSnapshot;
+  return LEGACY_PROMPT_TEXTS[id] ?? getPromptById(id)?.prompt;
+}
+
+/** True when the stored snapshot still matches the current catalog wording. */
+export function snapshotMatchesCurrentPrompt(
+  id: string | null | undefined,
+  snapshot: string | null | undefined,
+): boolean {
+  if (!id || !snapshot?.trim()) return false;
+  const current = getPromptById(id)?.prompt;
+  if (!current) return false;
+  return normalizePromptText(current) === normalizePromptText(snapshot);
 }

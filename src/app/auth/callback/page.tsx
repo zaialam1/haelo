@@ -3,9 +3,30 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { ThemeIconCorner } from "@/components/theme/ThemeIconToggle";
+import { exchangeAuthCodeAction } from "@/lib/auth/exchangeAuthCodeAction";
 import { safeNextPath } from "@/lib/auth/paths";
 import { isPasswordRecoveryNext } from "@/lib/auth/passwordReset";
 import { createClient } from "@/lib/supabase/client";
+
+const inflightExchanges = new Map<string, Promise<boolean>>();
+
+function exchangeOnce(code: string) {
+  const existing = inflightExchanges.get(code);
+  if (existing) return existing;
+  const pending = exchangeAuthCodeAction(code).then((result) => result.ok);
+  inflightExchanges.set(code, pending);
+  return pending;
+}
+
+async function confirmedSessionExists(isRecovery: boolean) {
+  const supabase = createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user || user.is_anonymous) return false;
+  if (isRecovery) return true;
+  return Boolean(user.email_confirmed_at || user.confirmed_at);
+}
 
 /**
  * Auth email / OAuth redirects land here.
@@ -20,10 +41,38 @@ import { createClient } from "@/lib/supabase/client";
  */
 export default function AuthCallbackPage() {
   const router = useRouter();
-  const [message, setMessage] = useState("Confirming your account…");
+  const [message, setMessage] = useState("Confirming your email…");
 
   useEffect(() => {
     let cancelled = false;
+
+    async function continueIfSession(isRecovery: boolean, next: string) {
+      if (!(await confirmedSessionExists(isRecovery))) return false;
+      if (cancelled) return true;
+      if (isRecovery) {
+        const { resolvePostAuthPathAction } = await import("@/lib/auth/postAuth");
+        const destination = await resolvePostAuthPathAction(
+          "/auth/update-password",
+          "/auth/update-password",
+        );
+        router.replace(destination);
+      } else {
+        router.replace(`/auth/confirmed?next=${encodeURIComponent(next)}`);
+      }
+      return true;
+    }
+
+    async function failOrContinue(isRecovery: boolean, next: string) {
+      if (await continueIfSession(isRecovery, next)) return;
+      await new Promise((resolve) => window.setTimeout(resolve, 200));
+      if (cancelled) return;
+      if (await continueIfSession(isRecovery, next)) return;
+      if (!cancelled) {
+        router.replace(
+          `/auth/error?reason=${isRecovery ? "recovery" : "confirm"}`,
+        );
+      }
+    }
 
     async function run() {
       const params = new URLSearchParams(window.location.search);
@@ -53,61 +102,58 @@ export default function AuthCallbackPage() {
         hashParams.get("error_code");
 
       if (providerError) {
-        if (!cancelled) {
-          router.replace(
-            `/auth/error?reason=${isRecovery ? "recovery" : "confirm"}`,
-          );
-        }
+        await failOrContinue(isRecovery, next);
         return;
       }
 
-      const supabase = createClient();
       const code = params.get("code");
+      const accessToken = hashParams.get("access_token");
+      const refreshToken = hashParams.get("refresh_token");
 
       if (code) {
-        const { error } = await supabase.auth.exchangeCodeForSession(code);
+        const exchanged = await exchangeOnce(code);
         if (cancelled) return;
-
+        if (!exchanged) {
+          await failOrContinue(isRecovery, next);
+          return;
+        }
+      } else if (accessToken && refreshToken) {
+        const supabase = createClient();
+        const { error } = await supabase.auth.setSession({
+          access_token: accessToken,
+          refresh_token: refreshToken,
+        });
+        if (cancelled) return;
         if (error) {
-          setMessage(
-            isRecovery
-              ? "That reset link didn’t work."
-              : "That confirmation link didn’t work.",
-          );
+          await failOrContinue(isRecovery, next);
+          return;
+        }
+      } else if (!(await continueIfSession(isRecovery, next))) {
+        await new Promise((resolve) => window.setTimeout(resolve, 400));
+        if (cancelled) return;
+        if (!(await continueIfSession(isRecovery, next))) {
           router.replace(
             `/auth/error?reason=${isRecovery ? "recovery" : "confirm"}`,
           );
           return;
         }
-      } else {
-        // Hash-based or already-established session (e.g. legacy template).
-        const {
-          data: { session },
-        } = await supabase.auth.getSession();
-
-        if (!session) {
-          // One short retry — client may still be parsing the URL hash.
-          await new Promise((r) => window.setTimeout(r, 150));
-          if (cancelled) return;
-          const retry = await supabase.auth.getSession();
-          if (!retry.data.session) {
-            router.replace(
-              `/auth/error?reason=${isRecovery ? "recovery" : "confirm"}`,
-            );
-            return;
-          }
-        }
+        return;
       }
 
       if (cancelled) return;
 
-      const { resolvePostAuthPathAction } = await import("@/lib/auth/postAuth");
-      const destination = await resolvePostAuthPathAction(
-        isRecovery ? "/auth/update-password" : next,
-        isRecovery ? "/auth/update-password" : next,
-      );
-      router.replace(destination);
-      router.refresh();
+      if (isRecovery) {
+        const { resolvePostAuthPathAction } = await import("@/lib/auth/postAuth");
+        const destination = await resolvePostAuthPathAction(
+          "/auth/update-password",
+          "/auth/update-password",
+        );
+        router.replace(destination);
+        return;
+      }
+
+      setMessage("Email confirmed.");
+      router.replace(`/auth/confirmed?next=${encodeURIComponent(next)}`);
     }
 
     void run();
@@ -122,7 +168,9 @@ export default function AuthCallbackPage() {
       style={{ background: "var(--universe-map)" }}
     >
       <ThemeIconCorner />
-      <p className="text-sm text-[var(--foreground-muted)]">{message}</p>
+      <p className="text-sm text-[var(--foreground-muted)]" role="status">
+        {message}
+      </p>
     </main>
   );
 }

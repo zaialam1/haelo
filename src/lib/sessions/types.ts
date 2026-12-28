@@ -38,6 +38,8 @@ export type SessionRow = {
   feeling_reflection: FeelingReflection | null;
   sounded_like_you: SoundedLikeYou | null;
   authenticity_choice: AuthenticityChoice | null;
+  comfort_before?: number | null;
+  comfort_after?: number | null;
   analysis_status: AnalysisStatus | null;
   created_at: string;
   completed_at: string | null;
@@ -55,6 +57,8 @@ export type SessionAttemptRow = {
   duration_seconds: number;
   transcript: string | null;
   transcript_status: TranscriptStatus | null;
+  acoustic_metrics?: unknown;
+  acoustic_algorithm_version?: string | null;
   created_at: string;
 };
 
@@ -72,6 +76,12 @@ export type SessionAnalysisRow = {
   strength_description: string | null;
   observation_title: string | null;
   observation_description: string | null;
+  content_title?: string | null;
+  content_description?: string | null;
+  delivery_title?: string | null;
+  delivery_description?: string | null;
+  analysis_schema_version?: string | null;
+  safety_flag?: string | null;
   evidence: AnalysisEvidence[] | null;
   experiment_title: string | null;
   experiment_instruction: string | null;
@@ -98,12 +108,27 @@ export type SessionAnalysis = {
     title: string;
     description: string;
   };
+  content?: {
+    title: string;
+    description: string;
+  };
+  delivery?: {
+    title: string;
+    description: string;
+  };
+  analysisSchemaVersion?: string | null;
+  safetyFlag?: string | null;
   evidence?: AnalysisEvidence[];
   experiment?: {
     title: string;
     instruction: string;
   };
   comparisonObservation?: string;
+  comparison?: {
+    whatChanged: string;
+    whatWorked: string;
+    keepPracticing: string;
+  };
   /**
    * Journey visualization metrics. Persisted with analysis but omitted from
    * SessionAnalysisPanel / post-recording review UI.
@@ -139,6 +164,8 @@ export type SaveSessionInput = {
   attemptNumber?: number;
   /** Live browser transcript when available (real speech, not invented). */
   transcript?: string | null;
+  /** Compact on-device acoustic metrics. Validated server-side. */
+  acousticMetrics?: unknown;
 };
 
 export type SaveSessionResult = {
@@ -151,6 +178,7 @@ export type SessionReflectionUpdate = {
   feelingReflection?: FeelingReflection | null;
   soundedLikeYou?: SoundedLikeYou | null;
   userReflection?: string | null;
+  comfortAfter?: number | null;
 };
 
 export const FEELING_OPTIONS: {

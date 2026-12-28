@@ -2,11 +2,17 @@
 
 This is the authoritative style guide for all user-facing language in Halo.
 
-Halo helps teenagers become more comfortable speaking, expressing themselves, and communicating in real situations through short voice exercises, interesting questions, and specific feedback.
+Halo is a free, psychology-informed voice practice app that helps teenagers build confidence, explore their thoughts and emotions, and navigate real-life social situations.
+
+Speaking out loud remains the main method. The broader purpose is confidence, self-awareness, and social and emotional skills.
+
+Halo is not a therapy app, clinical assessment tool, or diagnostic service. Do not make unsubstantiated claims about mental health outcomes.
 
 Halo should sound like a thoughtful person, not a product trying to inspire you.
 
 The product name in the app is **Halo**. Keep that spelling in all user-facing copy.
+
+Primary tagline: **Build confidence for real life.**
 
 Runtime AI prompts use a condensed version of these rules in `src/lib/ai/brandVoice.ts`. Keep that file in sync when this guide changes.
 
@@ -42,6 +48,9 @@ Prefer ordinary sentences over balanced, three-part, poster-ready phrasing.
 **Honest, not performative.**
 It doesn't pretend to know how someone feels.
 
+**Psychologically informed, not clinical.**
+It can name a useful idea, such as separating facts from assumptions, without diagnosing or using therapy-speak.
+
 **Minimal, not empty.**
 Use fewer words without deleting instructions people need to finish a task.
 
@@ -72,6 +81,8 @@ These are permanent rules for all new copy:
 19. Preserve warmth and personality.
 20. When in doubt, use fewer words.
 21. These rules apply to static UI, questions, errors, empty states, AI prompts, and generated feedback.
+22. Do not infer anxiety, depression, trauma, self-worth, or other psychological states from a voice, pauses, or word choice.
+23. Do not present Halo as treatment, diagnosis, or a substitute for professional care.
 
 ### Em dashes
 
@@ -129,6 +140,8 @@ Every observation must be supported by actual available data.
 
 Do not invent feedback. Do not infer personality, mental health, or underlying emotions from someone's voice. Avoid presenting uncertain interpretations as facts.
 
+Quiet speech, pauses, filler words, uncertainty, accent, stuttering, speech difference, or vocal pitch are not evidence of low self-worth, anxiety, dishonesty, or distress.
+
 All AI-generated feedback must follow the runtime rules in `src/lib/ai/brandVoice.ts` via `withBrandVoice(...)`.
 
 ---
@@ -168,6 +181,12 @@ They should give users room to interpret and respond in their own way.
 Preserve variety: some questions should be light, some practical, some reflective, and some challenging.
 
 Favor questions that are specific, thought-provoking, conversational, relevant to real teenage experiences, occasionally surprising, open-ended, easy to understand, and interesting to answer out loud.
+
+Every randomly selected planet prompt must make sense on its own. Do not ship standalone follow-ups such as "Why?" or "Say that out loud."
+
+Do not require names, identifying details, trauma, medical information, or deeply personal disclosure. Offer hypothetical alternatives where a personal question could feel exposing.
+
+Higher difficulty should mean more specific situations and harder communication tasks, not more sensitive disclosure.
 
 ---
 
@@ -209,6 +228,8 @@ These patterns (and close cousins) should not appear in user-facing copy:
 - "One step at a time"
 - "You have the power to..."
 - "This is an opportunity to grow"
+- "Practice saying it out loud" as the product headline
+- "Private voice practice for teens" as the product description
 
 Replace them with concrete, useful language, or delete them.
 

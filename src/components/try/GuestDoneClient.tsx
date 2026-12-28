@@ -39,7 +39,7 @@ export function GuestDoneClient({ skipped = false }: GuestDoneClientProps) {
             fontVariationSettings: '"opsz" 72, "SOFT" 50, "WONK" 1, "wght" 550',
           }}
         >
-          {skipped ? "Skipped." : "Session complete."}
+          {skipped ? "Try another question?" : "Session complete."}
         </h1>
         <p
           className="mt-3 max-w-sm text-[0.9375rem] leading-relaxed"

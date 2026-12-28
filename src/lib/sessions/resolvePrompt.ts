@@ -28,6 +28,7 @@ export type ResolvedSessionPrompt = {
 export async function resolvePlanetSessionPrompt(
   userId: string,
   planet: Planet,
+  excludePromptId?: string,
 ): Promise<ResolvedSessionPrompt> {
   const supabase = await createClient();
 
@@ -82,6 +83,7 @@ export async function resolvePlanetSessionPrompt(
     planetLevel,
     recentPromptIds,
     firstSession,
+    excludePromptId,
   });
 
   if (!prompt) {

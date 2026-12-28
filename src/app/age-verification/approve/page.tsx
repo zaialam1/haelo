@@ -1,11 +1,14 @@
-import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 
-export const metadata: Metadata = {
-  title: "Continue | Halo",
+type PageProps = {
+  searchParams: Promise<{ token?: string }>;
 };
 
-/** Parental approval is retired with the age gate. */
-export default function ParentApprovePage() {
-  redirect("/home");
+export default async function ParentApprovePage({ searchParams }: PageProps) {
+  const { token } = await searchParams;
+  redirect(
+    token
+      ? `/eligibility/approve?token=${encodeURIComponent(token)}`
+      : "/eligibility",
+  );
 }

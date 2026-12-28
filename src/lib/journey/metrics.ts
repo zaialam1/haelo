@@ -9,10 +9,10 @@ import type { VoicePlanetId } from "@/lib/home/voicePlanets";
 import type { JourneyPlanetFilter } from "@/lib/journey/types";
 
 /** Current metric rubric / mapping version. Bump when score meaning changes. */
-export const JOURNEY_METRICS_VERSION = "1";
+export const JOURNEY_METRICS_VERSION = "2";
 
 /** Prompt / calibration guidance version for journeyMetrics in analysis. */
-export const JOURNEY_METRICS_PROMPT_VERSION = "1";
+export const JOURNEY_METRICS_PROMPT_VERSION = "2";
 
 export type JourneyMetricKey =
   | "voice_confidence"
@@ -64,7 +64,7 @@ const PLANET_METRIC: Record<VoicePlanetId, JourneyMetricKey> = {
 
 /** Display name for Journey Lens / tooltips (not the vertical-axis copy). */
 export const JOURNEY_METRIC_LABELS: Record<JourneyMetricKey, string> = {
-  voice_confidence: "Voice Confidence",
+  voice_confidence: "Message steadiness",
   directness: "Directness",
   listener_clarity: "Listener Clarity",
   thought_clarity: "Thought Clarity",
@@ -92,8 +92,8 @@ export const JOURNEY_AXIS_LABELS: Record<
   { top: string; bottom: string }
 > = {
   all: {
-    top: "More voice confidence",
-    bottom: "Less voice confidence",
+    top: "Clearer, steadier delivery",
+    bottom: "Less clear delivery",
   },
   stand: {
     top: "More direct",

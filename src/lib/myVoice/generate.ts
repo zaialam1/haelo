@@ -3,10 +3,17 @@
  */
 
 import {
+  buildOpenAIChatCompletionBody,
   getOpenAIAnalysisModel,
   getOpenAIApiKey,
 } from "@/lib/openai";
 import { getAnalysisProviderStatus } from "@/lib/sessions/analysisProvider";
+import {
+  analysisOutputLooksUnsafe,
+  moderateText,
+  withSafetyIdentifier,
+  YOUTH_SAFETY_PROMPT_RULES,
+} from "@/lib/openaiSafety";
 import { parseMyVoiceSummaryJson } from "./parse";
 import { buildMyVoiceUserPrompt, MY_VOICE_SYSTEM_PROMPT } from "./prompt";
 import { MY_VOICE_PROMPT_VERSION } from "./thresholds";
@@ -14,6 +21,7 @@ import type { MyVoiceSummaryContent, MyVoiceSynthesisInput } from "./types";
 
 export async function generateMyVoiceSummaryContent(
   input: MyVoiceSynthesisInput,
+  userId?: string | null,
 ): Promise<{
   content: MyVoiceSummaryContent;
   modelVersion: string;
@@ -46,6 +54,10 @@ export async function generateMyVoiceSummaryContent(
   };
 
   const userPrompt = buildMyVoiceUserPrompt(JSON.stringify(safeInput, null, 2));
+  const inputModeration = await moderateText(userPrompt);
+  if (!inputModeration.ok || inputModeration.flagged) {
+    throw new Error("My Voice isn’t available right now.");
+  }
 
   const response = await fetch("https://api.openai.com/v1/chat/completions", {
     method: "POST",
@@ -53,15 +65,22 @@ export async function generateMyVoiceSummaryContent(
       Authorization: `Bearer ${apiKey}`,
       "Content-Type": "application/json",
     },
-    body: JSON.stringify({
-      model,
-      temperature: 0.45,
-      response_format: { type: "json_object" },
-      messages: [
-        { role: "system", content: MY_VOICE_SYSTEM_PROMPT },
-        { role: "user", content: userPrompt },
-      ],
-    }),
+    body: JSON.stringify(
+      withSafetyIdentifier(
+        buildOpenAIChatCompletionBody({
+          model,
+          temperature: 0.45,
+          messages: [
+            {
+              role: "system",
+              content: `${MY_VOICE_SYSTEM_PROMPT}\n\n${YOUTH_SAFETY_PROMPT_RULES}`,
+            },
+            { role: "user", content: userPrompt },
+          ],
+        }),
+        userId,
+      ),
+    ),
   });
 
   if (!response.ok) {
@@ -80,6 +99,11 @@ export async function generateMyVoiceSummaryContent(
   const contentText = payload.choices?.[0]?.message?.content;
   if (!contentText) {
     throw new Error("OpenAI returned an empty My Voice summary.");
+  }
+
+  const outputModeration = await moderateText(contentText);
+  if (!outputModeration.ok || outputModeration.flagged || analysisOutputLooksUnsafe(contentText)) {
+    throw new Error("My Voice isn’t available right now.");
   }
 
   const content = parseMyVoiceSummaryJson(contentText);

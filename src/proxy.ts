@@ -1,7 +1,10 @@
 import { type NextRequest } from "next/server";
+import { maintenanceResponse } from "@/lib/maintenance";
 import { updateSession } from "@/lib/supabase/proxy";
 
 export async function proxy(request: NextRequest) {
+  const blocked = maintenanceResponse(request);
+  if (blocked) return blocked;
   return updateSession(request);
 }
 

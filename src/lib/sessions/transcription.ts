@@ -1,13 +1,13 @@
 /**
  * Transcription integration boundary.
  *
- * OpenAI Whisper is implemented when OPENAI_API_KEY is set.
+ * OpenAI transcription is implemented when OPENAI_API_KEY is set.
  * Deepgram / AssemblyAI keys are detected but not implemented yet.
  *
  * Required env:
- * - OPENAI_API_KEY (Whisper)
+ * - OPENAI_API_KEY
  * Optional:
- * - OPENAI_TRANSCRIPTION_MODEL (default whisper-1)
+ * - OPENAI_TRANSCRIPTION_MODEL (default gpt-transcribe)
  */
 
 import {
@@ -22,7 +22,7 @@ export type TranscriptionProviderStatus =
 
 export function getTranscriptionProviderStatus(): TranscriptionProviderStatus {
   if (getOpenAIApiKey()) {
-    return { available: true, provider: "openai-whisper" };
+    return { available: true, provider: "openai-transcription" };
   }
   if (process.env.DEEPGRAM_API_KEY?.trim()) {
     return { available: true, provider: "deepgram" };
@@ -33,7 +33,7 @@ export function getTranscriptionProviderStatus(): TranscriptionProviderStatus {
   return {
     available: false,
     reason:
-      "No transcription provider configured. Set OPENAI_API_KEY, DEEPGRAM_API_KEY, or ASSEMBLYAI_API_KEY.",
+      "A transcript isn’t available right now.",
   };
 }
 
@@ -41,6 +41,7 @@ export type TranscribeAudioInput = {
   storagePath: string;
   mimeType: string;
   signedUrl?: string;
+  userId?: string;
 };
 
 export type TranscribeAudioResult = {
@@ -104,6 +105,14 @@ async function transcribeWithOpenAIWhisper(
     filename,
   );
   form.append("model", model);
+  form.append(
+    "prompt",
+    "Um, I think I'm not sure. Yeah, that's what I meant.",
+  );
+  if (input.userId) {
+    const { safetyIdentifierForUser } = await import("@/lib/openaiSafety");
+    form.append("user", safetyIdentifierForUser(input.userId));
+  }
 
   const response = await fetch(
     "https://api.openai.com/v1/audio/transcriptions",
@@ -144,11 +153,11 @@ export async function transcribeAudio(
     throw new Error(status.reason);
   }
 
-  if (status.provider === "openai-whisper") {
+  if (status.provider === "openai-transcription") {
     return transcribeWithOpenAIWhisper(input);
   }
 
   throw new Error(
-    `Transcription provider "${status.provider}" is detected via env but not implemented yet. Use OPENAI_API_KEY for Whisper.`,
+    `Transcription provider "${status.provider}" is detected via env but not implemented yet. Use OPENAI_API_KEY.`,
   );
 }

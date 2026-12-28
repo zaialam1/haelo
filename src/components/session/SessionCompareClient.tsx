@@ -1,8 +1,12 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import { ComparisonSections } from "@/components/session/ComparisonSections";
 import { ResponseReview } from "@/components/session/ResponseReview";
+import { HaloProcessing } from "@/components/ui/HaloProcessing";
+import { comparisonHasContent } from "@/lib/sessions/comparison";
+import { transcriptLooksLikeSpeech } from "@/lib/sessions/formatTranscript";
 import { getVoicePlanetById } from "@/lib/home/voicePlanets";
 import { getPlanetPageContent } from "@/lib/planets/content";
 import type { Planet } from "@/lib/prompts";
@@ -64,13 +68,32 @@ export function SessionCompareClient({
     initialSession.authenticity_choice,
   );
   const [busy, setBusy] = useState(false);
+  const [retrying, setRetrying] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const autoCompareStarted = useRef(false);
 
   const first = session.session_attempts.find((a) => a.attempt_number === 1);
   const second = session.session_attempts.find((a) => a.attempt_number === 2);
+  const comparison = session.analysis?.comparison ?? null;
   const hasComparison =
     session.analysis?.status === "ready" &&
-    Boolean(session.analysis.comparisonObservation);
+    comparisonHasContent(comparison);
+  const secondHasSpeech = transcriptLooksLikeSpeech(second?.transcript);
+  const firstHasSpeech = transcriptLooksLikeSpeech(first?.transcript);
+  const comparisonPending =
+    session.analysis_status === "pending" ||
+    session.analysis?.status === "pending" ||
+    second?.transcript_status === "pending" ||
+    second?.transcript_status === "not_started";
+  const comparisonFailed =
+    !comparisonPending &&
+    (session.analysis_status === "failed" ||
+      session.analysis?.status === "failed");
+  const insufficientEvidence =
+    !comparisonPending &&
+    !hasComparison &&
+    Boolean(second) &&
+    (!secondHasSpeech || !firstHasSpeech);
   const isExperiment = Boolean(session.experiment_tried_at);
   const experimentInstruction =
     session.analysis?.experiment?.instruction ?? null;
@@ -93,9 +116,49 @@ export function SessionCompareClient({
       void fetchSessionDetailClient(sessionId).then((next) => {
         if (next) setSession(next);
       });
-    }, 4000);
+    }, 1500);
     return () => window.clearInterval(id);
   }, [session.analysis_status, session.analysis?.status, sessionId]);
+
+  useEffect(() => {
+    if (autoCompareStarted.current) return;
+    if (!second || hasComparison || comparisonPending || retrying) return;
+    if (!firstHasSpeech || !secondHasSpeech) return;
+    if (session.analysis?.status !== "ready") return;
+    autoCompareStarted.current = true;
+    void handleRetryComparison();
+    // Start one comparison pass when both recordings have speech but no saved comparison.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [second?.id, hasComparison, comparisonPending, firstHasSpeech, secondHasSpeech, session.analysis?.status]);
+
+  async function handleRetryComparison() {
+    if (retrying) return;
+    setRetrying(true);
+    setError(null);
+    setSession((prev) => ({
+      ...prev,
+      analysis_status: "pending",
+      analysis: prev.analysis
+        ? { ...prev.analysis, status: "pending" }
+        : { sessionId, status: "pending" },
+    }));
+    try {
+      const res = await fetch(`/api/sessions/${sessionId}/process`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({}),
+      });
+      const next = await fetchSessionDetailClient(sessionId);
+      if (next) setSession(next);
+      if (!res.ok) {
+        setError("Couldn’t compare these recordings. Try again in a minute.");
+      }
+    } catch {
+      setError("Couldn’t reach Halo. Check your connection and try again.");
+    } finally {
+      setRetrying(false);
+    }
+  }
 
   async function handleFinish() {
     setBusy(true);
@@ -214,37 +277,60 @@ export function SessionCompareClient({
       </div>
 
       <section className="mt-12">
-        <p
-          className="text-[0.6875rem] font-semibold tracking-[0.1em] uppercase"
-          style={{ color: accent }}
-        >
-          What changed
-        </p>
-        <div className="mt-4">
-          {hasComparison && session.analysis?.comparisonObservation ? (
-            <p
-              className="text-[0.9375rem] leading-relaxed"
-              style={{ color: "var(--foreground)" }}
-            >
-              {session.analysis.comparisonObservation}
-            </p>
-          ) : session.analysis_status === "pending" ? (
-            <p
-              className="text-[0.9375rem] leading-relaxed"
-              style={{ color: "var(--foreground-muted)" }}
-              aria-live="polite"
-            >
-              Comparing your two takes…
-            </p>
-          ) : (
+        {hasComparison ? (
+          <ComparisonSections
+            comparison={comparison}
+            raw={session.analysis?.comparisonObservation}
+            accentColor={accent}
+          />
+        ) : comparisonPending || retrying ? (
+          <HaloProcessing message="Comparing your recordings…" />
+        ) : insufficientEvidence ? (
+          <div>
             <p
               className="text-[0.9375rem] leading-relaxed"
               style={{ color: "var(--foreground-muted)" }}
             >
-              No comparison yet. Listen to both and see what you think.
+              There isn’t enough clear speech in one of these recordings to
+              compare them. Both recordings are saved.
             </p>
-          )}
-        </div>
+            <button
+              type="button"
+              disabled={retrying}
+              onClick={() => void handleRetryComparison()}
+              className="mt-5 inline-flex min-h-11 items-center justify-center rounded-full px-5 py-2.5 text-sm font-semibold disabled:opacity-50"
+              style={{
+                background: accent,
+                color: "var(--on-violet)",
+              }}
+            >
+              Retry comparison
+            </button>
+          </div>
+        ) : (
+          <div>
+            <p
+              className="text-[0.9375rem] leading-relaxed"
+              style={{ color: "var(--foreground-muted)" }}
+            >
+              {comparisonFailed
+                ? "The comparison isn’t available yet. Both recordings are saved."
+                : "The comparison isn’t ready yet. Both recordings are saved."}
+            </p>
+            <button
+              type="button"
+              disabled={retrying}
+              onClick={() => void handleRetryComparison()}
+              className="mt-5 inline-flex min-h-11 items-center justify-center rounded-full px-5 py-2.5 text-sm font-semibold disabled:opacity-50"
+              style={{
+                background: accent,
+                color: "var(--on-violet)",
+              }}
+            >
+              Retry comparison
+            </button>
+          </div>
+        )}
       </section>
 
       <section className="mt-12">

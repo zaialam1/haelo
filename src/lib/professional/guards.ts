@@ -1,10 +1,15 @@
+import { getOwnEligibility } from "@/lib/eligibility/server";
 import { getProfessionalContext } from "./data";
 
 export type ProfessionalGate =
   | { ok: true; verified: boolean }
   | {
       ok: false;
-      reason: "unauthenticated" | "not_professional" | "not_verified";
+      reason:
+        | "unauthenticated"
+        | "not_professional"
+        | "not_verified"
+        | "not_adult";
     };
 
 /**
@@ -14,6 +19,8 @@ export async function requireProfessionalAccount(): Promise<ProfessionalGate> {
   const ctx = await getProfessionalContext();
   if (!ctx) return { ok: false, reason: "unauthenticated" };
   if (!ctx.isProfessional) return { ok: false, reason: "not_professional" };
+  const eligibility = await getOwnEligibility();
+  if (!eligibility?.adult) return { ok: false, reason: "not_adult" };
   return { ok: true, verified: ctx.isVerified };
 }
 

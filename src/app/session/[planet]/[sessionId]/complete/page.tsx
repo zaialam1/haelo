@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { revalidatePath } from "next/cache";
 import { SessionCompleteClient } from "@/components/session/SessionCompleteClient";
 import {
   loadStardustBalance,
@@ -44,10 +43,6 @@ export default async function SessionCompletePage({ params }: PageProps) {
       })
       .eq("id", sessionId)
       .eq("user_id", userId);
-
-    revalidatePath(`/${planet}`);
-    revalidatePath("/journey");
-    revalidatePath("/home");
   }
 
   const [stardustEarned, stardustBalance] = await Promise.all([

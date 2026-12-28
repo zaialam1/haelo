@@ -1,11 +1,12 @@
 import type { Planet } from "@/lib/prompts";
 
-/** Four Orbit discovery regions. */
+/** Orbit discovery regions. */
 export type OrbitRegionKey =
   | "friendships_people"
   | "speaking_up"
   | "figuring_things_out"
-  | "putting_yourself_out_there";
+  | "putting_yourself_out_there"
+  | "life_in_a_digital_world";
 
 export type OrbitStatus = "not_started" | "in_progress" | "completed";
 

@@ -124,5 +124,7 @@ export function posthogHost(): string {
 }
 
 export function posthogKey(): string | null {
+  const enabled = process.env.NEXT_PUBLIC_ANALYTICS_ENABLED?.trim() === "true";
+  if (!enabled) return null;
   return process.env.NEXT_PUBLIC_POSTHOG_KEY?.trim() || null;
 }

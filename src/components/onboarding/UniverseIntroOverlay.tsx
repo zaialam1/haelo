@@ -81,7 +81,7 @@ export function UniverseIntroOverlay() {
           className="mx-auto mt-3 max-w-sm text-[0.9375rem] leading-relaxed"
           style={{ color: "var(--foreground-muted)" }}
         >
-          Four planets, four kinds of practice. The light in the middle is My
+          Four planets, four ways to grow. The light in the middle is My
           Voice. After a few sessions, it sums up patterns in how you talk.
         </p>
         <p

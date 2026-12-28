@@ -31,25 +31,25 @@ function PrimaryCta({
 const PLANETS = [
   {
     name: "Express",
-    prompt: "Put what's in your head into words",
+    prompt: "Put what you think and feel into words",
     accent: "var(--rose)",
     wash: "color-mix(in srgb, var(--rose) 28%, var(--background))",
   },
   {
     name: "Stand",
-    prompt: "Say what you think without backing down",
+    prompt: "Trust yourself and speak up for what matters",
     accent: "var(--violet)",
     wash: "color-mix(in srgb, var(--violet) 14%, var(--background))",
   },
   {
     name: "Connect",
-    prompt: "Say it so the other person gets it",
+    prompt: "Feel more comfortable connecting with others",
     accent: "var(--rose)",
     wash: "color-mix(in srgb, var(--rose) 22%, var(--gold) 12%, var(--background))",
   },
   {
     name: "Explore",
-    prompt: "Think out loud and see where you land",
+    prompt: "Understand yourself and the way you think",
     accent: "var(--violet)",
     wash: "color-mix(in srgb, var(--violet) 18%, var(--rose) 10%, var(--background))",
   },
@@ -83,15 +83,14 @@ export default function Home() {
                   letterSpacing: "-0.02em",
                 }}
               >
-                Practice saying it out loud.
+                Build confidence for real life.
               </h1>
               <p
                 className="mt-5 max-w-md text-[1.0625rem] leading-relaxed"
                 style={{ color: "var(--foreground-muted)" }}
               >
-                Halo asks you a question. You answer out loud, then get
-                specific feedback on how it came across. No audience, no
-                grades.
+                Practice difficult conversations, explore your thoughts and
+                emotions, and become more comfortable expressing yourself.
               </p>
               <div className="mt-9 flex w-full max-w-sm flex-col items-stretch gap-3">
                 <PrimaryCta
@@ -112,7 +111,7 @@ export default function Home() {
                   className="text-center text-sm leading-relaxed"
                   style={{ color: "var(--foreground-muted)" }}
                 >
-                  No account needed
+                  Free for teens. No audience, no grades, no feed, no rankings.
                 </p>
               </div>
               <p className="mt-6 text-sm leading-relaxed text-[var(--foreground-muted)]">
@@ -176,16 +175,16 @@ export default function Home() {
                 color: "var(--violet)",
               }}
             >
-              Talking gets easier with practice.
+              Confidence grows with practice.
             </h2>
             <p
               className="mt-5 text-[1.0625rem] leading-relaxed"
               style={{ color: "var(--foreground)" }}
             >
-              You get to rehearse a presentation. You don&rsquo;t usually get
-              to rehearse disagreeing with a friend, asking for something you
-              need, or working out what you actually think. Halo is where you
-              try those out first, in private.
+              Growing up around expectations, opinions, and constant comparison
+              can make it harder to trust yourself. Halo gives you a place to
+              practice speaking up, work through your thoughts, and prepare for
+              real situations without an audience.
             </p>
           </div>
         </section>
@@ -217,14 +216,14 @@ export default function Home() {
                   letterSpacing: "-0.015em",
                 }}
               >
-                Four planets, four kinds of talking.
+                Four planets, four ways to grow.
               </h2>
               <p
                 className="mt-5 max-w-2xl text-[1.0625rem] leading-relaxed"
                 style={{ color: "var(--foreground-muted)" }}
               >
-                Pick one and answer a question out loud. A session takes a
-                couple of minutes.
+                Each planet works on a different part of confidence and
+                self-awareness. A session takes a couple of minutes.
               </p>
             </div>
 
@@ -297,19 +296,19 @@ export default function Home() {
                 {
                   title: "Universe",
                   detail:
-                    "Your home screen. Four planets, one for each kind of practice.",
+                    "Your home screen. Four planets, each for a different part of confidence.",
                   chip: "var(--violet)",
                 },
                 {
                   title: "Journey",
                   detail:
-                    "Every session you finish, saved as a star you can replay.",
+                    "Revisit recordings and notice how your communication develops over time.",
                   chip: "var(--rose)",
                 },
                 {
                   title: "Private",
                   detail:
-                    "Your recordings are yours. No leaderboard, no feed, no audience.",
+                    "No leaderboard, no feed, no public rankings, no popularity metrics.",
                   chip: "var(--gold)",
                 },
               ].map((row) => (
@@ -367,10 +366,10 @@ export default function Home() {
                 letterSpacing: "-0.015em",
               }}
             >
-              Try one question.
+              Try one short exercise.
             </h2>
             <p className="mx-auto mt-4 max-w-md text-[1.0625rem] leading-relaxed text-white/90">
-              It takes a couple of minutes, and you don&rsquo;t need an account.
+              A couple of minutes. No account needed.
             </p>
             <div className="mt-8 flex flex-col items-center gap-3">
               <TransitionLink
@@ -427,7 +426,7 @@ export default function Home() {
           style={{ color: "var(--foreground-muted)" }}
         >
           <HaloLogo href="/" size="sm" label="Halo home" />
-          <p>Private voice practice for teens.</p>
+          <p>A space for teens to build confidence and self-awareness.</p>
         </div>
       </footer>
     </div>

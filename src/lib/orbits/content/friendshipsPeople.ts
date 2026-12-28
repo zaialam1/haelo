@@ -283,7 +283,7 @@ Say what the friendship has meant, what's different now, and what you want to do
 
 Two people getting closer doesn't automatically mean you're being rejected. Feeling pushed aside still counts.
 
-Look at what's actually happening and what you need.`,
+Look at what's actually happening, what you need, and what would help you feel steadier.`,
     sortOrder: 6,
     questions: [
       {

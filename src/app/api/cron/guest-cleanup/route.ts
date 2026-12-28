@@ -1,15 +1,24 @@
 import { NextResponse } from "next/server";
-import { SESSION_AUDIO_BUCKET } from "@/config/recording";
 import { GUEST_RETENTION_HOURS } from "@/lib/guest/config";
+import { isMaintenanceMode } from "@/lib/maintenance";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { deleteAnalyticsPerson } from "@/lib/analytics/deletion";
+import { removeUserAudioFolder } from "@/lib/storage/cleanup";
 
 /**
  * Purge anonymous guest accounts older than GUEST_RETENTION_HOURS.
- * Cascades sessions via FK; best-effort removes audio folders.
+ * Storage cleanup must succeed before the auth user is deleted.
  *
  * Secure with: Authorization: Bearer <CRON_SECRET>
  */
 async function runCleanup(request: Request) {
+  if (isMaintenanceMode()) {
+    return NextResponse.json(
+      { ok: false, error: "maintenance" },
+      { status: 503 },
+    );
+  }
+
   const secret = process.env.CRON_SECRET;
   if (!secret) {
     return NextResponse.json(
@@ -36,6 +45,7 @@ async function runCleanup(request: Request) {
   const cutoff = Date.now() - GUEST_RETENTION_HOURS * 60 * 60 * 1000;
   let deleted = 0;
   let scanned = 0;
+  let failed = 0;
   let page = 1;
   const perPage = 100;
 
@@ -46,7 +56,7 @@ async function runCleanup(request: Request) {
     });
     if (error) {
       return NextResponse.json(
-        { ok: false, error: error.message, deleted, scanned },
+        { ok: false, error: error.message, deleted, scanned, failed },
         { status: 500 },
       );
     }
@@ -60,9 +70,23 @@ async function runCleanup(request: Request) {
       const created = user.created_at ? Date.parse(user.created_at) : NaN;
       if (!Number.isFinite(created) || created > cutoff) continue;
 
-      await removeUserAudioFolder(admin, user.id);
+      const storage = await removeUserAudioFolder(admin, user.id);
+      if (!storage.ok) {
+        failed += 1;
+        console.error("[guest-cleanup] audio cleanup failed:", user.id, storage.message);
+        continue;
+      }
+
+      const analytics = await deleteAnalyticsPerson(user.id);
+      if (analytics.attempted && !analytics.ok) {
+        failed += 1;
+        console.error("[guest-cleanup] analytics cleanup failed:", user.id);
+        continue;
+      }
+
       const { error: delError } = await admin.auth.admin.deleteUser(user.id);
       if (delError) {
+        failed += 1;
         console.error("[guest-cleanup] delete failed:", user.id, delError.message);
         continue;
       }
@@ -71,51 +95,16 @@ async function runCleanup(request: Request) {
 
     if (users.length < perPage) break;
     page += 1;
-    // Safety: don't scan unbounded in one invocation.
     if (page > 20) break;
   }
 
   return NextResponse.json({
-    ok: true,
+    ok: failed === 0,
     deleted,
     scanned,
+    failed,
     retentionHours: GUEST_RETENTION_HOURS,
   });
-}
-
-async function removeUserAudioFolder(
-  admin: ReturnType<typeof createAdminClient>,
-  userId: string,
-): Promise<void> {
-  try {
-    const { data: entries } = await admin.storage
-      .from(SESSION_AUDIO_BUCKET)
-      .list(userId, { limit: 1000 });
-
-    if (!entries || entries.length === 0) return;
-
-    const paths: string[] = [];
-    for (const entry of entries) {
-      if (entry.id === null) {
-        const { data: children } = await admin.storage
-          .from(SESSION_AUDIO_BUCKET)
-          .list(`${userId}/${entry.name}`, { limit: 1000 });
-        for (const child of children ?? []) {
-          if (child.name) {
-            paths.push(`${userId}/${entry.name}/${child.name}`);
-          }
-        }
-      } else if (entry.name) {
-        paths.push(`${userId}/${entry.name}`);
-      }
-    }
-
-    if (paths.length > 0) {
-      await admin.storage.from(SESSION_AUDIO_BUCKET).remove(paths);
-    }
-  } catch (e) {
-    console.error("[guest-cleanup] audio cleanup failed:", userId, e);
-  }
 }
 
 export async function GET(request: Request) {

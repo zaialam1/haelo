@@ -78,6 +78,11 @@ export type MyVoiceSynthesisInput = {
   metricTrends: MyVoiceMetricTrend[];
   representativeAnalyses: MyVoiceAnalysisSnippet[];
   orbitSummaries: MyVoiceOrbitSummativeSnippet[];
+  /** Optional self-report. Distinct from AI metrics. Never inferred from voice. */
+  selfReportedComfort?: {
+    responseCount: number;
+    note: string;
+  } | null;
 };
 
 export type MyVoicePhase =
@@ -123,4 +128,8 @@ export type MyVoiceViewModel =
 
 export type OpenMyVoiceResult =
   | { ok: true; view: MyVoiceViewModel }
-  | { ok: false; error: "unauthenticated" | "forbidden"; message: string };
+  | {
+      ok: false;
+      error: "unauthenticated" | "forbidden" | "not_eligible";
+      message: string;
+    };

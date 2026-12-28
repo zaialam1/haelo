@@ -25,7 +25,7 @@ const REQUIRED_SEQUENCES = [1, 2, 3, 4, 5, 6] as const;
 
 /**
  * Content integrity checks for the Orbit bank.
- * Protects structure: 4 regions × 10 orbits × 6 questions.
+ * Protects structure: 5 regions × 10 orbits × 6 questions.
  */
 export function validateOrbitContent(
   orbits: readonly OrbitDefinition[] = ALL_ORBITS,
@@ -35,10 +35,10 @@ export function validateOrbitContent(
     ORBIT_REGION_KEYS.map((k) => [k, 0]),
   ) as Record<OrbitRegionKey, number>;
 
-  if (ORBIT_REGIONS.length !== 4) {
+  if (ORBIT_REGIONS.length !== 5) {
     issues.push({
       code: "region_count",
-      message: `Expected exactly 4 regions, found ${ORBIT_REGIONS.length}.`,
+      message: `Expected exactly 5 regions, found ${ORBIT_REGIONS.length}.`,
     });
   }
 
@@ -53,10 +53,10 @@ export function validateOrbitContent(
     regionKeys.add(region.key);
   }
 
-  if (orbits.length !== 40) {
+  if (orbits.length !== 50) {
     issues.push({
       code: "orbit_count",
-      message: `Expected exactly 40 orbits, found ${orbits.length}.`,
+      message: `Expected exactly 50 orbits, found ${orbits.length}.`,
     });
   }
 
@@ -205,18 +205,18 @@ export function validateOrbitContent(
     }
   }
 
-  if (questionTotal !== 240) {
+  if (questionTotal !== 300) {
     issues.push({
       code: "total_questions",
-      message: `Expected exactly 240 questions, found ${questionTotal}`,
+      message: `Expected exactly 300 questions, found ${questionTotal}`,
     });
   }
 
   // Ensure catalog flat list matches (when validating default bank).
-  if (orbits === ALL_ORBITS && ALL_ORBIT_QUESTIONS.length !== 240) {
+  if (orbits === ALL_ORBITS && ALL_ORBIT_QUESTIONS.length !== 300) {
     issues.push({
       code: "catalog_questions",
-      message: `ALL_ORBIT_QUESTIONS length ${ALL_ORBIT_QUESTIONS.length} !== 240`,
+      message: `ALL_ORBIT_QUESTIONS length ${ALL_ORBIT_QUESTIONS.length} !== 300`,
     });
   }
 

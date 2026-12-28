@@ -139,11 +139,15 @@ export async function claimPendingUsernameFromMetadataAction(): Promise<ClaimUse
     return { ok: true, username: null, skipped: true };
   }
 
-  return claimUsernameAction(pending);
+  // This helper also runs during Server Component renders after email
+  // confirmation. revalidatePath is only valid in Server Functions invoked
+  // from the client, so skip cache invalidation here.
+  return claimUsername(pending, false);
 }
 
-export async function claimUsernameAction(
+async function claimUsername(
   rawUsername: string,
+  revalidate: boolean,
 ): Promise<ClaimUsernameResult> {
   const local = validateUsername(rawUsername);
   if (!local.ok) {
@@ -168,11 +172,19 @@ export async function claimUsernameAction(
 
   const payload = data as { ok?: boolean; username?: string; error?: string } | null;
   if (payload?.ok && typeof payload.username === "string") {
-    revalidatePath("/home");
-    revalidatePath("/settings");
-    revalidatePath("/onboarding/username");
+    if (revalidate) {
+      revalidatePath("/home");
+      revalidatePath("/settings");
+      revalidatePath("/onboarding/username");
+    }
     return { ok: true, username: payload.username };
   }
 
   return mapClaimError(payload?.error ?? "unknown");
+}
+
+export async function claimUsernameAction(
+  rawUsername: string,
+): Promise<ClaimUsernameResult> {
+  return claimUsername(rawUsername, true);
 }

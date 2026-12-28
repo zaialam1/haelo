@@ -706,13 +706,14 @@ export function JourneyConstellation({
                     result?.status === "scored"
                       ? levelLabel(metricKey, result.level)
                       : null;
-                  if (!label) return null;
                   return (
                     <p
                       className="mt-1.5 text-[0.6875rem] leading-snug"
                       style={{ color: "var(--foreground-muted)" }}
                     >
-                      {JOURNEY_METRIC_LABELS[metricKey]}: {label}
+                      {label
+                        ? `${JOURNEY_METRIC_LABELS[metricKey]}: ${label}`
+                        : "Not scored"}
                     </p>
                   );
                 })()}

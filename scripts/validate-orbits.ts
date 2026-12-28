@@ -28,5 +28,5 @@ if (!result.ok) {
 }
 
 console.log(
-  "\nOK — 4 regions, 10 orbits each, 40 orbits, 240 questions, progression impact none.\n",
+  "\nOK — 5 regions, 10 orbits each, 50 orbits, 300 questions, progression impact none.\n",
 );

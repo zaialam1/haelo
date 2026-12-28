@@ -25,6 +25,8 @@ export type SelectPromptOptions = {
   firstSession?: boolean;
   /** Optional RNG in [0, 1). Defaults to Math.random. */
   random?: () => number;
+  /** Skip the currently shown prompt when the user asks for another. */
+  excludePromptId?: string;
 };
 
 function clampPlanetLevel(level: number): DisplayLevel {
@@ -166,6 +168,10 @@ export function selectPrompt(
 
   pool = filterByDepthPreference(pool, options.preferredDepth ?? "normal");
   pool = excludeRecent(pool, options.recentPromptIds);
+  if (options.excludePromptId) {
+    const withoutCurrent = pool.filter((p) => p.id !== options.excludePromptId);
+    if (withoutCurrent.length > 0) pool = withoutCurrent;
+  }
   pool = preferUnpracticedSkills(pool, options.recentSkills);
 
   return weightedPickByDisplayLevel(pool, options.planetLevel, random);

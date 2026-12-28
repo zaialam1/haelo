@@ -23,6 +23,8 @@ export const SESSION_DETAIL_SELECT = `
   feeling_reflection,
   sounded_like_you,
   authenticity_choice,
+  comfort_before,
+  comfort_after,
   analysis_status,
   created_at,
   completed_at,
@@ -37,6 +39,8 @@ export const SESSION_DETAIL_SELECT = `
     duration_seconds,
     transcript,
     transcript_status,
+    acoustic_metrics,
+    acoustic_algorithm_version,
     created_at
   ),
   session_analyses (
@@ -47,6 +51,12 @@ export const SESSION_DETAIL_SELECT = `
     strength_description,
     observation_title,
     observation_description,
+    content_title,
+    content_description,
+    delivery_title,
+    delivery_description,
+    analysis_schema_version,
+    safety_flag,
     evidence,
     experiment_title,
     experiment_instruction,
@@ -114,7 +124,12 @@ export const SESSION_DETAIL_SELECT_WITHOUT_JOURNEY_METRICS = `
 export function isMissingJourneyMetricsColumnError(
   message: string | null | undefined,
 ): boolean {
-  return Boolean(message && /journey_metrics/i.test(message));
+  return Boolean(
+    message &&
+      /journey_metrics|content_title|delivery_title|analysis_schema_version|safety_flag|comfort_|acoustic_/i.test(
+        message,
+      ),
+  );
 }
 export type SessionDetail = SessionRow & {
   session_attempts: SessionAttemptRow[];

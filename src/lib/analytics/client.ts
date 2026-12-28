@@ -23,7 +23,9 @@ export function initAnalytics(): boolean {
         api_host: posthogHost(),
         // Structural events only — no DOM autocapture noise.
         autocapture: false,
-        capture_pageview: true,
+        capture_pageview: false,
+        capture_pageleave: false,
+        disable_session_recording: true,
         person_profiles: "identified_only",
       });
       initialized = true;

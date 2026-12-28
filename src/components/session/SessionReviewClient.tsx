@@ -5,7 +5,9 @@ import { useRouter } from "next/navigation";
 import { FirstStarMoment } from "@/components/onboarding/FirstStarMoment";
 import { ResponseReview } from "@/components/session/ResponseReview";
 import { AnalysisFeedback } from "@/components/session/AnalysisFeedback";
+import { ComfortCheckIn } from "@/components/session/ComfortCheckIn";
 import { SessionAnalysisPanel } from "@/components/session/SessionAnalysisPanel";
+import { HaloProcessing } from "@/components/ui/HaloProcessing";
 import { useOptionalPageTransition } from "@/components/transitions/PageTransitionProvider";
 import { TransitionLink } from "@/components/transitions/TransitionLink";
 import { trackEvent } from "@/lib/analytics/track";
@@ -83,6 +85,9 @@ export function SessionReviewClient({
     initialSession.sounded_like_you,
   );
   const [thought, setThought] = useState(initialSession.user_reflection ?? "");
+  const [comfortAfter, setComfortAfter] = useState<number | null>(
+    initialSession.comfort_after ?? null,
+  );
   const [showAnalysis, setShowAnalysis] = useState(false);
   const [showFirstStar, setShowFirstStar] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -168,6 +173,7 @@ export function SessionReviewClient({
     feeling?: FeelingReflection | null;
     soundedLike?: SoundedLikeYou | null;
     thought?: string;
+    comfortAfter?: number | null;
   }) {
     if (persistTimer.current) clearTimeout(persistTimer.current);
     persistTimer.current = setTimeout(() => {
@@ -177,6 +183,8 @@ export function SessionReviewClient({
         soundedLikeYou:
           next.soundedLike !== undefined ? next.soundedLike : soundedLike,
         userReflection: next.thought !== undefined ? next.thought : thought,
+        comfortAfter:
+          next.comfortAfter !== undefined ? next.comfortAfter : comfortAfter,
       }).catch(() => {
         // Reflection is optional; keep UI usable if save fails briefly.
       });
@@ -188,6 +196,7 @@ export function SessionReviewClient({
       feelingReflection: feeling,
       soundedLikeYou: soundedLike,
       userReflection: thought,
+      comfortAfter,
     });
   }
 
@@ -293,6 +302,8 @@ export function SessionReviewClient({
   }
 
   const hasExperiment = Boolean(session.analysis?.experiment);
+  const feedbackReady =
+    session.analysis_status === "ready" && session.analysis?.status === "ready";
 
   const exitLabel = guestMode
     ? flow.exitLabel
@@ -376,13 +387,9 @@ export function SessionReviewClient({
       </section>
 
       {analysisPending && !showAnalysis ? (
-        <p
-          className="mt-8 text-sm"
-          style={{ color: "var(--foreground-muted)" }}
-          aria-live="polite"
-        >
-          Working on your feedback…
-        </p>
+        <div className="mt-8">
+          <HaloProcessing message="Looking at your response…" />
+        </div>
       ) : null}
 
       <section className="mt-12">
@@ -481,6 +488,16 @@ export function SessionReviewClient({
             }}
           />
         </label>
+        {!guestMode ? (
+          <ComfortCheckIn
+            value={comfortAfter}
+            accentColor={accent}
+            onChange={(next) => {
+              setComfortAfter(next);
+              scheduleReflectionPersist({ comfortAfter: next });
+            }}
+          />
+        ) : null}
       </section>
 
       {!showAnalysis ? (
@@ -493,20 +510,6 @@ export function SessionReviewClient({
           >
             See feedback
           </button>
-          {!hasSecondAttempt ? (
-            <button
-              type="button"
-              disabled={busy}
-              onClick={hasExperiment ? handleTryExperiment : handleTryAgain}
-              className="inline-flex min-h-12 items-center justify-center rounded-full px-6 py-3.5 text-sm font-semibold transition-opacity hover:opacity-90 disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--violet)]"
-              style={{
-                background: "var(--gold)",
-                color: "var(--on-warm)",
-              }}
-            >
-              {hasExperiment ? "Try the experiment" : "Try again"}
-            </button>
-          ) : null}
           <button
             type="button"
             disabled={busy}
@@ -558,7 +561,7 @@ export function SessionReviewClient({
           </div>
 
           <div className="mt-10 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
-            {!hasSecondAttempt ? (
+            {feedbackReady && !hasSecondAttempt ? (
               <>
                 {hasExperiment ? (
                   <button
@@ -589,7 +592,7 @@ export function SessionReviewClient({
                   {hasExperiment ? "Record again" : "Try again"}
                 </button>
               </>
-            ) : (
+            ) : hasSecondAttempt ? (
               <button
                 type="button"
                 disabled={busy}
@@ -602,7 +605,7 @@ export function SessionReviewClient({
               >
                 Hear the difference
               </button>
-            )}
+            ) : null}
             <button
               type="button"
               disabled={busy}

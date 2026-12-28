@@ -1,3 +1,4 @@
+import { parseComparisonFeedback } from "@/lib/sessions/comparison";
 import type {
   AnalysisEvidence,
   AnalysisStatus,
@@ -98,6 +99,25 @@ export function mapAnalysisRow(
     };
   }
 
+  if (row.content_title?.trim() && row.content_description?.trim()) {
+    analysis.content = {
+      title: row.content_title.trim(),
+      description: row.content_description.trim(),
+    };
+  } else if (analysis.observation) {
+    analysis.content = analysis.observation;
+  }
+
+  if (row.delivery_title?.trim() && row.delivery_description?.trim()) {
+    analysis.delivery = {
+      title: row.delivery_title.trim(),
+      description: row.delivery_description.trim(),
+    };
+  }
+
+  analysis.analysisSchemaVersion = row.analysis_schema_version ?? null;
+  analysis.safetyFlag = row.safety_flag ?? null;
+
   const evidence = parseEvidence(row.evidence);
   if (evidence) analysis.evidence = evidence;
 
@@ -110,6 +130,8 @@ export function mapAnalysisRow(
 
   if (row.comparison_observation?.trim()) {
     analysis.comparisonObservation = row.comparison_observation.trim();
+    analysis.comparison =
+      parseComparisonFeedback(row.comparison_observation) ?? undefined;
   }
 
   const journeyMetrics = parseJourneyMetricsColumn(row.journey_metrics);

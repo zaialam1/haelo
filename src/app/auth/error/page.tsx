@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { AuthShell } from "@/components/auth/AuthShell";
+import { resolvePostAuthPathAction } from "@/lib/auth/postAuth";
+import { createClient } from "@/lib/supabase/server";
 
 export const metadata: Metadata = {
   title: "Link didn't work | Halo",
@@ -15,6 +18,21 @@ export default async function AuthErrorPage({
   const params = await searchParams;
   const isRecovery = params.reason === "recovery";
 
+  if (!isRecovery) {
+    const supabase = await createClient();
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+    if (
+      user &&
+      !user.is_anonymous &&
+      (user.email_confirmed_at || user.confirmed_at)
+    ) {
+      const next = await resolvePostAuthPathAction("/home", "/home");
+      redirect(next);
+    }
+  }
+
   return (
     <AuthShell
       brand={
@@ -26,7 +44,7 @@ export default async function AuthErrorPage({
               letterSpacing: "-0.02em",
             }}
           >
-            Practice saying it out loud.
+            Build confidence for real life.
           </h2>
         </>
       }
@@ -50,8 +68,9 @@ export default async function AuthErrorPage({
             </>
           ) : (
             <>
-              Confirmation links only work once. Sign up again to get a new
-              one, or log in if you&rsquo;ve already confirmed.
+              This confirmation link has expired or already been used. If you
+              already confirmed, log in. Otherwise sign up again for a new
+              link.
             </>
           )}
         </p>

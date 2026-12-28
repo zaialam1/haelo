@@ -9,8 +9,8 @@ export const COSMETICS_CATALOG: readonly CosmeticDefinition[] = [
   // Creatures
   {
     key: "alien_soft",
-    name: "Soft Alien",
-    blurb: "A small visitor for your map.",
+    name: "Little Alien",
+    blurb: "A tiny visitor with a curious face.",
     slotTypes: ["creature"],
     price: 8,
     rarity: "common",
@@ -18,8 +18,8 @@ export const COSMETICS_CATALOG: readonly CosmeticDefinition[] = [
   },
   {
     key: "alien_glow",
-    name: "Glow Alien",
-    blurb: "Soft light for longer sessions.",
+    name: "Moon Bunny",
+    blurb: "A sleepy bunny with long ears.",
     slotTypes: ["creature"],
     price: 18,
     rarity: "uncommon",
@@ -27,8 +27,8 @@ export const COSMETICS_CATALOG: readonly CosmeticDefinition[] = [
   },
   {
     key: "fireflies",
-    name: "Firefly Drift",
-    blurb: "Tiny sparks that hover nearby.",
+    name: "Glowcap Garden",
+    blurb: "Tiny mushrooms with warm caps.",
     slotTypes: ["creature", "sky"],
     price: 12,
     rarity: "common",
@@ -36,8 +36,8 @@ export const COSMETICS_CATALOG: readonly CosmeticDefinition[] = [
   },
   {
     key: "whisper_wisp",
-    name: "Whisper Wisp",
-    blurb: "A thin ribbon of breath and light.",
+    name: "Lavender Fox",
+    blurb: "A small fox with a star-tipped tail.",
     slotTypes: ["creature", "sky"],
     price: 15,
     rarity: "uncommon",
@@ -45,8 +45,8 @@ export const COSMETICS_CATALOG: readonly CosmeticDefinition[] = [
   },
   {
     key: "tide_creature",
-    name: "Tide Companion",
-    blurb: "Rises and settles in a slow tide.",
+    name: "Scarf Penguin",
+    blurb: "A baby penguin in a rose scarf.",
     slotTypes: ["creature"],
     price: 22,
     rarity: "rare",
@@ -73,8 +73,8 @@ export const COSMETICS_CATALOG: readonly CosmeticDefinition[] = [
   },
   {
     key: "crystal_cluster",
-    name: "Crystal Cluster",
-    blurb: "Quiet facets catching Universe light.",
+    name: "Star Flowers",
+    blurb: "A small cluster of star-shaped blooms.",
     slotTypes: ["ground"],
     price: 16,
     rarity: "uncommon",
@@ -82,8 +82,8 @@ export const COSMETICS_CATALOG: readonly CosmeticDefinition[] = [
   },
   {
     key: "tide_pool",
-    name: "Tide Pool",
-    blurb: "A small mirror of sky on the ground.",
+    name: "Constellation Garden",
+    blurb: "Tiny stars planted in a quiet patch.",
     slotTypes: ["ground"],
     price: 14,
     rarity: "common",
@@ -91,8 +91,8 @@ export const COSMETICS_CATALOG: readonly CosmeticDefinition[] = [
   },
   {
     key: "moss_bloom",
-    name: "Moss Bloom",
-    blurb: "Soft green near the ground.",
+    name: "Mushroom Pair",
+    blurb: "Two glowing mushrooms by the path.",
     slotTypes: ["ground"],
     price: 9,
     rarity: "common",
@@ -100,8 +100,8 @@ export const COSMETICS_CATALOG: readonly CosmeticDefinition[] = [
   },
   {
     key: "garden_stone",
-    name: "Garden Stone",
-    blurb: "A simple stone for the ground.",
+    name: "Celestial Cottage",
+    blurb: "A tiny house with a moon on the roof.",
     slotTypes: ["ground"],
     price: 7,
     rarity: "common",
@@ -128,8 +128,8 @@ export const COSMETICS_CATALOG: readonly CosmeticDefinition[] = [
   // Moons
   {
     key: "silver_moon",
-    name: "Silver Moon",
-    blurb: "A calm companion in orbit.",
+    name: "Moon Swing",
+    blurb: "A crescent with a tiny swing.",
     slotTypes: ["moon"],
     price: 12,
     rarity: "common",
@@ -164,8 +164,8 @@ export const COSMETICS_CATALOG: readonly CosmeticDefinition[] = [
   },
   {
     key: "quiet_satellite",
-    name: "Quiet Satellite",
-    blurb: "A tiny listener circling nearby.",
+    name: "Orbit",
+    blurb: "A miniature of Halo's violet planet.",
     slotTypes: ["moon"],
     price: 11,
     rarity: "common",
@@ -211,8 +211,8 @@ export const COSMETICS_CATALOG: readonly CosmeticDefinition[] = [
   // Sky
   {
     key: "mist_sky",
-    name: "Soft Mist",
-    blurb: "A soft mist around the planet.",
+    name: "Cloud Friends",
+    blurb: "Soft clouds with tiny faces.",
     slotTypes: ["sky"],
     price: 8,
     rarity: "common",
@@ -247,8 +247,8 @@ export const COSMETICS_CATALOG: readonly CosmeticDefinition[] = [
   },
   {
     key: "pulse_orb",
-    name: "Pulse Orb",
-    blurb: "A soft beat near your atmosphere.",
+    name: "Little Orbit",
+    blurb: "Halo's mascot, small enough to keep nearby.",
     slotTypes: ["sky", "creature"],
     price: 17,
     rarity: "uncommon",
@@ -257,8 +257,8 @@ export const COSMETICS_CATALOG: readonly CosmeticDefinition[] = [
   // Universe-wide
   {
     key: "distant_comet",
-    name: "Distant Comet",
-    blurb: "A far streak across your map.",
+    name: "Pastel Comet",
+    blurb: "A small comet with a flowing tail.",
     slotTypes: ["outer_comet"],
     price: 15,
     rarity: "uncommon",
@@ -275,8 +275,8 @@ export const COSMETICS_CATALOG: readonly CosmeticDefinition[] = [
   },
   {
     key: "nebula_haze_item",
-    name: "Nebula Haze",
-    blurb: "Extra depth behind your planets.",
+    name: "Cloud Nest",
+    blurb: "Illustrated clouds with tiny residents.",
     slotTypes: ["nebula_haze"],
     price: 18,
     rarity: "uncommon",

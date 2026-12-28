@@ -2,6 +2,7 @@ import { FRIENDSHIPS_PEOPLE_ORBITS } from "./content/friendshipsPeople";
 import { FIGURING_THINGS_OUT_ORBITS } from "./content/figuringThingsOut";
 import { PUTTING_YOURSELF_OUT_THERE_ORBITS } from "./content/puttingYourselfOutThere";
 import { SPEAKING_UP_ORBITS } from "./content/speakingUp";
+import { LIFE_IN_A_DIGITAL_WORLD_ORBITS } from "./content/lifeInADigitalWorld";
 import type { Planet } from "@/lib/prompts";
 import type {
   OrbitDefinition,
@@ -14,6 +15,7 @@ export const ALL_ORBITS: readonly OrbitDefinition[] = [
   ...SPEAKING_UP_ORBITS,
   ...FIGURING_THINGS_OUT_ORBITS,
   ...PUTTING_YOURSELF_OUT_THERE_ORBITS,
+  ...LIFE_IN_A_DIGITAL_WORLD_ORBITS,
 ];
 
 export const ALL_ORBIT_QUESTIONS: readonly OrbitQuestionDefinition[] =

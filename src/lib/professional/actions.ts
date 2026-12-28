@@ -41,6 +41,16 @@ export async function completeProfessionalSignupAction(
     return { ok: false, message: "Log in to continue.", code: "unauthenticated" };
   }
 
+  const { getOwnEligibility } = await import("@/lib/eligibility/server");
+  const eligibility = await getOwnEligibility();
+  if (!eligibility?.adult) {
+    return {
+      ok: false,
+      message: "Professional accounts are for adults 18 and older.",
+      code: "not_adult",
+    };
+  }
+
   const { data, error } = await supabase.rpc("complete_professional_signup", {
     p_display_name: displayName,
     p_professional_type: input.professionalType,

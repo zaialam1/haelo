@@ -166,6 +166,7 @@ export async function ensureOrbitSummativeAnalysis(opts: {
 
     const generated = await generateOrbitSummativeAnalysis({
       orbit,
+      userId: opts.userId,
       reflections: canonical.map((c) => ({
         sequenceNumber: c.question.sequenceNumber,
         planet: c.question.planet,

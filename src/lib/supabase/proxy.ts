@@ -1,5 +1,7 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+import { isPracticeEligibleStatus } from "@/lib/eligibility/age";
+import { ELIGIBILITY_COOKIE } from "@/lib/eligibility/cookie";
 
 function isSafeNextPath(path: string | null): path is string {
   return Boolean(path && path.startsWith("/") && !path.startsWith("//"));
@@ -47,6 +49,11 @@ export async function updateSession(request: NextRequest) {
   const isAnonymous = Boolean(claims?.is_anonymous);
 
   const path = request.nextUrl.pathname;
+  // Full signature checks happen on the destination page. Proxy only
+  // requires that an eligibility cookie is present before guest/signup.
+  const cookieEligible = Boolean(
+    request.cookies.get(ELIGIBILITY_COOKIE)?.value,
+  );
 
   const protectedPrefixes = [
     "/home",
@@ -74,6 +81,19 @@ export async function updateSession(request: NextRequest) {
     (prefix) => path === prefix || path.startsWith(`${prefix}/`),
   );
 
+  const eligibilityExempt =
+    path.startsWith("/eligibility") ||
+    path.startsWith("/auth/") ||
+    path === "/privacy" ||
+    path === "/terms" ||
+    path === "/login" ||
+    path === "/signup" ||
+    path === "/login/professional" ||
+    path === "/signup/professional" ||
+    path === "/forgot-password" ||
+    path === "/settings" ||
+    path.startsWith("/admin");
+
   // Anonymous guests only use /try (+ auth pages). Keep product surfaces closed.
   if (isAnonymous && isProtected) {
     const url = request.nextUrl.clone();
@@ -91,11 +111,38 @@ export async function updateSession(request: NextRequest) {
     return NextResponse.redirect(url);
   }
 
-  // Registered users who land on /try go to their Universe.
-  if (isAuthenticated && !isAnonymous && (path === "/try" || path.startsWith("/try/"))) {
+  // Guest practice requires eligibility before anonymous auth or recording.
+  if (path === "/try" || path.startsWith("/try/")) {
+    if (isAuthenticated && !isAnonymous) {
+      const url = request.nextUrl.clone();
+      url.pathname = "/home";
+      url.search = "";
+      return NextResponse.redirect(url);
+    }
+    if (!isAuthenticated && !cookieEligible) {
+      const url = request.nextUrl.clone();
+      url.pathname = "/eligibility";
+      url.searchParams.set("next", "/try");
+      return NextResponse.redirect(url);
+    }
+  }
+
+  if (
+    !isAuthenticated &&
+    (path === "/signup" || path === "/signup/professional") &&
+    !cookieEligible &&
+    path !== "/signup/professional"
+  ) {
     const url = request.nextUrl.clone();
-    url.pathname = "/home";
-    url.search = "";
+    url.pathname = "/eligibility";
+    url.searchParams.set("next", path);
+    return NextResponse.redirect(url);
+  }
+
+  if (path === "/signup/professional" && !isAuthenticated && !cookieEligible) {
+    const url = request.nextUrl.clone();
+    url.pathname = "/eligibility";
+    url.searchParams.set("next", "/signup/professional");
     return NextResponse.redirect(url);
   }
 
@@ -116,28 +163,68 @@ export async function updateSession(request: NextRequest) {
     return NextResponse.redirect(url);
   }
 
-  // Retired age-verification URLs → home.
+  // Old age-verification URLs now use the eligibility flow.
   if (path.startsWith("/age-verification")) {
     const url = request.nextUrl.clone();
-    url.pathname = "/home";
+    url.pathname = "/eligibility";
     url.search = "";
     return NextResponse.redirect(url);
   }
 
-  // One-time username setup for registered users only (not anonymous guests).
-  if (isAuthenticated && !isAnonymous && userId && isProtected) {
-    const usernameExempt =
-      path === "/onboarding/username" || path.startsWith("/auth/");
-
-    const { data: profile, error: profileError } = await supabase
+  if (isAuthenticated && userId && !eligibilityExempt) {
+    const { data: profile } = await supabase
       .from("profiles")
-      .select("username_normalized")
+      .select("username_normalized, eligibility_status, age_band")
       .eq("id", userId)
       .maybeSingle();
 
-    // If profiles aren't migrated yet, don't block the rest of Halo.
-    if (!profileError && profile) {
-      const mustChooseUsername = !profile.username_normalized;
+    const status = profile?.eligibility_status ?? "unverified";
+    const practiceEligible = isPracticeEligibleStatus(status);
+
+    if (!practiceEligible && (isProtected || path.startsWith("/try"))) {
+      const url = request.nextUrl.clone();
+      url.pathname = "/eligibility";
+      url.search = "";
+      return NextResponse.redirect(url);
+    }
+
+    if (
+      path.startsWith("/professional") &&
+      path !== "/professional" &&
+      profile?.age_band !== "18_plus"
+    ) {
+      const url = request.nextUrl.clone();
+      url.pathname = "/eligibility";
+      url.search = "";
+      return NextResponse.redirect(url);
+    }
+
+    // One-time username setup for registered users only (not anonymous guests).
+    if (!isAnonymous && isProtected && profile) {
+      const usernameExempt =
+        path === "/onboarding/username" || path.startsWith("/auth/");
+      let mustChooseUsername = !profile.username_normalized;
+
+      if (mustChooseUsername) {
+        const {
+          data: { user },
+        } = await supabase.auth.getUser();
+        const pending =
+          typeof user?.user_metadata?.halo_username === "string"
+            ? user.user_metadata.halo_username
+            : "";
+        if (pending) {
+          const { data: claimData } = await supabase.rpc("claim_username", {
+            raw_username: pending,
+          });
+          const claim = claimData as
+            | { ok?: boolean; error?: string }
+            | null;
+          if (claim?.ok || claim?.error === "already_set") {
+            mustChooseUsername = false;
+          }
+        }
+      }
 
       if (mustChooseUsername && !usernameExempt) {
         const url = request.nextUrl.clone();

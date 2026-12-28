@@ -13,6 +13,7 @@ import {
 } from "../src/lib/sessions/analysisProvider";
 import {
   collectObservationEvidence,
+  extractQuotedSpans,
   groundEvidenceQuotes,
   isQuoteGroundedInTranscript,
   resolveQuoteAgainstTranscript,
@@ -20,6 +21,10 @@ import {
 } from "../src/lib/sessions/quoteGrounding";
 import { deriveSpeechMetrics } from "../src/lib/sessions/speechMetrics";
 import { planetLensSummary } from "../src/lib/sessions/analysisPrompt";
+import {
+  parseComparisonFeedback,
+  serializeComparisonFeedback,
+} from "../src/lib/sessions/comparison";
 import {
   BRAND_VOICE_PROMPT,
   tidyGeneratedCopy,
@@ -68,6 +73,23 @@ check("tidyGeneratedCopy preserves quoted user words with dashes", () => {
   assert.ok(cleaned.includes('"I was tired—really tired"'));
 });
 
+check("tidyGeneratedCopy restores dropped apostrophes and spaces", () => {
+  const cleaned = tidyGeneratedCopy(
+    "the response didnt directly answer what youre looking forward to. For example, you said, 'i'm starving!'",
+  );
+  assert.match(cleaned, /didn't/);
+  assert.match(cleaned, /you're/);
+  assert.match(cleaned, /I'm starving/);
+  assert.equal(cleaned.includes("didnt"), false);
+  assert.equal(cleaned.includes("youre"), false);
+});
+
+check("tidyGeneratedCopy repairs glued words like likeIm", () => {
+  const cleaned = tidyGeneratedCopy("You said likeIm starving and then stopped.");
+  assert.match(cleaned, /like I'm/);
+  assert.equal(cleaned.includes("likeIm"), false);
+});
+
 // --- Speech metrics ---
 check("deriveSpeechMetrics counts words, hedges, fillers, WPM", () => {
   const transcript =
@@ -112,6 +134,17 @@ check("isQuoteGroundedInTranscript matches verbatim excerpts", () => {
     ),
     false,
   );
+  assert.equal(
+    isQuoteGroundedInTranscript("i", "She said she had invited my friend over."),
+    false,
+  );
+});
+
+check("extractQuotedSpans keeps contractions inside single quotes", () => {
+  const spans = extractQuotedSpans(
+    "For example, you said, 'i'm starving!'",
+  );
+  assert.deepEqual(spans, ["i'm starving!"]);
 });
 
 check("resolveQuoteAgainstTranscript recovers punctuation drift", () => {
@@ -183,13 +216,13 @@ check("stripUngroundedQuotes keeps grounded quotes", () => {
 
 // --- Prompt contract ---
 check("system prompt focuses on communication not life advice", () => {
-  assert.match(ANALYSIS_SYSTEM_PROMPT, /HOW they communicate/i);
-  assert.match(ANALYSIS_SYSTEM_PROMPT, /NOT[\s\S]*therapist/i);
+  assert.match(ANALYSIS_SYSTEM_PROMPT, /how a young person[\s\S]*communicated/i);
+  assert.match(ANALYSIS_SYSTEM_PROMPT, /not a therapist/i);
   assert.match(ANALYSIS_SYSTEM_PROMPT, /STAND/i);
   assert.match(ANALYSIS_SYSTEM_PROMPT, /CONNECT/i);
   assert.match(ANALYSIS_SYSTEM_PROMPT, /EXPLORE/i);
   assert.match(ANALYSIS_SYSTEM_PROMPT, /EXPRESS/i);
-  assert.match(ANALYSIS_SYSTEM_PROMPT, /do NOT hear the recording/i);
+  assert.match(ANALYSIS_SYSTEM_PROMPT, /Never invent pause timing/i);
   assert.match(ANALYSIS_SYSTEM_PROMPT, /verbatim/i);
   assert.match(ANALYSIS_SYSTEM_PROMPT, /Almost always include 1 short verbatim/i);
   assert.match(ANALYSIS_SYSTEM_PROMPT, /evidence array/i);
@@ -227,7 +260,7 @@ check("Universe analysis input includes speech metrics, no acoustic audio", () =
     (payload.acousticMetrics as { available: boolean }).available,
     false,
   );
-  assert.match(String(payload.planetLens), /directness/i);
+  assert.match(String(payload.planetLens), /assertiveness/i);
 });
 
 check("Orbit analysis input includes orbit context without changing primary focus", () => {
@@ -495,6 +528,87 @@ check("payload requires voice_confidence + planet metric", () => {
   assert.deepEqual(
     (payload.journeyScoring as { requiredMetrics: string[] }).requiredMetrics,
     ["voice_confidence", "listener_clarity"],
+  );
+});
+
+check("comparison parser accepts structured and legacy rows", () => {
+  const structured = parseComparisonFeedback(
+    serializeComparisonFeedback({
+      whatChanged: "The second take reached the point sooner.",
+      whatWorked: "The shorter opening made the ask easier to follow.",
+      keepPracticing: "Keep the direct opening.",
+    }),
+  );
+  assert.equal(structured?.whatChanged, "The second take reached the point sooner.");
+  const legacy = parseComparisonFeedback(
+    "The second recording stayed closer to the question.",
+  );
+  assert.equal(
+    legacy?.whatChanged,
+    "The second recording stayed closer to the question.",
+  );
+});
+
+check("analysis parser stores a three-section comparison", () => {
+  const transcript = "I want them to stop joking about it.";
+  const parsed = parseAnalysisJson(
+    {
+      strength: { title: "Clear ask", description: "You said what you wanted." },
+      content: {
+        title: "The ask came first",
+        description: "The request arrived in the first sentence.",
+      },
+      delivery: {
+        title: "Limited evidence",
+        description: "Delivery evidence is limited.",
+      },
+      evidence: [{ text: "I want them to stop joking about it." }],
+      experiment: {
+        title: "Keep the opening",
+        instruction: "Start with the request again.",
+      },
+      comparison: {
+        whatChanged: "The second take started with the request.",
+        whatWorked: "Opening with the ask made the point easier to follow.",
+        keepPracticing: "Keep that direct opening in the next real conversation.",
+      },
+    },
+    transcript,
+    true,
+    { planet: "stand" },
+  );
+  assert.equal(
+    parsed.comparison?.whatChanged,
+    "The second take started with the request.",
+  );
+  assert.match(parsed.comparisonObservation ?? "", /whatChanged/);
+});
+
+check("analysis parser requires all three comparison sections", () => {
+  const transcript = "I want them to stop joking about it.";
+  assert.throws(() =>
+    parseAnalysisJson(
+      {
+        strength: { title: "Clear ask", description: "You said what you wanted." },
+        content: {
+          title: "The ask came first",
+          description: "The request arrived in the first sentence.",
+        },
+        delivery: {
+          title: "Limited evidence",
+          description: "Delivery evidence is limited.",
+        },
+        evidence: [{ text: "I want them to stop joking about it." }],
+        experiment: {
+          title: "Keep the opening",
+          instruction: "Start with the request again.",
+        },
+        comparisonObservation: "The second take started with the request.",
+      },
+      transcript,
+      true,
+      { planet: "stand" },
+    ),
   );
 });
 

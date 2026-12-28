@@ -48,6 +48,18 @@ export async function finishProfessionalSignupClient(
     };
   }
 
+  const { attachSignupEligibilityTicketAction } = await import("@/lib/eligibility/actions");
+  await attachSignupEligibilityTicketAction();
+  const { data: eligibilityData } = await supabase.rpc("get_own_eligibility");
+  const eligibility = eligibilityData as { adult?: boolean } | null;
+  if (!eligibility?.adult) {
+    return {
+      ok: false,
+      message: "Professional accounts are for adults 18 and older.",
+      code: "not_adult",
+    };
+  }
+
   const { data, error } = await supabase.rpc("complete_professional_signup", {
     p_display_name: displayName,
     p_professional_type: input.professionalType,

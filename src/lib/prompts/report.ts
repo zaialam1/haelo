@@ -57,6 +57,12 @@ export function summarizeDistributions(
     for (const [skill, count] of Object.entries(bySkill).sort()) {
       lines.push(`    ${skill}: ${count}`);
     }
+
+    const byFormat = countBy(planetPrompts, (p) => p.format ?? "unknown");
+    lines.push("  Format:");
+    for (const format of ["scenario", "reflection", "opinion", "light"] as const) {
+      lines.push(`    ${format}: ${byFormat[format] ?? 0}`);
+    }
     lines.push("");
   }
 

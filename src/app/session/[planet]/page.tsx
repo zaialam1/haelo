@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { RecordingSession } from "@/components/recording/RecordingSession";
+import { PlanetRecordingSession } from "@/components/session/PlanetRecordingSession";
 import { ThemeIconCorner } from "@/components/theme/ThemeIconToggle";
 import {
   countCompletedSessions,
@@ -15,7 +15,7 @@ import { createClient } from "@/lib/supabase/server";
 
 type SessionPageProps = {
   params: Promise<{ planet: string }>;
-  searchParams: Promise<{ prompt?: string }>;
+  searchParams: Promise<{ prompt?: string; skip?: string }>;
 };
 
 export async function generateMetadata({
@@ -37,7 +37,7 @@ export default async function SessionPage({
   searchParams,
 }: SessionPageProps) {
   const { planet: planetParam } = await params;
-  const { prompt: promptParam } = await searchParams;
+  const { prompt: promptParam, skip: skipParam } = await searchParams;
 
   if (!isPlanet(planetParam)) {
     return (
@@ -105,14 +105,18 @@ export default async function SessionPage({
       onboarding.preferences,
       "recording_introduced",
     );
-    if (fromPlanet && fromPlanet.planet === planet) {
+    if (fromPlanet && fromPlanet.planet === planet && !skipParam) {
       promptPayload = {
         id: fromPlanet.id,
         text: fromPlanet.prompt,
       };
       firstSession = (await countCompletedSessions(user.id)) === 0;
     } else {
-      const resolved = await resolvePlanetSessionPrompt(user.id, planet);
+      const resolved = await resolvePlanetSessionPrompt(
+        user.id,
+        planet,
+        skipParam || undefined,
+      );
       promptPayload = {
         id: resolved.prompt.id,
         text: resolved.prompt.prompt,
@@ -169,7 +173,7 @@ export default async function SessionPage({
         aria-hidden="true"
       />
       <div className="relative z-10 mx-auto flex w-full max-w-3xl flex-1 flex-col px-5 py-8 sm:px-10 sm:py-12">
-        <RecordingSession
+        <PlanetRecordingSession
           planet={planet}
           prompt={promptPayload}
           firstSession={firstSession}

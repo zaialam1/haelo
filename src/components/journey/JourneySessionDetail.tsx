@@ -2,6 +2,7 @@
 
 import { type ReactNode } from "react";
 import { ResponseReview } from "@/components/session/ResponseReview";
+import { ComparisonSections } from "@/components/session/ComparisonSections";
 import { SessionAnalysisPanel } from "@/components/session/SessionAnalysisPanel";
 import { TransitionLink } from "@/components/transitions/TransitionLink";
 import { planetAccent } from "@/lib/journey/mapSession";
@@ -15,6 +16,14 @@ import {
 import type { JourneySession } from "@/lib/journey/types";
 import type { AnalysisStatus, SessionAnalysis } from "@/lib/sessions/types";
 import type { TranscriptStatus } from "@/lib/sessions/types";
+
+function comfortLabel(value: number): string {
+  if (value <= 1) return "very uncomfortable";
+  if (value === 2) return "a little uncomfortable";
+  if (value === 3) return "somewhere in between";
+  if (value === 4) return "pretty comfortable";
+  return "very comfortable";
+}
 
 function PanelSection({
   title,
@@ -77,6 +86,9 @@ export function toJourneySessionAnalysis(
     status: "ready",
     strength: session.analysisStrength ?? undefined,
     observation: session.analysisObservation ?? undefined,
+    content: session.analysisContent ?? session.analysisObservation ?? undefined,
+    delivery: session.analysisDelivery ?? undefined,
+    analysisSchemaVersion: session.analysisSchemaVersion ?? undefined,
     evidence: session.analysisEvidence ?? undefined,
     experiment: session.analysisExperiment ?? undefined,
     comparisonObservation: session.changeObservation ?? undefined,
@@ -227,6 +239,18 @@ export function JourneySessionDetail({
         </PanelSection>
       )}
 
+      {typeof session.comfortAfter === "number" ? (
+        <PanelSection title="How comfortable you felt">
+          <p
+            className="text-[0.9375rem] leading-relaxed"
+            style={{ color: "var(--foreground)" }}
+          >
+            You reported: {comfortLabel(session.comfortAfter)}. This is your
+            own check-in, not a score.
+          </p>
+        </PanelSection>
+      ) : null}
+
       {feeling || sounded || session.userReflection?.trim() ? (
         <PanelSection title="Your notes">
           {feeling ? (
@@ -276,7 +300,7 @@ export function JourneySessionDetail({
         </PanelSection>
       ) : null}
 
-      <PanelSection title="What Halo noticed">
+      <PanelSection title="Feedback">
         <SessionAnalysisPanel
           analysis={analysis}
           analysisStatus={
@@ -318,14 +342,12 @@ export function JourneySessionDetail({
       ) : null}
 
       {session.changeObservation?.trim() ? (
-        <PanelSection title="What changed">
-          <p
-            className="text-[0.9375rem] leading-relaxed"
-            style={{ color: "var(--foreground)" }}
-          >
-            {session.changeObservation.trim()}
-          </p>
-        </PanelSection>
+        <div className="mt-7">
+          <ComparisonSections
+            raw={session.changeObservation}
+            accentColor={accent}
+          />
+        </div>
       ) : null}
 
       {authenticity ? (

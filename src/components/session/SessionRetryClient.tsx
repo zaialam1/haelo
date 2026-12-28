@@ -3,12 +3,14 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ResponseReview } from "@/components/session/ResponseReview";
+import { HaloProcessing } from "@/components/ui/HaloProcessing";
 import { DEFAULT_MAX_RECORDING_SECONDS } from "@/config/recording";
 import { useAudioRecorder } from "@/hooks/useAudioRecorder";
 import { getVoicePlanetById } from "@/lib/home/voicePlanets";
 import { getPlanetPageContent } from "@/lib/planets/content";
 import type { Planet } from "@/lib/prompts";
 import type { SessionDetail } from "@/lib/sessions/sessionDetail";
+import { analyzeRecordingBlob } from "@/lib/audio/acousticAnalysis";
 import {
   kickoffSessionProcessing,
   saveSessionAttempt,
@@ -121,6 +123,9 @@ export function SessionRetryClient({
     setSaveError(null);
 
     try {
+      const acousticMetrics = await analyzeRecordingBlob(recorder.blob).catch(
+        () => null,
+      );
       await saveSessionAttempt({
         planet,
         promptId: initialSession.prompt_id,
@@ -132,6 +137,7 @@ export function SessionRetryClient({
         sessionId,
         attemptNumber: 2,
         transcript: recorder.transcript,
+        acousticMetrics,
       });
       if (isExperiment && !guestMode) {
         await markExperimentTriedAction(sessionId);
@@ -249,9 +255,7 @@ export function SessionRetryClient({
           </div>
         )}
         {phase === "uploading" && (
-          <p className="text-sm font-medium" style={{ color: accent }}>
-            Saving…
-          </p>
+          <HaloProcessing message="Saving your recording…" />
         )}
       </div>
 

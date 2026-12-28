@@ -95,6 +95,9 @@ export type JourneySession = {
   haloObservation: string | null;
   analysisStrength?: { title: string; description: string } | null;
   analysisObservation?: { title: string; description: string } | null;
+  analysisContent?: { title: string; description: string } | null;
+  analysisDelivery?: { title: string; description: string } | null;
+  analysisSchemaVersion?: string | null;
   analysisEvidence?: Array<{
     text: string;
     startTime?: number;
@@ -106,6 +109,10 @@ export type JourneySession = {
    * Never display numeric scores in UI — only qualitative levels.
    */
   journeyMetrics?: JourneyMetricResult[] | null;
+  /** Rubric version for these scores. Do not mix versions in trends. */
+  journeyMetricsVersion?: string | null;
+  /** Optional self-report 1-5. Separate from AI metrics. */
+  comfortAfter?: number | null;
   /** Cluster-only derived Voice Confidence (average), when available */
   clusterVoiceConfidenceScore?: number | null;
   voiceNotes: string[];

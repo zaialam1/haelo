@@ -63,6 +63,8 @@ export function hasInsufficientJourneyEvidence(
 ): boolean {
   const text = transcript?.trim() ?? "";
   if (!text) return true;
+  const letterWords = text.split(/\s+/).filter((word) => /[A-Za-z]/.test(word));
+  if (letterWords.length < JOURNEY_METRIC_MIN_WORDS) return true;
   const words =
     speechMetrics?.wordCount ??
     text.split(/\s+/).filter(Boolean).length;

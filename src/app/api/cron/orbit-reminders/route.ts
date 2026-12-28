@@ -1,5 +1,6 @@
 import { createClient } from "@supabase/supabase-js";
 import { NextResponse } from "next/server";
+import { isMaintenanceMode } from "@/lib/maintenance";
 
 /**
  * Cron endpoint for one-time Orbit recommendation reminders.
@@ -9,6 +10,13 @@ import { NextResponse } from "next/server";
  * Requires SUPABASE_SERVICE_ROLE_KEY in the environment.
  */
 async function runReminders(request: Request) {
+  if (isMaintenanceMode()) {
+    return NextResponse.json(
+      { ok: false, error: "maintenance" },
+      { status: 503 },
+    );
+  }
+
   const secret = process.env.CRON_SECRET;
   if (!secret) {
     return NextResponse.json(

@@ -34,6 +34,14 @@ export async function ensureGuestSession(): Promise<{ userId: string }> {
     return { userId: user.id };
   }
 
+  const eligibility = await fetch("/api/eligibility/guest-ready", {
+    method: "GET",
+    credentials: "include",
+  });
+  if (!eligibility.ok) {
+    throw new Error("Finish the age check before trying Halo.");
+  }
+
   const { data, error } = await supabase.auth.signInAnonymously();
   if (error || !data.user) {
     const raw = error?.message || "";

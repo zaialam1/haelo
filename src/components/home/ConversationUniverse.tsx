@@ -69,6 +69,13 @@ export function ConversationUniverse({
 
       <CelestialDecorations rewards={celestialRewards} />
 
+      <p
+        className="pointer-events-none absolute left-1/2 top-[7.35rem] z-20 w-[min(18rem,calc(100vw-7.5rem))] -translate-x-1/2 text-center text-[0.8125rem] sm:top-[9.85rem] sm:w-auto"
+        style={{ color: "var(--foreground-muted)" }}
+      >
+        What would you like to work on today?
+      </p>
+
       <div className="pointer-events-auto absolute right-3 top-[3.85rem] z-30 flex flex-col items-end gap-1.5 sm:right-6 sm:top-[5.25rem] sm:gap-2">
         <StardustChip balance={stardustBalance} compact />
         <div className="flex gap-1.5 sm:gap-2">
@@ -168,7 +175,7 @@ export function ConversationUniverse({
       </svg>
 
       {/* Planet stage — decorations share this coordinate space with orbs */}
-      <div className="absolute inset-x-0 top-[5.75rem] bottom-[7.5rem] sm:top-16 sm:bottom-24">
+      <div className="absolute inset-x-0 top-[8.85rem] bottom-[7.5rem] sm:top-[11.35rem] sm:bottom-24">
         <CosmeticsUniverseLayer assignments={cosmeticAssignments} />
 
         {RINGS.map((ring, i) => (

@@ -9,6 +9,9 @@ const LOG_PATH = path.join(
 );
 
 export async function POST(request: Request) {
+  if (process.env.NODE_ENV === "production") {
+    return NextResponse.json({ ok: false }, { status: 404 });
+  }
   try {
     const body = await request.json();
     await mkdir(path.dirname(LOG_PATH), { recursive: true });

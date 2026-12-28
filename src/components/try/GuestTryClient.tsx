@@ -16,6 +16,8 @@ import type { HaloPrompt } from "@/lib/prompts";
 import { getPlanetPageContent } from "@/lib/planets/content";
 import { guestSessionFlow } from "@/lib/sessions/sessionFlow";
 import { createClient } from "@/lib/supabase/client";
+import { attachEligibilityTicketAction } from "@/lib/eligibility/actions";
+import { deleteGuestDataAction } from "@/lib/guest/deleteGuest";
 
 type Phase = "boot" | "ready" | "quota" | "error";
 
@@ -24,15 +26,19 @@ type GuestTryClientProps = {
   sessionsUsed?: number;
   /** True when this anonymous user already completed at least one session. */
   isRepeatGuest?: boolean;
+  /** Prompt ID to exclude after Skip, matching signed-in `?skip=` navigation. */
+  skipPromptId?: string;
 };
 
 /**
  * Guest entry: ensure anonymous auth, show one curriculum prompt, reuse
- * RecordingSession. Skip does not create a session or burn AI quota.
+ * RecordingSession. Skip loads another question and does not create a
+ * session or burn AI quota.
  */
 export function GuestTryClient({
   sessionsUsed = 0,
   isRepeatGuest = false,
+  skipPromptId,
 }: GuestTryClientProps) {
   const router = useRouter();
   const [phase, setPhase] = useState<Phase>("boot");
@@ -47,7 +53,10 @@ export function GuestTryClient({
 
     async function boot() {
       try {
+        if (skipPromptId) setPhase("boot");
         await ensureGuestSession();
+        if (cancelled) return;
+        await attachEligibilityTicketAction();
         if (cancelled) return;
 
         const supabase = createClient();
@@ -86,7 +95,12 @@ export function GuestTryClient({
             .catch(() => {});
         }
 
-        const next = pickGuestPrompt();
+        if (skipPromptId) {
+          rememberGuestPromptId(skipPromptId);
+        }
+        const next = pickGuestPrompt({
+          excludePromptId: skipPromptId,
+        });
         rememberGuestPromptId(next.id);
         setPrompt(next);
         setPhase("ready");
@@ -109,9 +123,9 @@ export function GuestTryClient({
     return () => {
       cancelled = true;
     };
-  }, [router, isRepeatGuest]);
+  }, [router, isRepeatGuest, skipPromptId]);
 
-  function handleSkip() {
+  function trackSkip() {
     if (!startedTracked.current) {
       startedTracked.current = true;
     }
@@ -122,7 +136,6 @@ export function GuestTryClient({
         }),
       )
       .catch(() => {});
-    router.push("/try/done?skipped=1");
   }
 
   if (phase === "boot") {
@@ -260,6 +273,7 @@ export function GuestTryClient({
       </div>
 
       <RecordingSession
+        key={prompt.id}
         planet={prompt.planet}
         prompt={{ id: prompt.id, text: prompt.prompt }}
         flow={guestSessionFlow(prompt.planet)}
@@ -268,12 +282,25 @@ export function GuestTryClient({
       />
 
       <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-[color-mix(in_srgb,var(--violet)_18%,transparent)] pt-5">
-        <button
-          type="button"
-          onClick={handleSkip}
-          className="halo-btn text-sm font-semibold text-[var(--violet)] underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--violet)]"
+        <TransitionLink
+          href={`/try?skip=${encodeURIComponent(prompt.id)}`}
+          variant="fade"
+          onClick={trackSkip}
+          className="text-sm font-semibold text-[var(--violet)] underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--violet)]"
         >
           Skip this question
+        </TransitionLink>
+        <button
+          type="button"
+          className="text-sm font-medium underline-offset-2 hover:underline"
+          style={{ color: "var(--foreground-muted)" }}
+          onClick={() => {
+            void deleteGuestDataAction().then((result) => {
+              if (result.ok) router.replace("/");
+            });
+          }}
+        >
+          Delete guest data
         </button>
         <TransitionLink
           href="/"

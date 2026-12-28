@@ -6,6 +6,7 @@
 import {
   getScoredMetricValue,
   JOURNEY_METRIC_KEYS,
+  JOURNEY_METRICS_VERSION,
   type JourneyMetricKey,
   type JourneyMetricResult,
 } from "@/lib/journey/metrics";
@@ -14,6 +15,7 @@ import type { MyVoiceMetricTrend, MyVoiceTrendDirection } from "./types";
 export type TimedMetricSample = {
   recordedAt: string;
   metrics: JourneyMetricResult[] | null | undefined;
+  metricsVersion?: string | null;
 };
 
 function median(values: number[]): number | null {
@@ -42,7 +44,18 @@ export function computeMetricTrend(
   metric: JourneyMetricKey,
   samples: TimedMetricSample[],
 ): MyVoiceMetricTrend {
-  const scored = samples
+  const versions = new Set(
+    samples
+      .map((s) => s.metricsVersion?.trim() || "1")
+      .filter(Boolean),
+  );
+  const comparable = versions.size <= 1
+    ? samples
+    : samples.filter(
+        (s) => (s.metricsVersion?.trim() || "1") === JOURNEY_METRICS_VERSION,
+      );
+
+  const scored = comparable
     .map((s) => {
       const score = getScoredMetricValue(s.metrics, metric);
       if (score == null) return null;

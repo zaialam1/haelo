@@ -21,7 +21,7 @@ export default function ForgotPasswordPage() {
               letterSpacing: "-0.02em",
             }}
           >
-            Practice saying it out loud.
+            Build confidence for real life.
           </h2>
         </>
       }

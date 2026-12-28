@@ -65,32 +65,6 @@ export default async function OrbitReflectPage({ params }: PageProps) {
     );
   }
 
-  // #region agent log
-  fetch("http://127.0.0.1:7260/ingest/327a9bfd-1a4e-4e3a-9bbf-2eff52fa2f90", {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      "X-Debug-Session-Id": "965f52",
-    },
-    body: JSON.stringify({
-      sessionId: "965f52",
-      runId: "post-fix",
-      hypothesisId: "A",
-      location: "reflect/page.tsx:render",
-      message: "OrbitReflectPage about to render OrbitReflectionClient",
-      data: {
-        orbitKey,
-        questionKey: question.questionKey,
-        planet: question.planet,
-        completedCount,
-        passingFlowFromPage: false,
-        childIsOrbitReflectionClient: true,
-      },
-      timestamp: Date.now(),
-    }),
-  }).catch(() => {});
-  // #endregion
-
   const onboarding = await getOnboardingSnapshot(user.id);
   const showIntro = !hasSeenMilestone(
     onboarding.preferences,

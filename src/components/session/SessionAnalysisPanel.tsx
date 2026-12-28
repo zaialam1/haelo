@@ -1,6 +1,10 @@
 "use client";
 
 import type { ReactNode } from "react";
+import { tidyGeneratedCopy } from "@/lib/ai/brandVoice";
+import { repairSpacingAndPunctuation } from "@/lib/text/repairPunctuation";
+import { ComparisonSections } from "@/components/session/ComparisonSections";
+import { HaloProcessing } from "@/components/ui/HaloProcessing";
 import type { AnalysisStatus, SessionAnalysis } from "@/lib/sessions/types";
 
 export type SessionAnalysisPanelProps = {
@@ -54,15 +58,7 @@ export function SessionAnalysisPanel({
       : (analysisStatus ?? analysis?.status ?? null);
 
   if (status === "pending" || status == null) {
-    return (
-      <p
-        className="text-[0.9375rem] leading-relaxed"
-        style={{ color: "var(--foreground-muted)" }}
-        aria-live="polite"
-      >
-        Working on your feedback…
-      </p>
-    );
+    return <HaloProcessing message="Looking at your response…" />;
   }
 
   if (status === "failed" || !analysis || analysis.status !== "ready") {
@@ -94,16 +90,70 @@ export function SessionAnalysisPanel({
               color: "var(--on-violet)",
             }}
           >
-            {retrying ? "Trying again…" : "Try again"}
+            {retrying ? "Retrying feedback…" : "Retry feedback"}
           </button>
         ) : null}
       </div>
     );
   }
 
+  if (analysis.safetyFlag) {
+    return (
+      <div>
+        <p
+          className="font-[family-name:var(--font-fraunces)] text-lg leading-snug"
+          style={{
+            color: "var(--foreground)",
+            fontVariationSettings: '"opsz" 72, "SOFT" 50, "WONK" 1, "wght" 500',
+          }}
+        >
+          {tidyGeneratedCopy(analysis.strength?.title ?? "You deserve support")}
+        </p>
+        <p
+          className="mt-2 text-[0.9375rem] leading-relaxed"
+          style={{ color: "var(--foreground)" }}
+        >
+          {analysis.strength?.description
+            ? tidyGeneratedCopy(analysis.strength.description)
+            : null}
+        </p>
+        {analysis.content?.description || analysis.observation?.description ? (
+          <p
+            className="mt-4 text-[0.9375rem] leading-relaxed"
+            style={{ color: "var(--foreground)" }}
+          >
+            {tidyGeneratedCopy(
+              analysis.content?.description ??
+                analysis.observation?.description ??
+                "",
+            )}
+          </p>
+        ) : null}
+        {analysis.delivery?.description ? (
+          <p
+            className="mt-4 text-[0.9375rem] leading-relaxed"
+            style={{ color: "var(--foreground)" }}
+          >
+            {tidyGeneratedCopy(analysis.delivery.description)}
+          </p>
+        ) : null}
+        {analysis.experiment?.instruction ? (
+          <p
+            className="mt-4 text-[0.9375rem] leading-relaxed"
+            style={{ color: "var(--foreground)" }}
+          >
+            {tidyGeneratedCopy(analysis.experiment.instruction)}
+          </p>
+        ) : null}
+      </div>
+    );
+  }
+
+  const contentSection = analysis.content ?? analysis.observation;
   const hasAnyContent =
     analysis.strength ||
-    analysis.observation ||
+    contentSection ||
+    analysis.delivery ||
     (analysis.evidence && analysis.evidence.length > 0) ||
     analysis.experiment ||
     (showComparison && analysis.comparisonObservation);
@@ -122,7 +172,7 @@ export function SessionAnalysisPanel({
   return (
     <div>
       {analysis.strength ? (
-        <Section title="What came through">
+        <Section title="What worked">
           <p
             className="font-[family-name:var(--font-fraunces)] text-lg leading-snug"
             style={{
@@ -130,37 +180,42 @@ export function SessionAnalysisPanel({
               fontVariationSettings: '"opsz" 72, "SOFT" 50, "WONK" 1, "wght" 500',
             }}
           >
-            {analysis.strength.title}
+            {tidyGeneratedCopy(analysis.strength.title)}
           </p>
           <p
             className="mt-2 text-[0.9375rem] leading-relaxed"
             style={{ color: "var(--foreground)" }}
           >
-            {analysis.strength.description}
+            {tidyGeneratedCopy(analysis.strength.description)}
           </p>
         </Section>
       ) : null}
 
-      {analysis.observation ? (
-        <Section title="Something to notice">
-          <p
-            className="font-[family-name:var(--font-fraunces)] text-lg leading-snug"
-            style={{
-              color: "var(--foreground)",
-              fontVariationSettings: '"opsz" 72, "SOFT" 50, "WONK" 1, "wght" 500',
-            }}
-          >
-            {analysis.observation.title}
-          </p>
+      {contentSection ? (
+        <Section title="What you said">
+          {tidyGeneratedCopy(contentSection.title).toLowerCase() !==
+          "what you said" ? (
+            <p
+              className="font-[family-name:var(--font-fraunces)] text-lg leading-snug"
+              style={{
+                color: "var(--foreground)",
+                fontVariationSettings: '"opsz" 72, "SOFT" 50, "WONK" 1, "wght" 500',
+              }}
+            >
+              {tidyGeneratedCopy(contentSection.title)}
+            </p>
+          ) : null}
           <p
             className="mt-2 text-[0.9375rem] leading-relaxed"
             style={{ color: "var(--foreground)" }}
           >
-            {analysis.observation.description}
+            {tidyGeneratedCopy(contentSection.description)}
           </p>
           {analysis.evidence && analysis.evidence.length > 0 ? (
             <ul className="mt-4 space-y-2" aria-label="Lines from your recording">
-              {analysis.evidence.map((item, index) => (
+              {analysis.evidence
+                .filter((item) => item.text.trim().split(/\s+/).length >= 2)
+                .map((item, index) => (
                 <li
                   key={`${item.text}-${index}`}
                   className="rounded-2xl px-4 py-3 text-[0.9375rem] leading-relaxed"
@@ -170,16 +225,18 @@ export function SessionAnalysisPanel({
                     border: "1px solid var(--hairline)",
                   }}
                 >
-                  &ldquo;{item.text}&rdquo;
+                  &ldquo;{repairSpacingAndPunctuation(item.text)}&rdquo;
                 </li>
               ))}
             </ul>
           ) : null}
         </Section>
       ) : analysis.evidence && analysis.evidence.length > 0 ? (
-        <Section title="Something to notice">
+        <Section title="What you said">
           <ul className="space-y-2" aria-label="Lines from your recording">
-            {analysis.evidence.map((item, index) => (
+            {analysis.evidence
+              .filter((item) => item.text.trim().split(/\s+/).length >= 2)
+              .map((item, index) => (
               <li
                 key={`${item.text}-${index}`}
                 className="rounded-2xl px-4 py-3 text-[0.9375rem] leading-relaxed"
@@ -189,10 +246,30 @@ export function SessionAnalysisPanel({
                   border: "1px solid var(--hairline)",
                 }}
               >
-                &ldquo;{item.text}&rdquo;
+                &ldquo;{repairSpacingAndPunctuation(item.text)}&rdquo;
               </li>
             ))}
           </ul>
+        </Section>
+      ) : null}
+
+      {analysis.delivery ? (
+        <Section title="How you said it">
+          <p
+            className="font-[family-name:var(--font-fraunces)] text-lg leading-snug"
+            style={{
+              color: "var(--foreground)",
+              fontVariationSettings: '"opsz" 72, "SOFT" 50, "WONK" 1, "wght" 500',
+            }}
+          >
+            {tidyGeneratedCopy(analysis.delivery.title)}
+          </p>
+          <p
+            className="mt-2 text-[0.9375rem] leading-relaxed"
+            style={{ color: "var(--foreground)" }}
+          >
+            {tidyGeneratedCopy(analysis.delivery.description)}
+          </p>
         </Section>
       ) : null}
 
@@ -205,26 +282,24 @@ export function SessionAnalysisPanel({
               fontVariationSettings: '"opsz" 72, "SOFT" 50, "WONK" 1, "wght" 500',
             }}
           >
-            {analysis.experiment.title}
+            {tidyGeneratedCopy(analysis.experiment.title)}
           </p>
           <p
             className="mt-2 text-[0.9375rem] leading-relaxed"
             style={{ color: "var(--foreground)" }}
           >
-            {analysis.experiment.instruction}
+            {tidyGeneratedCopy(analysis.experiment.instruction)}
           </p>
         </Section>
       ) : null}
 
-      {showComparison && analysis.comparisonObservation ? (
-        <Section title="What changed">
-          <p
-            className="text-[0.9375rem] leading-relaxed"
-            style={{ color: "var(--foreground)" }}
-          >
-            {analysis.comparisonObservation}
-          </p>
-        </Section>
+      {showComparison &&
+      (analysis.comparison || analysis.comparisonObservation) ? (
+        <ComparisonSections
+          comparison={analysis.comparison}
+          raw={analysis.comparisonObservation}
+          accentColor={accentColor}
+        />
       ) : null}
     </div>
   );

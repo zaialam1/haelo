@@ -32,11 +32,41 @@ export function getOpenAIApiKey(): string | null {
 }
 
 export function getOpenAIAnalysisModel(): string {
-  return parseEnvValue(process.env.OPENAI_ANALYSIS_MODEL) || "gpt-4o-mini";
+  return parseEnvValue(process.env.OPENAI_ANALYSIS_MODEL) || "gpt-6.2-sol";
 }
 
 export function getOpenAITranscriptionModel(): string {
-  return parseEnvValue(process.env.OPENAI_TRANSCRIPTION_MODEL) || "whisper-1";
+  return parseEnvValue(process.env.OPENAI_TRANSCRIPTION_MODEL) || "gpt-transcribe";
+}
+
+/**
+ * GPT-5/GPT-6 reasoning models reject a custom temperature.
+ * Keep Chat Completions + JSON mode so existing parsers stay unchanged.
+ */
+export function modelUsesReasoningEffort(model: string): boolean {
+  return /^(gpt-5|gpt-6|o1|o3|o4)/i.test(model.trim());
+}
+
+export function buildOpenAIChatCompletionBody(input: {
+  model: string;
+  temperature: number;
+  messages: Array<{ role: "system" | "user" | "assistant"; content: string }>;
+  responseFormat?: { type: "json_object" };
+}): Record<string, unknown> {
+  const body: Record<string, unknown> = {
+    model: input.model,
+    response_format: input.responseFormat ?? { type: "json_object" },
+    messages: input.messages,
+  };
+
+  if (modelUsesReasoningEffort(input.model)) {
+    // low keeps structured feedback latency closer to the previous mini model.
+    body.reasoning_effort = "low";
+    return body;
+  }
+
+  body.temperature = input.temperature;
+  return body;
 }
 
 /** Strip secrets from messages that may be shown in the UI or logs. */
@@ -48,9 +78,14 @@ export function toClientSafeErrorMessage(
   if (
     /invalid header value/i.test(raw) ||
     /sk-[a-zA-Z0-9_-]{8,}/.test(raw) ||
-    /Bearer\s+\S+/i.test(raw)
+    /Bearer\s+\S+/i.test(raw) ||
+    /OPENAI_API_KEY/i.test(raw) ||
+    /ANTHROPIC_API_KEY/i.test(raw) ||
+    /SUPABASE_SERVICE_ROLE/i.test(raw) ||
+    /NEXT_PUBLIC_SUPABASE/i.test(raw) ||
+    /\.env(\.|$)/i.test(raw)
   ) {
-    return "OPENAI_API_KEY is invalid. Put the key alone on its line in .env.local (no comments), then restart npm run dev.";
+    return fallback;
   }
   return raw;
 }

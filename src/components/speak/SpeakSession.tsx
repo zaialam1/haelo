@@ -9,6 +9,8 @@ import { getVoicePlanetById } from "@/lib/home/voicePlanets";
 import { pickReplacementQuestion } from "@/lib/questions/bank";
 import type { BankQuestion } from "@/lib/questions/types";
 import type { SpeakMode } from "@/lib/questions/sessions";
+import { RecordingDisclosure } from "@/components/recording/RecordingDisclosure";
+import { acceptRecordingDisclosureAction } from "@/lib/eligibility/actions";
 import { createClient } from "@/lib/supabase/client";
 import { canUseLiveSpeechWithRecorder } from "@/lib/speech/device";
 import {
@@ -59,6 +61,8 @@ export function SpeakSession({
   const [elapsed, setElapsed] = useState(0);
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+  const [disclosureReady, setDisclosureReady] = useState(false);
+  const [disclosureBusy, setDisclosureBusy] = useState(false);
 
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
   const chunksRef = useRef<Blob[]>([]);
@@ -87,7 +91,31 @@ export function SpeakSession({
   const isFocus = mode === "focus";
   const isLast = index >= sessionQuestions.length - 1;
   const canSkip =
-    mode !== "daily" && (phase === "ready" || (isFocus && phase === "recording"));
+    disclosureReady &&
+    mode !== "daily" &&
+    (phase === "ready" || (isFocus && phase === "recording"));
+
+  useEffect(() => {
+    let cancelled = false;
+    async function loadDisclosure() {
+      try {
+        const supabase = createClient();
+        const { data } = await supabase.rpc("get_own_eligibility");
+        const payload = data as {
+          recording_disclosure_accepted?: boolean;
+        } | null;
+        if (!cancelled) {
+          setDisclosureReady(Boolean(payload?.recording_disclosure_accepted));
+        }
+      } catch {
+        if (!cancelled) setDisclosureReady(false);
+      }
+    }
+    void loadDisclosure();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   useEffect(() => {
     return () => {
@@ -235,6 +263,10 @@ export function SpeakSession({
   }
 
   async function beginRecording() {
+    if (!disclosureReady) {
+      setError("Read the recording notice before you record.");
+      return;
+    }
     setError(null);
     try {
       const recorder = await ensureRecorder();
@@ -343,6 +375,17 @@ export function SpeakSession({
     } = await supabase.auth.getUser();
     if (!user) {
       throw new Error("Log in to save your recording.");
+    }
+    const { data: eligibilityData } = await supabase.rpc("get_own_eligibility");
+    const eligibility = eligibilityData as {
+      practice_eligible?: boolean;
+      recording_disclosure_accepted?: boolean;
+    } | null;
+    if (!eligibility?.practice_eligible) {
+      throw new Error("Finish the age check before practicing.");
+    }
+    if (!eligibility.recording_disclosure_accepted) {
+      throw new Error("Read the recording notice before you record.");
     }
     if (!opts.blob || opts.blob.size === 0) {
       throw new Error("No audio was captured. Try recording again.");
@@ -597,6 +640,20 @@ export function SpeakSession({
           timer.
         </p>
 
+        {!disclosureReady ? (
+          <RecordingDisclosure
+            busy={disclosureBusy}
+            onAccept={() => {
+              setDisclosureBusy(true);
+              void acceptRecordingDisclosureAction().then((result) => {
+                setDisclosureBusy(false);
+                if (result.ok) setDisclosureReady(true);
+                else setError(result.message);
+              });
+            }}
+          />
+        ) : null}
+
         {phase === "recording" && (
           <p
             className="mt-8 font-mono text-base tabular-nums"
@@ -619,7 +676,7 @@ export function SpeakSession({
       </div>
 
       <div className="flex flex-wrap items-center gap-3 pb-[max(0.5rem,env(safe-area-inset-bottom))]">
-        {phase === "ready" && (
+        {disclosureReady && phase === "ready" && (
           <button
             type="button"
             onClick={beginRecording}

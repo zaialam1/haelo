@@ -40,15 +40,16 @@ export function ProfessionalMarketing({ compact = false }: Props) {
         >
           {compact
             ? "Learn about professional access"
-            : "Recommend Orbits. Keep their practice private."}
+            : "Recommend practice. Keep their work private."}
         </h1>
         <p
           className="mt-5 text-[1.0625rem] leading-relaxed"
           style={{ color: "var(--foreground-muted)" }}
         >
-          A Professional Account is still a full Halo account (Universe,
-          Journey, Orbits, and My Voice), plus tools for connecting with people
-          and recommending Orbits. Private voice work stays private.
+          Halo can sit alongside counseling, teaching, coaching, or speech work.
+          It does not replace clinical care. You can recommend confidence,
+          communication, and reflection exercises. Recordings, transcripts, and
+          optional comfort check-ins stay private.
         </p>
 
         {!compact ? (
