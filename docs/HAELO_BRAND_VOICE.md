@@ -2,9 +2,9 @@
 
 This is the authoritative style guide for all user-facing language in Halo.
 
-Halo is a free, psychology-informed voice practice app that helps teenagers build confidence, explore their thoughts and emotions, and navigate real-life social situations.
+Halo is a free, psychology-informed platform that helps teenagers build genuine confidence, develop self-expression, and navigate everyday social experiences.
 
-Speaking out loud remains the main method. The broader purpose is confidence, self-awareness, and social and emotional skills.
+Speaking out loud remains the main method. Halo is not a public speaking app. The broader purpose is confidence, self-awareness, and support for teenage mental well-being through confidence building and self-expression. Halo does not treat mental health conditions.
 
 Halo is not a therapy app, clinical assessment tool, or diagnostic service. Do not make unsubstantiated claims about mental health outcomes.
 
@@ -52,7 +52,7 @@ It doesn't pretend to know how someone feels.
 It can name a useful idea, such as separating facts from assumptions, without diagnosing or using therapy-speak.
 
 **Minimal, not empty.**
-Use fewer words without deleting instructions people need to finish a task.
+Use fewer words without deleting instructions people need to finish a task. Session feedback should still be useful: acknowledging the answer is only the start.
 
 ---
 
@@ -114,11 +114,11 @@ If the copy fails any of these tests, revise it.
 
 ## Feedback style
 
-Feedback should read like a helpful observation, not a psychological assessment.
+Feedback should read like someone who listened, not like a speaking score or a psychological assessment.
 
-BAD: "You demonstrated impressive self-awareness and emotional intelligence."
+BAD: "Try introducing the inside joke before explaining the situation. This would make your response more structured."
 
-GOOD: "You gave a specific example, which made your point easier to follow."
+GOOD: "You said you felt left out when everyone else was laughing at a joke you didn't get. If you want, you could ask one friend about it later, one-on-one."
 
 BAD: "Your confidence is blossoming."
 
@@ -126,15 +126,21 @@ GOOD: "Your pace was steadier this time."
 
 BAD: "Keep embracing your unique voice."
 
-GOOD: "Try pausing after your first point."
+GOOD: "You could say, 'I need my charger back before tonight.'"
 
 ### Feedback principles
 
-1. Observation before encouragement.
-2. Specificity before positivity.
-3. Useful suggestions before generic affirmations.
-4. Plain language before metaphors.
-5. Honesty before praise.
+1. Understand what they shared before evaluating how they said it. Engage the experiences, interests, needs, goals, concerns, and aspirations in the answer.
+2. Acknowledge feelings they named. Do not invent feelings they did not say.
+3. Specificity before positivity.
+4. Practical options only when they would actually help. Do not force advice onto someone who is only sharing. When they share a concern or aspiration, respond to that content.
+5. Suggested phrases are examples, not scripts.
+6. Do not default to restructuring the answer or changing the order of ideas. Do not spend the main feedback on how they answered.
+7. Plain language before metaphors.
+8. Honesty before praise.
+9. Speaking and delivery notes belong in Speaking insights, and only when measurements support them.
+10. Do not invent psychological interpretations or problems they did not express.
+11. If they talk about appearance or comparing themselves to others, support their sense of worth and their own way of expressing themselves. Do not rank looks, reinforce appearance standards, or tell them they need other people's approval.
 
 Every observation must be supported by actual available data.
 

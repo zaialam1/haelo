@@ -20,6 +20,8 @@ import { readFileSync } from "node:fs";
 import { selectPrompt } from "../src/lib/prompts/selectors";
 import { computeMetricTrend } from "../src/lib/myVoice/trends";
 import { LEGACY_PROMPT_TEXTS } from "../src/lib/prompts/legacyTexts";
+import { PREVIOUS_BANK_PROMPT_TEXTS } from "../src/lib/prompts/previousBankTexts";
+import approvedQuestions from "../src/lib/prompts/approvedQuestions.json";
 import { validatePromptBank } from "../src/lib/prompts/validation";
 import { ALL_ORBITS, getOrbitByKey } from "../src/lib/orbits/catalog";
 import { ORBIT_REGIONS } from "../src/lib/orbits/regions";
@@ -65,19 +67,19 @@ function sineTone(opts: {
 check("planet taglines match the new purposes", () => {
   assert.equal(
     VOICE_PLANETS.find((p) => p.id === "express")?.tagline,
-    "Put what you think and feel into words.",
+    "Communicate with confidence.",
   );
   assert.equal(
     VOICE_PLANETS.find((p) => p.id === "stand")?.tagline,
-    "Trust yourself and speak up for what matters.",
+    "Speak up for what matters.",
   );
   assert.equal(
     PLANET_PAGES.connect.shortLine,
-    "Feel more comfortable connecting with others.",
+    "Build social confidence by exploring how you start conversations, form relationships, and navigate everyday interactions.",
   );
   assert.equal(
     PLANET_PAGES.explore.shortLine,
-    "Understand yourself and the way you think.",
+    "Build self-awareness by reflecting on your values, experiences, identity, and aspirations.",
   );
 });
 
@@ -101,7 +103,11 @@ check("legacy prompt texts preserve substantially rewritten IDs", () => {
   );
   assert.equal(
     getHistoricalPromptText("connect_145"),
-    LEGACY_PROMPT_TEXTS.connect_145,
+    PREVIOUS_BANK_PROMPT_TEXTS.connect_145,
+  );
+  assert.notEqual(
+    getHistoricalPromptText("connect_145"),
+    getPromptById("connect_145")?.prompt,
   );
   assert.equal(
     snapshotMatchesCurrentPrompt("connect_145", LEGACY_PROMPT_TEXTS.connect_145),
@@ -123,15 +129,18 @@ check("rewritten prompt IDs do not attach new metadata to old snapshots", () => 
     sessionId: "s-legacy",
     planet: "connect",
     promptId: "connect_145",
-    promptText: LEGACY_PROMPT_TEXTS.connect_145,
+    promptText: PREVIOUS_BANK_PROMPT_TEXTS.connect_145,
     transcript: "I talk to my sister.",
     sourceType: "planet",
     attemptNumber: 1,
     durationSeconds: 12,
   });
-  assert.equal(historical.questionPrompt, LEGACY_PROMPT_TEXTS.connect_145);
+  assert.equal(historical.questionPrompt, PREVIOUS_BANK_PROMPT_TEXTS.connect_145);
   assert.equal(historical.questionContext.promptFormat, null);
   assert.equal(historical.questionContext.psychologicalObjective, null);
+  assert.equal(historical.questionContext.displayLevel, null);
+  assert.equal(historical.questionContext.category, null);
+  assert.equal(historical.questionContext.levelTitle, null);
 
   const fresh = buildSessionAnalysisInput({
     sessionId: "s-current",
@@ -144,24 +153,58 @@ check("rewritten prompt IDs do not attach new metadata to old snapshots", () => 
     durationSeconds: 12,
   });
   assert.equal(fresh.questionContext.promptFormat, current!.format ?? null);
+  assert.equal(fresh.questionContext.displayLevel, current!.displayLevel);
+  assert.equal(fresh.questionContext.category, current!.category);
+  assert.ok(fresh.questionContext.levelTitle);
+  assert.ok(fresh.questionContext.psychologicalObjective);
 });
 
-check("light prompts are near 15 percent and scenarios stay near 40 percent", () => {
+check("approved bank keeps 30 questions per level and exact wording", () => {
+  const planets = ["express", "stand", "connect", "explore"] as const;
+  for (const planet of planets) {
+    const approved = approvedQuestions[planet];
+    assert.equal(approved.length, 150);
+    for (const item of approved) {
+      const current = getPromptById(item.id);
+      assert.ok(current, item.id);
+      assert.equal(current!.prompt, item.prompt);
+      assert.equal(current!.displayLevel, item.displayLevel);
+      assert.equal(current!.category, item.category);
+    }
+    for (const level of [1, 2, 3, 4, 5] as const) {
+      const levelPrompts = ALL_PROMPTS.filter(
+        (p) => p.planet === planet && p.displayLevel === level,
+      );
+      assert.equal(levelPrompts.length, 30);
+      assert.equal(
+        levelPrompts.filter((p) => p.category === "real_life_scenario").length,
+        15,
+      );
+      assert.equal(
+        levelPrompts.filter((p) => p.category === "introspective").length,
+        15,
+      );
+    }
+  }
+});
+
+check("regular bank is half scenarios and half reflections", () => {
   const counts = { scenario: 0, reflection: 0, opinion: 0, light: 0 };
   for (const prompt of ALL_PROMPTS) {
     counts[prompt.format ?? "reflection"] += 1;
   }
-  assert.equal(counts.scenario, 240);
-  assert.ok(counts.light >= 88, `light count ${counts.light}`);
-  assert.ok(counts.light / ALL_PROMPTS.length >= 0.145);
-  assert.ok(counts.reflection >= 30 * 4);
+  assert.equal(counts.scenario, 300);
+  assert.equal(counts.reflection, 300);
+  assert.equal(counts.opinion, 0);
+  assert.equal(counts.light, 0);
 });
 
-check("Stand includes light low-pressure prompts", () => {
-  const light = ALL_PROMPTS.filter(
-    (p) => p.planet === "stand" && p.format === "light",
+check("Stand Level 1 stays low-pressure", () => {
+  const levelOne = ALL_PROMPTS.filter(
+    (p) => p.planet === "stand" && p.displayLevel === 1,
   );
-  assert.ok(light.length >= 15, `stand light count ${light.length}`);
+  assert.equal(levelOne.length, 30);
+  assert.ok(levelOne.every((p) => p.depth === "light" && p.challenge === "beginner"));
 });
 
 check("skip excludes the current prompt when another exists", () => {
@@ -298,7 +341,13 @@ check("analysis parser accepts the four-section schema", () => {
     { planet: "express" },
   );
   assert.equal(parsed.content?.title, "The point came late");
-  assert.equal(parsed.delivery?.title, "Pace stayed even");
+  // Delivery notes keep their text and always sit under one plain heading.
+  assert.equal(parsed.delivery?.title, "Speaking insights");
+  assert.equal(
+    parsed.delivery?.description,
+    "The transcript and timing do not show a rushed ending.",
+  );
+  assert.equal(parsed.speakingInsights?.body, parsed.delivery?.description);
   assert.equal(parsed.observation.title, "The point came late");
 });
 

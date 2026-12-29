@@ -3,13 +3,25 @@
 import { useEffect, useRef, useState } from "react";
 import { markGamificationRevealsViewedAction } from "@/lib/gamification/actions";
 import { markOnboardingMilestoneAction } from "@/lib/preferences/actions";
-import type { GamificationReveal } from "@/lib/gamification/types";
+import {
+  PlanetEvolutionScene,
+  readEvolution,
+} from "@/components/gamification/PlanetEvolutionScene";
+import { RewardSprite } from "@/components/gamification/RewardSprite";
+import type { CelestialRewardType, GamificationReveal } from "@/lib/gamification/types";
+
+/** Fired once the last reveal is closed, so the sky can have its own moment. */
+export const REVEALS_DONE_EVENT = "halo:reveals-done";
 
 type GamificationRevealOverlayProps = {
   reveals: GamificationReveal[];
   /** First planet evolution: add a one-line explanation of planet growth. */
   explainPlanetGrowth?: boolean;
 };
+
+function unviewed(reveals: GamificationReveal[]) {
+  return reveals.filter((r) => !r.viewedAt).slice(0, 3);
+}
 
 /**
  * Elegant one-at-a-time reveal moments.
@@ -19,15 +31,15 @@ export function GamificationRevealOverlay({
   reveals: initial,
   explainPlanetGrowth = false,
 }: GamificationRevealOverlayProps) {
-  const [queue, setQueue] = useState(() =>
-    initial.filter((r) => !r.viewedAt).slice(0, 3),
-  );
+  const [source, setSource] = useState(initial);
+  const [queue, setQueue] = useState(() => unviewed(initial));
+  // A refreshed page can bring a new list. Start again from it.
+  if (source !== initial) {
+    setSource(initial);
+    setQueue(unviewed(initial));
+  }
   const current = queue[0] ?? null;
   const growthExplained = useRef(false);
-
-  useEffect(() => {
-    setQueue(initial.filter((r) => !r.viewedAt).slice(0, 3));
-  }, [initial]);
 
   const showGrowthExplanation =
     explainPlanetGrowth && current?.revealType === "planet_evolution";
@@ -44,6 +56,7 @@ export function GamificationRevealOverlay({
     if (!current) return;
     const id = current.id;
     setQueue((q) => q.slice(1));
+    if (queue.length <= 1) window.dispatchEvent(new Event(REVEALS_DONE_EVENT));
     try {
       await markGamificationRevealsViewedAction([id]);
     } catch {
@@ -52,6 +65,12 @@ export function GamificationRevealOverlay({
   }
 
   if (!current) return null;
+
+  const evolution =
+    current.revealType === "planet_evolution"
+      ? readEvolution(current.payload)
+      : null;
+  const { rewardKey, rewardType } = current.payload ?? {};
 
   return (
     <div
@@ -62,7 +81,7 @@ export function GamificationRevealOverlay({
     >
       <button
         type="button"
-        className="absolute inset-0 bg-[color-mix(in_srgb,var(--charcoal)_35%,transparent)] motion-safe:animate-[fade-in_0.35s_ease-out]"
+        className="absolute inset-0 bg-[rgb(26_21_36_/_0.42)] motion-safe:animate-[fade-in_0.35s_ease-out]"
         aria-label="Dismiss"
         onClick={() => void dismiss()}
       />
@@ -83,39 +102,60 @@ export function GamificationRevealOverlay({
           aria-hidden="true"
         />
 
-        <p
-          className="relative text-[0.6875rem] font-semibold tracking-[0.14em] uppercase"
-          style={{ color: "var(--violet)" }}
-        >
-          {eyebrowFor(current.revealType)}
-        </p>
-        <h2
-          id="gamification-reveal-title"
-          className="relative mt-3 font-[family-name:var(--font-fraunces)] text-2xl leading-snug"
-          style={{
-            fontVariationSettings: '"opsz" 72, "SOFT" 50, "WONK" 1, "wght" 550',
-          }}
-        >
-          {current.title}
-        </h2>
-        {current.body ? (
-          <p
-            className="relative mx-auto mt-3 max-w-sm text-[0.9375rem] leading-relaxed"
-            style={{ color: "var(--foreground-muted)" }}
-          >
-            {current.body}
-          </p>
+        {evolution ? (
+          <PlanetEvolutionScene
+            key={current.id}
+            revealId={current.id}
+            evolution={evolution}
+          />
         ) : null}
 
-        {showGrowthExplanation ? (
-          <p
-            className="relative mx-auto mt-3 max-w-sm text-[0.9375rem] leading-relaxed"
-            style={{ color: "var(--foreground-muted)" }}
-          >
-            Your planets change like this as you keep practicing. No scores.
-            Just more going on visually.
-          </p>
+        {typeof rewardKey === "string" ? (
+          <div className="relative mx-auto mb-5 size-28">
+            <RewardSprite
+              rewardKey={rewardKey}
+              rewardType={rewardType as CelestialRewardType}
+              planet={null}
+            />
+          </div>
         ) : null}
+
+        <div className="evolution-copy">
+          <p
+            className="relative text-[0.6875rem] font-semibold tracking-[0.14em] uppercase"
+            style={{ color: "var(--violet)" }}
+          >
+            {eyebrowFor(current.revealType)}
+          </p>
+          <h2
+            id="gamification-reveal-title"
+            className="relative mt-3 font-[family-name:var(--font-fraunces)] text-2xl leading-snug"
+            style={{
+              fontVariationSettings:
+                '"opsz" 72, "SOFT" 50, "WONK" 1, "wght" 550',
+            }}
+          >
+            {current.title}
+          </h2>
+          {current.body ? (
+            <p
+              className="relative mx-auto mt-3 max-w-sm text-[0.9375rem] leading-relaxed"
+              style={{ color: "var(--foreground-muted)" }}
+            >
+              {current.body}
+            </p>
+          ) : null}
+
+          {showGrowthExplanation ? (
+            <p
+              className="relative mx-auto mt-3 max-w-sm text-[0.9375rem] leading-relaxed"
+              style={{ color: "var(--foreground-muted)" }}
+            >
+              Your planets change like this as you keep practicing. No scores.
+              Just more going on visually.
+            </p>
+          ) : null}
+        </div>
 
         <button
           type="button"

@@ -4,24 +4,17 @@ import {
   useCallback,
   useEffect,
   useId,
+  useMemo,
   useRef,
   useState,
   type KeyboardEvent as ReactKeyboardEvent,
   type PointerEvent as ReactPointerEvent,
 } from "react";
-import { planetAccent } from "@/lib/journey/mapSession";
-import {
-  activeMetricForFilter,
-  findMetricResult,
-  JOURNEY_AXIS_LABELS,
-  JOURNEY_METRIC_LABELS,
-  levelLabel,
-} from "@/lib/journey/metrics";
+import { planetAccent as basePlanetAccent } from "@/lib/journey/mapSession";
 import {
   getJourneyNodeVariant,
   type JourneyMonthAnchor,
   type JourneyNode,
-  type JourneyPlanetFilter,
 } from "@/lib/journey/types";
 
 type JourneyConstellationProps = {
@@ -34,21 +27,160 @@ type JourneyConstellationProps = {
   /** Filtered empty while journey has sessions elsewhere */
   filterEmpty: boolean;
   filterLabel?: string;
-  /** Active planet tab — drives Y-axis labels and tooltip lens */
-  filter?: JourneyPlanetFilter;
 };
 
-const VIEW_H = 420;
+/** The composition was drawn at this size; everything scales from it. */
+const BASE_H = 420;
+const BASE_W = 960;
 const PAD_X = 56;
 const PAD_Y = 48;
-const BASE_W = 960;
-
-function toX(x: number, contentWidth: number): number {
-  return PAD_X + x * (contentWidth - PAD_X * 2);
+/** Stand's violet lifts in dark mode, where it would sink into the sky. */
+function planetAccent(planet: JourneyNode["planet"]): string {
+  return planet === "stand"
+    ? "var(--journey-stand)"
+    : basePlanetAccent(planet);
 }
 
-function toY(y: number): number {
-  return PAD_Y + y * (VIEW_H - PAD_Y * 2 - 40);
+/** Room under the stars for month names. */
+const FOOT = 60;
+/** Closest two dates, or two month names, can sit without touching. */
+const DATE_GAP = 52;
+const MONTH_GAP = 150;
+
+type Plot = {
+  width: number;
+  height: number;
+  /** Artwork scale (markers, spacing). Text never uses it. */
+  scale: number;
+  toX: (x: number) => number;
+  toY: (y: number) => number;
+};
+
+/**
+ * One SVG unit is always one CSS pixel, so labels keep their real size on every
+ * screen. Only the artwork grows to fill the canvas.
+ */
+function buildPlot(
+  nodes: JourneyNode[],
+  viewportWidth: number,
+  viewportHeight: number,
+  empty: boolean,
+): Plot {
+  const compact = viewportWidth < 640;
+  const height = Math.max(viewportHeight, 280);
+  const scale = Math.min(1.55, Math.max(0.9, height / BASE_H));
+  const padY = PAD_Y * Math.min(scale, 1.2);
+  const toY = (y: number) => padY + y * (height - padY * 2 - FOOT + 12);
+
+  if (empty || nodes.length === 0) {
+    const width = Math.max(viewportWidth, 280);
+    return { width, height, scale, toX: (x) => x * width, toY };
+  }
+
+  const gap = (nodes.length <= 3 ? 160 : 108) * (compact ? 0.72 : scale * 0.8);
+  const natural = Math.max(
+    compact ? 0 : BASE_W,
+    PAD_X * 2 + nodes.length * gap,
+  );
+  const spread = natural - PAD_X * 2;
+
+  // Only empty lead-in and lead-out space is trimmed.
+  const first = Math.min(...nodes.map((n) => n.x));
+  const last = Math.max(...nodes.map((n) => n.x));
+  const lead = compact ? 72 : 132;
+  const used = (last - first) * spread + lead * 2;
+  const width = Math.max(viewportWidth, used);
+  const offset = lead + (width - used) / 2;
+
+  return {
+    width,
+    height,
+    scale,
+    toX: (x) => offset + (x - first) * spread,
+    toY,
+  };
+}
+
+type Point = { x: number; y: number };
+
+/** The path's slope through a star, taken from its neighbours. */
+function slopeAt(points: Point[], i: number): number {
+  const before = points[Math.max(i - 1, 0)]!;
+  const after = points[Math.min(i + 1, points.length - 1)]!;
+  return (after.y - before.y) / Math.max(after.x - before.x, 1);
+}
+
+/** One stretch of a single smooth line that never doubles back in time. */
+function flowSegment(points: Point[], i: number): string {
+  const a = points[i]!;
+  const b = points[i + 1]!;
+  const reach = (b.x - a.x) * 0.36;
+  return [
+    `M ${a.x} ${a.y}`,
+    `C ${a.x + reach} ${a.y + slopeAt(points, i) * reach}`,
+    `${b.x - reach} ${b.y - slopeAt(points, i + 1) * reach}`,
+    `${b.x} ${b.y}`,
+  ].join(" ");
+}
+
+/** The whole path as one line, for the soft band of light behind it. */
+function flowPath(points: Point[]): string {
+  return points
+    .slice(0, -1)
+    .map((_, i) => {
+      const d = flowSegment(points, i);
+      return i === 0 ? d : d.slice(d.indexOf("C"));
+    })
+    .join(" ");
+}
+
+/** A fixed 0 to 1 value. Same input, same sky, every visit. */
+function fixed(index: number, salt: number): number {
+  const v = Math.sin((index + 1) * 12.9898 + salt * 78.233) * 43758.5453;
+  return v - Math.floor(v);
+}
+
+type Dust = Point & { r: number; opacity: number; warm: boolean };
+
+/** Loose stardust gathered around the path. Decoration only. */
+function dustAlong(points: Point[]): Dust[] {
+  return points.slice(0, -1).flatMap((a, i) => {
+    const b = points[i + 1]!;
+    const count = Math.min(8, Math.max(3, Math.round((b.x - a.x) / 18)));
+    return Array.from({ length: count }, (_, k) => {
+      const seed = i * 7 + k;
+      const t = (k + fixed(seed, 1)) / count;
+      // Denser near the path, thinning outward.
+      const spread = (fixed(seed, 2) - 0.5) * (fixed(seed, 3) + 0.25) * 190;
+      return {
+        x: a.x + (b.x - a.x) * t,
+        y: a.y + (b.y - a.y) * t + spread,
+        r: 0.8 + fixed(seed, 4) ** 2 * 2,
+        opacity: 0.45 + fixed(seed, 5) * 0.5,
+        warm: fixed(seed, 6) > 0.62,
+      };
+    });
+  });
+}
+
+/** Many faint layers, so the band fades out instead of ending in an edge. */
+const BAND_WIDTHS = [104, 90, 77, 65, 54, 44, 35, 27, 20, 14];
+
+/** Which stars have room for their date underneath. */
+function datedStars(points: Point[]): Set<number> {
+  const shown = new Set<number>();
+  let last = -Infinity;
+  points.forEach((p, i) => {
+    if (p.x - last < DATE_GAP) return;
+    last = p.x;
+    shown.add(i);
+  });
+  return shown;
+}
+
+/** Stars arrive left to right, then the rest follow together. */
+function enterDelay(index: number): string {
+  return `${Math.min(index, 16) * 55}ms`;
 }
 
 function shortDate(iso: string): string {
@@ -99,7 +231,7 @@ function OriginMarker({
       <circle
         cx={cx}
         cy={cy}
-        r={42}
+        r={48}
         fill="none"
         stroke="color-mix(in srgb, var(--violet) 35%, transparent)"
         strokeWidth="1"
@@ -121,11 +253,10 @@ function OriginMarker({
       />
       <text
         x={cx}
-        y={cy + 64}
+        y={cy + 80}
         textAnchor="middle"
-        fill="var(--foreground-muted)"
-        fontSize="12"
-        opacity="0.85"
+        fill="var(--foreground)"
+        className="journey-text"
       >
         {label}
       </text>
@@ -141,7 +272,6 @@ export function JourneyConstellation({
   journeyEmpty,
   filterEmpty,
   filterLabel,
-  filter = "all",
 }: JourneyConstellationProps) {
   const scrollerRef = useRef<HTMLDivElement>(null);
   const drag = useRef<{
@@ -154,14 +284,25 @@ export function JourneyConstellation({
   const [dragging, setDragging] = useState(false);
   const [hoveredId, setHoveredId] = useState<string | null>(null);
   const [scrollLeft, setScrollLeft] = useState(0);
-  const [viewportWidth, setViewportWidth] = useState(320);
+  const [viewport, setViewport] = useState({ width: 320, height: 0 });
   const tooltipId = useId();
-
-  const contentWidth = Math.max(
-    BASE_W,
-    journeyEmpty || filterEmpty
-      ? BASE_W
-      : PAD_X * 2 + Math.max(nodes.length, 1) * (nodes.length <= 3 ? 160 : 120),
+  const bandId = `${useId()}-band`;
+  const measured = viewport.height > 0;
+  const {
+    width: contentWidth,
+    height,
+    scale,
+    toX,
+    toY,
+  } = useMemo(
+    () =>
+      buildPlot(
+        nodes,
+        viewport.width,
+        viewport.height,
+        journeyEmpty || filterEmpty,
+      ),
+    [nodes, viewport.width, viewport.height, journeyEmpty, filterEmpty],
   );
 
   const onPointerDown = useCallback((e: ReactPointerEvent<HTMLDivElement>) => {
@@ -202,28 +343,36 @@ export function JourneyConstellation({
     setDragging(false);
   }, []);
 
-  // Soft parallax on mouse move (desktop)
-  const [parallax, setParallax] = useState({ x: 0, y: 0 });
+  // Track the canvas size, and drift the stars softly with the mouse (desktop).
+  // The drift goes straight to CSS variables so moving the mouse never re-renders.
   useEffect(() => {
     const el = scrollerRef.current;
     if (!el) return;
 
-    const syncWidth = () => setViewportWidth(el.clientWidth);
-    syncWidth();
+    const syncSize = () =>
+      setViewport((prev) =>
+        prev.width === el.clientWidth && prev.height === el.clientHeight
+          ? prev
+          : { width: el.clientWidth, height: el.clientHeight },
+      );
+    syncSize();
+    const ro =
+      typeof ResizeObserver !== "undefined"
+        ? new ResizeObserver(syncSize)
+        : null;
+    ro?.observe(el);
 
+    const canDrift = window.matchMedia(
+      "(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)",
+    ).matches;
     const onMove = (e: MouseEvent) => {
       const rect = el.getBoundingClientRect();
       const nx = ((e.clientX - rect.left) / rect.width - 0.5) * 2;
       const ny = ((e.clientY - rect.top) / rect.height - 0.5) * 2;
-      setParallax({ x: nx * 6, y: ny * 4 });
+      el.style.setProperty("--drift-x", nx.toFixed(3));
+      el.style.setProperty("--drift-y", ny.toFixed(3));
     };
-
-    const ro =
-      typeof ResizeObserver !== "undefined"
-        ? new ResizeObserver(syncWidth)
-        : null;
-    ro?.observe(el);
-    el.addEventListener("mousemove", onMove);
+    if (canDrift) el.addEventListener("mousemove", onMove);
     return () => {
       ro?.disconnect();
       el.removeEventListener("mousemove", onMove);
@@ -231,12 +380,11 @@ export function JourneyConstellation({
   }, []);
 
   const hovered = nodes.find((n) => n.sessionId === hoveredId) ?? null;
-  const axisLabels = JOURNEY_AXIS_LABELS[filter];
-  // Match scoreToNormalizedY plot band (scored 100 → top, scored 1 → bottom).
-  // Unscored nodes sit below this band.
-  const axisTopY = toY(0.16);
-  const axisBottomY = toY(0.78);
-  const axisX = 18;
+  const points = nodes.map((n) => ({ x: toX(n.x), y: toY(n.y) }));
+  const dated = datedStars(points);
+  const shortMonths = monthAnchors.some(
+    (m, i) => i > 0 && toX(m.x) - toX(monthAnchors[i - 1]!.x) < MONTH_GAP,
+  );
 
   function handleNodeKey(
     e: ReactKeyboardEvent<SVGGElement>,
@@ -254,11 +402,11 @@ export function JourneyConstellation({
       ? filterLabel
         ? `No ${filterLabel} sessions in Journey yet.`
         : "No sessions in this Journey view yet."
-      : `Journey with ${nodes.length} session${nodes.length === 1 ? "" : "s"}`;
+      : `Journey timeline, oldest to newest. ${nodes.length} session${nodes.length === 1 ? "" : "s"}.`;
 
   return (
     <section
-      className="journey-constellation relative z-10 flex-1 px-3 sm:px-6"
+      className="journey-constellation relative z-10 min-h-0 flex-1 px-3 sm:px-6"
       aria-label="Journey"
     >
       <div
@@ -266,8 +414,6 @@ export function JourneyConstellation({
         className="journey-constellation-scroll relative h-full min-h-[280px] overflow-x-auto overflow-y-hidden rounded-[1.75rem] select-none sm:min-h-[360px]"
         style={{
           cursor: dragging ? "grabbing" : "grab",
-          background:
-            "radial-gradient(ellipse 60% 70% at 42% 40%, color-mix(in srgb, var(--violet) 14%, transparent), transparent 65%), radial-gradient(ellipse 45% 55% at 72% 55%, color-mix(in srgb, var(--rose) 10%, transparent), transparent 60%), color-mix(in srgb, var(--surface) 55%, transparent)",
           border: "1px solid var(--surface-border)",
           boxShadow: "var(--shadow-soft)",
           WebkitOverflowScrolling: "touch",
@@ -281,124 +427,119 @@ export function JourneyConstellation({
         <div className="journey-starfield" aria-hidden="true" />
         <div
           className="journey-starfield-drift pointer-events-none absolute inset-0"
-          style={{
-            transform: `translate(${parallax.x * 0.4}px, ${parallax.y * 0.4}px)`,
-          }}
           aria-hidden="true"
         />
 
         <svg
           width={contentWidth}
-          height={VIEW_H}
-          viewBox={`0 0 ${contentWidth} ${VIEW_H}`}
-          className="relative z-[1] block h-full min-h-[280px] w-auto min-w-full sm:min-h-[360px]"
-          role="img"
+          height={height}
+          viewBox={`0 0 ${contentWidth} ${height}`}
+          className="journey-map relative z-[1] block max-w-none"
+          data-ready={measured ? "true" : "false"}
+          role="group"
           aria-label={ariaLabel}
-          style={{
-            transform: `translate(${parallax.x * 0.15}px, ${parallax.y * 0.15}px)`,
-            transition: dragging ? "none" : "transform 400ms ease-out",
-          }}
         >
-          {/* Soft horizon / time axis */}
-          <line
-            x1={PAD_X}
-            y1={VIEW_H - 32}
-            x2={contentWidth - PAD_X}
-            y2={VIEW_H - 32}
-            stroke="var(--hairline)"
-            strokeWidth="1"
-            opacity="0.7"
-          />
+          <defs>
+            <linearGradient id={bandId} x1="0" x2="1" y1="0" y2="0">
+              <stop offset="0" stopColor="var(--violet)" />
+              <stop offset="0.35" stopColor="var(--rose)" />
+              <stop offset="0.7" stopColor="var(--violet)" />
+              <stop offset="1" stopColor="var(--rose)" />
+            </linearGradient>
+          </defs>
 
-          {/* Subtle metric Y-axis (non-numeric) */}
-          {!journeyEmpty && !filterEmpty ? (
-            <g aria-hidden="true" className="journey-metric-axis">
-              <line
-                x1={axisX}
-                y1={axisTopY}
-                x2={axisX}
-                y2={axisBottomY}
-                stroke="color-mix(in srgb, var(--violet) 28%, transparent)"
-                strokeWidth="1"
-                opacity="0.55"
-              />
-              <text
-                x={axisX + 10}
-                y={axisTopY + 4}
-                fill="var(--foreground-muted)"
-                fontSize="10"
-                opacity="0.7"
-              >
-                {axisLabels.top}
-              </text>
-              <text
-                x={axisX + 10}
-                y={axisBottomY}
-                fill="var(--foreground-muted)"
-                fontSize="10"
-                opacity="0.7"
-              >
-                {axisLabels.bottom}
-              </text>
+          {/* The map is hidden until its canvas is measured. Drawing it only then
+              also keeps dates in the reader's time zone, not the server's. */}
+          {measured && !journeyEmpty && !filterEmpty && points.length > 1 ? (
+            <g aria-hidden="true" className="journey-band">
+              {BAND_WIDTHS.map((width) => (
+                <path
+                  key={width}
+                  d={flowPath(points)}
+                  fill="none"
+                  stroke={`url(#${bandId})`}
+                  strokeWidth={width * Math.min(scale, 1.25)}
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  opacity={0.026}
+                />
+              ))}
+              {dustAlong(points).map((d, i) => (
+                <circle
+                  key={i}
+                  cx={d.x}
+                  cy={d.y}
+                  r={d.r}
+                  fill={d.warm ? "var(--gold)" : "var(--journey-dust)"}
+                  opacity={d.opacity}
+                />
+              ))}
             </g>
           ) : null}
 
-          {!journeyEmpty &&
+          {measured &&
+            !journeyEmpty &&
             !filterEmpty &&
             monthAnchors.map((m) => (
               <text
                 key={m.key}
-                x={toX(m.x, contentWidth)}
-                y={VIEW_H - 12}
+                x={toX(m.x)}
+                y={height - 34}
                 textAnchor="middle"
-                fill="var(--foreground-muted)"
-                fontSize="11"
-                letterSpacing="0.04em"
-                opacity="0.75"
+                fill="var(--foreground)"
+                className="journey-text journey-text--month"
               >
-                {m.label}
+                {shortMonths ? m.label.slice(0, 3) : m.label}
               </text>
             ))}
 
           {journeyEmpty ? (
             <OriginMarker
-              cx={contentWidth * 0.38}
-              cy={VIEW_H * 0.45}
+              cx={contentWidth * 0.5}
+              cy={height * 0.42}
               label="Finish a session to add a star"
             />
           ) : filterEmpty ? (
             <OriginMarker
               cx={contentWidth * 0.5}
-              cy={VIEW_H * 0.45}
+              cy={height * 0.42}
               label={
                 filterLabel
                   ? `No ${filterLabel} sessions yet`
                   : "No sessions in this view yet"
               }
             />
-          ) : (
+          ) : !measured ? null : (
             <>
               {/* Chronological connection paths */}
               {nodes.length > 1
                 ? nodes.slice(0, -1).map((n, i) => {
                     const next = nodes[i + 1]!;
-                    const x1 = toX(n.x, contentWidth);
-                    const y1 = toY(n.y);
-                    const x2 = toX(next.x, contentWidth);
-                    const y2 = toY(next.y);
-                    const mx = (x1 + x2) / 2;
-                    const my = (y1 + y2) / 2 - 12;
+                    const d = flowSegment(points, i);
+                    const delay = { ["--enter" as string]: enterDelay(i) };
                     return (
-                      <path
-                        key={`edge-${n.sessionId}-${next.sessionId}`}
-                        d={`M ${x1} ${y1} Q ${mx} ${my} ${x2} ${y2}`}
-                        fill="none"
-                        stroke="color-mix(in srgb, var(--violet) 40%, transparent)"
-                        strokeWidth="1.35"
-                        strokeLinecap="round"
-                        opacity="0.45"
-                        className="journey-edge"
-                      />
+                      <g key={`edge-${n.sessionId}-${next.sessionId}`}>
+                        <path
+                          d={d}
+                          fill="none"
+                          stroke="color-mix(in srgb, var(--violet) 40%, transparent)"
+                          strokeWidth={7}
+                          strokeLinecap="round"
+                          pathLength={1}
+                          className="journey-edge journey-edge--glow"
+                          style={delay}
+                        />
+                        <path
+                          d={d}
+                          fill="none"
+                          stroke="color-mix(in srgb, var(--violet) 72%, var(--rose))"
+                          strokeWidth={1.6}
+                          strokeLinecap="round"
+                          pathLength={1}
+                          className="journey-edge"
+                          style={delay}
+                        />
+                      </g>
                     );
                   })
                 : null}
@@ -406,14 +547,14 @@ export function JourneyConstellation({
               {/* Single-session origin ring */}
               {nodes.length === 1 ? (
                 <OriginMarker
-                  cx={toX(nodes[0]!.x, contentWidth)}
+                  cx={toX(nodes[0]!.x)}
                   cy={toY(nodes[0]!.y)}
                   label=""
                 />
               ) : null}
 
-              {nodes.map((n) => {
-                const cx = toX(n.x, contentWidth);
+              {nodes.map((n, index) => {
+                const cx = toX(n.x);
                 const cy = toY(n.y);
                 const variant = getJourneyNodeVariant(n);
                 const accent =
@@ -421,16 +562,28 @@ export function JourneyConstellation({
                     ? "var(--violet)"
                     : planetAccent(n.planet);
                 const r =
-                  6.5 *
+                  8.5 *
+                  Math.min(scale, 1.35) *
                   n.size *
-                  (n.isMilestone ? 1.15 : variant === "orbit_cluster" ? 1.08 : 1);
+                  (n.isMilestone
+                    ? 1.15
+                    : variant === "orbit_cluster"
+                      ? 1.08
+                      : 1);
                 const selected = selectedId === n.sessionId;
                 const hoveredNow = hoveredId === n.sessionId;
                 const satellites: Array<typeof n.planet | "uncategorized"> =
                   variant === "orbit_cluster"
                     ? (n.orbitPlanets && n.orbitPlanets.length > 0
                         ? n.orbitPlanets
-                        : (["express", "stand", "connect", "explore", "express", "stand"] as const)
+                        : ([
+                            "express",
+                            "stand",
+                            "connect",
+                            "explore",
+                            "express",
+                            "stand",
+                          ] as const)
                       ).slice(0, 6)
                     : [];
 
@@ -463,158 +616,177 @@ export function JourneyConstellation({
                       setHoveredId((id) => (id === n.sessionId ? null : id))
                     }
                   >
-                    <circle
-                      cx={0}
-                      cy={0}
-                      r={Math.max(r + (variant === "orbit_cluster" ? 22 : 16), 24)}
-                      fill="transparent"
-                    />
-                    {/* Soft halo — planet-tinted */}
-                    <circle
-                      cx={0}
-                      cy={0}
-                      r={r + (selected ? 14 : hoveredNow ? 11 : 9)}
-                      fill={accent}
-                      opacity={selected ? 0.22 : 0.1}
-                      style={{ pointerEvents: "none" }}
-                      className="journey-node-halo"
-                    />
-
-                    {/* Orbit individual: subtle orbital ring */}
-                    {variant === "orbit" ? (
+                    <g
+                      className="journey-node-art"
+                      data-lit={selected || hoveredNow ? "true" : "false"}
+                      style={{ ["--enter" as string]: enterDelay(index) }}
+                    >
                       <circle
                         cx={0}
                         cy={0}
-                        r={r + 6.5}
-                        fill="none"
-                        stroke={accent}
-                        strokeWidth="1"
-                        opacity={selected || hoveredNow ? 0.55 : 0.35}
-                        style={{ pointerEvents: "none" }}
-                        className="journey-orbit-ring"
+                        r={Math.max(
+                          r + (variant === "orbit_cluster" ? 22 : 16),
+                          24,
+                        )}
+                        fill="transparent"
                       />
-                    ) : null}
+                      {/* Soft halo — planet-tinted */}
+                      <circle
+                        cx={0}
+                        cy={0}
+                        r={r + (selected ? 18 : hoveredNow ? 16 : 10)}
+                        fill={accent}
+                        opacity={selected ? 0.3 : hoveredNow ? 0.26 : 0.15}
+                        style={{ pointerEvents: "none" }}
+                        className="journey-node-halo"
+                      />
 
-                    {/* Orbit cluster: soft ring + tiny satellites */}
-                    {variant === "orbit_cluster" ? (
-                      <>
+                      {/* Orbit individual: subtle orbital ring */}
+                      {variant === "orbit" ? (
                         <circle
                           cx={0}
                           cy={0}
-                          r={r + 10}
+                          r={r + 6.5}
                           fill="none"
-                          stroke="color-mix(in srgb, var(--violet) 55%, var(--gold))"
-                          strokeWidth="1.15"
-                          opacity={selected || hoveredNow ? 0.7 : 0.45}
+                          stroke={accent}
+                          strokeWidth="1"
+                          opacity={selected || hoveredNow ? 0.55 : 0.35}
                           style={{ pointerEvents: "none" }}
-                          className="journey-orbit-cluster-ring"
+                          className="journey-orbit-ring"
                         />
-                        {satellites.map((planet, i) => {
-                          const angle =
-                            -Math.PI / 2 +
-                            (i / Math.max(satellites.length, 1)) * Math.PI * 2;
-                          const dist = r + 10;
-                          const sx = Math.cos(angle) * dist;
-                          const sy = Math.sin(angle) * dist * 0.72;
-                          const satAccent = planetAccent(planet);
-                          return (
-                            <circle
-                              key={`sat-${i}`}
-                              cx={sx}
-                              cy={sy}
-                              r={1.7}
-                              fill={satAccent}
-                              opacity="0.85"
-                              style={{ pointerEvents: "none" }}
-                            />
-                          );
-                        })}
-                        {/* Faint internal spokes */}
-                        {satellites.slice(0, 3).map((_, i) => {
-                          const angle =
-                            (-Math.PI / 2) +
-                            (i / 3) * Math.PI * 2;
-                          const dist = r + 8;
-                          return (
-                            <line
-                              key={`spoke-${i}`}
-                              x1={0}
-                              y1={0}
-                              x2={Math.cos(angle) * dist}
-                              y2={Math.sin(angle) * dist * 0.72}
-                              stroke="color-mix(in srgb, var(--violet) 30%, transparent)"
-                              strokeWidth="0.75"
-                              opacity="0.5"
-                              style={{ pointerEvents: "none" }}
-                            />
-                          );
-                        })}
-                      </>
-                    ) : null}
+                      ) : null}
 
-                    {/* Planet accent mark (small orbital dot) — skip on cluster */}
-                    {variant !== "orbit_cluster" ? (
-                      <circle
-                        cx={r + 5}
-                        cy={-r * 0.35}
-                        r={variant === "orbit" ? 1.8 : 2.2}
-                        fill={accent}
-                        opacity="0.85"
-                        style={{ pointerEvents: "none" }}
-                      />
-                    ) : null}
-                    {n.isMilestone ? (
+                      {/* Orbit cluster: soft ring + tiny satellites */}
+                      {variant === "orbit_cluster" ? (
+                        <>
+                          <circle
+                            cx={0}
+                            cy={0}
+                            r={r + 10}
+                            fill="none"
+                            stroke="color-mix(in srgb, var(--violet) 55%, var(--gold))"
+                            strokeWidth="1.15"
+                            opacity={selected || hoveredNow ? 0.7 : 0.45}
+                            style={{ pointerEvents: "none" }}
+                            className="journey-orbit-cluster-ring"
+                          />
+                          {satellites.map((planet, i) => {
+                            const angle =
+                              -Math.PI / 2 +
+                              (i / Math.max(satellites.length, 1)) *
+                                Math.PI *
+                                2;
+                            const dist = r + 10;
+                            const sx = Math.cos(angle) * dist;
+                            const sy = Math.sin(angle) * dist * 0.72;
+                            const satAccent = planetAccent(planet);
+                            return (
+                              <circle
+                                key={`sat-${i}`}
+                                cx={sx}
+                                cy={sy}
+                                r={1.7}
+                                fill={satAccent}
+                                opacity="0.85"
+                                style={{ pointerEvents: "none" }}
+                              />
+                            );
+                          })}
+                          {/* Faint internal spokes */}
+                          {satellites.slice(0, 3).map((_, i) => {
+                            const angle = -Math.PI / 2 + (i / 3) * Math.PI * 2;
+                            const dist = r + 8;
+                            return (
+                              <line
+                                key={`spoke-${i}`}
+                                x1={0}
+                                y1={0}
+                                x2={Math.cos(angle) * dist}
+                                y2={Math.sin(angle) * dist * 0.72}
+                                stroke="color-mix(in srgb, var(--violet) 30%, transparent)"
+                                strokeWidth="0.75"
+                                opacity="0.5"
+                                style={{ pointerEvents: "none" }}
+                              />
+                            );
+                          })}
+                        </>
+                      ) : null}
+
+                      {/* Planet accent mark (small orbital dot) — skip on cluster */}
+                      {variant !== "orbit_cluster" ? (
+                        <circle
+                          cx={r + 5}
+                          cy={-r * 0.35}
+                          r={variant === "orbit" ? 1.8 : 2.2}
+                          fill={accent}
+                          opacity="0.85"
+                          style={{ pointerEvents: "none" }}
+                        />
+                      ) : null}
+                      {n.isMilestone ? (
+                        <circle
+                          cx={0}
+                          cy={0}
+                          r={r + 7}
+                          fill="none"
+                          stroke="var(--gold)"
+                          strokeWidth="1.4"
+                          opacity="0.7"
+                          style={{ pointerEvents: "none" }}
+                        />
+                      ) : null}
                       <circle
                         cx={0}
                         cy={0}
-                        r={r + 7}
-                        fill="none"
-                        stroke="var(--gold)"
-                        strokeWidth="1.4"
+                        r={r + (selected ? 2.5 : 0)}
+                        fill={accent}
+                        opacity={
+                          selected
+                            ? 0.95
+                            : variant === "orbit_cluster"
+                              ? 0.82
+                              : 0.88
+                        }
+                        style={{
+                          pointerEvents: "none",
+                          filter: `drop-shadow(0 0 ${selected || hoveredNow ? 14 : 7}px color-mix(in srgb, ${accent} ${selected || hoveredNow ? 80 : 50}%, transparent))`,
+                        }}
+                        className="journey-node-core"
+                      />
+                      {/* Tiny bright core */}
+                      <circle
+                        cx={-r * 0.2}
+                        cy={-r * 0.25}
+                        r={Math.max(1.4, r * 0.28)}
+                        fill="color-mix(in srgb, white 70%, transparent)"
                         opacity="0.7"
                         style={{ pointerEvents: "none" }}
                       />
+                      <circle
+                        cx={0}
+                        cy={0}
+                        r={r + 12}
+                        fill="none"
+                        stroke="var(--violet)"
+                        strokeWidth="1.75"
+                        opacity="0"
+                        className="journey-node-focus-ring"
+                        style={{ pointerEvents: "none" }}
+                      />
+                    </g>
+                    {dated.has(index) ? (
+                      <text
+                        y={r + (variant === "orbit_cluster" ? 34 : 29)}
+                        textAnchor="middle"
+                        fill="var(--foreground)"
+                        className="journey-text journey-text--date"
+                        style={{ pointerEvents: "none" }}
+                        aria-hidden="true"
+                      >
+                        {shortDate(n.recordedAt)}
+                      </text>
                     ) : null}
-                    <circle
-                      cx={0}
-                      cy={0}
-                      r={r + (selected ? 2.5 : 0)}
-                      fill={accent}
-                      opacity={
-                        selected
-                          ? 0.95
-                          : variant === "orbit_cluster"
-                            ? 0.82
-                            : n.metricPositioned === false
-                              ? 0.48
-                              : 0.72
-                      }
-                      style={{
-                        pointerEvents: "none",
-                        filter: `drop-shadow(0 0 ${selected ? 16 : 10}px color-mix(in srgb, ${accent} ${selected ? 70 : 45}%, transparent))`,
-                      }}
-                      className="journey-node-core"
-                    />
-                    {/* Tiny bright core */}
-                    <circle
-                      cx={-r * 0.2}
-                      cy={-r * 0.25}
-                      r={Math.max(1.4, r * 0.28)}
-                      fill="color-mix(in srgb, white 70%, transparent)"
-                      opacity="0.7"
-                      style={{ pointerEvents: "none" }}
-                    />
-                    <circle
-                      cx={0}
-                      cy={0}
-                      r={r + 12}
-                      fill="none"
-                      stroke="var(--violet)"
-                      strokeWidth="1.75"
-                      opacity="0"
-                      className="journey-node-focus-ring"
-                      style={{ pointerEvents: "none" }}
-                    />
                   </g>
                 );
               })}
@@ -627,13 +799,17 @@ export function JourneyConstellation({
           <div
             id={tooltipId}
             role="tooltip"
-            className="journey-node-tooltip pointer-events-none absolute z-[2] max-w-[14rem] rounded-xl px-3 py-2 text-left"
+            className="journey-node-tooltip pointer-events-none absolute z-[2] w-max max-w-[15rem] rounded-2xl px-4 py-3 text-left"
             style={{
               left: Math.min(
-                viewportWidth - 160,
-                Math.max(12, toX(hovered.x, contentWidth) - scrollLeft - 70),
+                // The tooltip scrolls with the sky, so keep it inside what shows.
+                scrollLeft + viewport.width - 252,
+                Math.max(scrollLeft + 12, toX(hovered.x) - 110),
               ),
-              top: Math.max(8, toY(hovered.y) - 72),
+              // Above the star when there is room, otherwise below it.
+              ...(toY(hovered.y) > 150
+                ? { bottom: viewport.height - toY(hovered.y) + 26 }
+                : { top: toY(hovered.y) + 26 }),
               background: "color-mix(in srgb, var(--surface) 94%, transparent)",
               border: "1px solid var(--surface-border)",
               boxShadow: "var(--shadow-soft)",
@@ -643,7 +819,7 @@ export function JourneyConstellation({
             {getJourneyNodeVariant(hovered) === "orbit_cluster" ? (
               <>
                 <p
-                  className="text-[0.625rem] font-semibold tracking-[0.1em] uppercase"
+                  className="text-[0.75rem] font-semibold tracking-[0.06em] uppercase"
                   style={{ color: "var(--gold)" }}
                 >
                   Scenario
@@ -652,14 +828,14 @@ export function JourneyConstellation({
                     {shortDate(hovered.recordedAt)}
                   </span>
                 </p>
-                <p className="mt-1 text-[0.8125rem] font-medium leading-snug">
+                <p className="mt-1 text-[0.9375rem] font-medium leading-snug">
                   {hovered.orbitTitle ?? hovered.prompt}
                 </p>
                 <p
-                  className="mt-1 text-[0.6875rem] leading-snug"
+                  className="mt-1 text-[0.8125rem] leading-snug"
                   style={{ color: "var(--foreground-muted)" }}
                 >
-                  {(hovered.orbitResponses?.length ?? 6)} sessions
+                  {hovered.orbitResponses?.length ?? 6} sessions
                   {hovered.orbitPlanets && hovered.orbitPlanets.length > 0
                     ? ` · ${hovered.orbitPlanets
                         .map((p) => p.charAt(0).toUpperCase() + p.slice(1))
@@ -667,7 +843,7 @@ export function JourneyConstellation({
                     : ""}
                 </p>
                 <p
-                  className="mt-1.5 text-[0.625rem]"
+                  className="mt-1.5 text-[0.8125rem]"
                   style={{ color: "var(--foreground-muted)" }}
                 >
                   Click for details
@@ -676,7 +852,7 @@ export function JourneyConstellation({
             ) : (
               <>
                 <p
-                  className="text-[0.625rem] font-semibold tracking-[0.1em] uppercase"
+                  className="text-[0.75rem] font-semibold tracking-[0.06em] uppercase"
                   style={{ color: planetAccent(hovered.planet) }}
                 >
                   {hovered.planetLabel}
@@ -693,30 +869,9 @@ export function JourneyConstellation({
                     {shortDate(hovered.recordedAt)}
                   </span>
                 </p>
-                <p className="mt-1 text-[0.75rem] leading-snug">
+                <p className="mt-1 text-[0.875rem] leading-snug">
                   &ldquo;{truncate(hovered.prompt, 48)}&rdquo;
                 </p>
-                {(() => {
-                  const metricKey = activeMetricForFilter(filter);
-                  const result = findMetricResult(
-                    hovered.journeyMetrics,
-                    metricKey,
-                  );
-                  const label =
-                    result?.status === "scored"
-                      ? levelLabel(metricKey, result.level)
-                      : null;
-                  return (
-                    <p
-                      className="mt-1.5 text-[0.6875rem] leading-snug"
-                      style={{ color: "var(--foreground-muted)" }}
-                    >
-                      {label
-                        ? `${JOURNEY_METRIC_LABELS[metricKey]}: ${label}`
-                        : "Not scored"}
-                    </p>
-                  );
-                })()}
               </>
             )}
           </div>

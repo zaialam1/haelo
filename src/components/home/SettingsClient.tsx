@@ -1,5 +1,6 @@
 "use client";
 
+import { HaloOrbit } from "@/components/ui/HaloOrbit";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, useTransition } from "react";
 import { ChangePasswordPanel } from "@/components/home/ChangePasswordPanel";
@@ -283,7 +284,7 @@ export function SettingsClient({
         </div>
       </header>
 
-      <main className="mx-auto w-full max-w-lg flex-1 px-4 py-8 sm:px-6">
+      <main className="page-rise mx-auto w-full max-w-lg flex-1 px-4 py-8 sm:px-6">
         <SettingsSection title="Account">
           {!ready ? null : account ? (
             <dl className="space-y-4">
@@ -548,9 +549,10 @@ export function SettingsClient({
               </p>
               {!sessionsLoaded ? (
                 <p
-                  className="mt-3 text-sm"
+                  className="mt-3 flex items-center gap-2 text-sm"
                   style={{ color: "var(--foreground-muted)" }}
                 >
+                  <HaloOrbit size={18} />
                   Loading your recordings…
                 </p>
               ) : sessions.length === 0 ? (

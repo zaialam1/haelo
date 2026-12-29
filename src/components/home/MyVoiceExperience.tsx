@@ -2,6 +2,7 @@
 
 import { HomeBottomNav } from "@/components/home/HomeBottomNav";
 import { HomeNav } from "@/components/home/HomeNav";
+import { MyVoiceReveal } from "@/components/home/MyVoiceReveal";
 import { IntroMoment } from "@/components/onboarding/IntroMoment";
 import { TransitionLink } from "@/components/transitions/TransitionLink";
 import { VOICE_PLANETS } from "@/lib/home/voicePlanets";
@@ -9,8 +10,12 @@ import {
   retryMyVoiceAction,
   trackMyVoiceJourneyClickAction,
 } from "@/lib/myVoice/actions";
+import { scenarioPracticeHref } from "@/lib/orbits/planetAssignment";
 import { MY_VOICE_MIN_SESSIONS_FOR_SYNTHESIS } from "@/lib/myVoice/thresholds";
-import type { MyVoiceViewModel } from "@/lib/myVoice/types";
+import {
+  isAdaptiveMyVoiceContent,
+  type MyVoiceViewModel,
+} from "@/lib/myVoice/types";
 import {
   useEffect,
   useState,
@@ -189,8 +194,8 @@ function EmptyState() {
         className="mx-auto mt-4 max-w-xl text-center text-base leading-relaxed sm:text-lg"
         style={{ color: "var(--foreground-muted)" }}
       >
-        My Voice is a short summary of the patterns in how you talk. It shows
-        up after {MY_VOICE_MIN_SESSIONS_FOR_SYNTHESIS} sessions.
+        My Voice looks across your sessions for patterns in what you share.
+        It shows up after {MY_VOICE_MIN_SESSIONS_FOR_SYNTHESIS} sessions.
       </p>
       <PlanetShortcuts />
     </div>
@@ -214,19 +219,135 @@ function BeginningState({ sessionCount }: { sessionCount: number }) {
         style={{ color: "var(--foreground)" }}
       >
         My Voice needs {MY_VOICE_MIN_SESSIONS_FOR_SYNTHESIS} sessions before it
-        can spot patterns. You&rsquo;ve done {sessionCount}.
+        can look across what you&rsquo;ve shared. You&rsquo;ve done {sessionCount}.
       </p>
       <PlanetShortcuts />
     </div>
   );
 }
 
-function ReadyContent({
+function ReadyFooter({
+  view,
+}: {
+  view: Extract<MyVoiceViewModel, { phase: "ready" }>;
+}) {
+  return (
+    <>
+      <p
+        className="mt-10 text-center text-sm tracking-wide"
+        style={{ color: "var(--foreground-muted)" }}
+      >
+        {view.refreshing ? "Updating…" : view.updatedLabel}
+      </p>
+      <div className="mt-6 flex justify-center">
+        <TransitionLink
+          href="/journey"
+          variant="fade"
+          onClick={() => {
+            void trackMyVoiceJourneyClickAction();
+          }}
+          className="text-base font-medium underline-offset-4 transition hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--gold)]"
+          style={{ color: "var(--violet)" }}
+        >
+          See your Journey →
+        </TransitionLink>
+      </div>
+    </>
+  );
+}
+
+function AdaptiveReadyContent({
+  view,
+}: {
+  view: Extract<MyVoiceViewModel, { phase: "ready" }>;
+}) {
+  const content = view.content;
+  if (!isAdaptiveMyVoiceContent(content)) return null;
+  const planet = content.exploreNext?.planet
+    ? VOICE_PLANETS.find((item) => item.id === content.exploreNext?.planet)
+    : null;
+
+  return (
+    <div>
+      <PlanetHalo />
+      {content.sections.map((section) => (
+        <Section key={`${section.title}-${section.body.slice(0, 24)}`} title={section.title}>
+          {section.body}
+        </Section>
+      ))}
+      {content.exploreNext?.body ? (
+        <section className="mt-9">
+          <h2
+            className="font-[family-name:var(--font-fraunces)] text-xl tracking-tight text-[var(--foreground)] sm:text-2xl"
+            style={{
+              fontVariationSettings: '"opsz" 72, "SOFT" 40, "WONK" 0, "wght" 550',
+            }}
+          >
+            Explore next
+          </h2>
+          <p
+            className="mt-3 text-base leading-relaxed sm:text-lg"
+            style={{ color: "var(--foreground)" }}
+          >
+            {content.exploreNext.body}
+          </p>
+          {planet ? (
+            <TransitionLink
+              href={
+                content.exploreNext.scenarioKey
+                  ? scenarioPracticeHref(content.exploreNext.scenarioKey)
+                  : planet.href
+              }
+              variant="warp"
+              accent={planet.color}
+              className="mt-4 inline-flex items-center gap-2 rounded-full px-4 py-2.5 text-sm font-medium transition-transform hover:scale-[1.03] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--violet)]"
+              style={{
+                background: `color-mix(in srgb, ${planet.color} 22%, var(--surface))`,
+                color: "var(--foreground)",
+                border: `1px solid color-mix(in srgb, ${planet.color} 35%, transparent)`,
+              }}
+            >
+              <span
+                className="size-2.5 rounded-full"
+                style={{
+                  background: planet.color,
+                  boxShadow: `0 0 8px color-mix(in srgb, ${planet.color} 50%, transparent)`,
+                }}
+                aria-hidden="true"
+              />
+              Open {content.exploreNext.scenarioTitle ?? planet.label}
+            </TransitionLink>
+          ) : null}
+        </section>
+      ) : null}
+      {content.speakingInsights ? (
+        <details className="mt-6">
+          <summary
+            className="w-fit cursor-pointer rounded-md py-3.5 pr-3 text-[0.6875rem] font-semibold tracking-[0.1em] uppercase focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--violet)]"
+            style={{ color: "var(--foreground-muted)" }}
+          >
+            Speaking insights
+          </summary>
+          <p
+            className="mt-1 text-base leading-relaxed sm:text-lg"
+            style={{ color: "var(--foreground)" }}
+          >
+            {content.speakingInsights}
+          </p>
+        </details>
+      ) : null}
+      <ReadyFooter view={view} />
+    </div>
+  );
+}
+
+function LegacyReadyContent({
   view,
 }: {
   view: Extract<MyVoiceViewModel, { phase: "ready" }>;
 }) {
   const { content } = view;
+  if (isAdaptiveMyVoiceContent(content)) return null;
   return (
     <div>
       <PlanetHalo />
@@ -255,27 +376,20 @@ function ReadyContent({
           </p>
         </section>
       ) : null}
-      <p
-        className="mt-10 text-center text-sm tracking-wide"
-        style={{ color: "var(--foreground-muted)" }}
-      >
-        {view.refreshing ? "Updating…" : view.updatedLabel}
-      </p>
-      <div className="mt-6 flex justify-center">
-        <TransitionLink
-          href="/journey"
-          variant="fade"
-          onClick={() => {
-            void trackMyVoiceJourneyClickAction();
-          }}
-          className="text-base font-medium underline-offset-4 transition hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--gold)]"
-          style={{ color: "var(--violet)" }}
-        >
-          See your Journey →
-        </TransitionLink>
-      </div>
+      <ReadyFooter view={view} />
     </div>
   );
+}
+
+function ReadyContent({
+  view,
+}: {
+  view: Extract<MyVoiceViewModel, { phase: "ready" }>;
+}) {
+  if (isAdaptiveMyVoiceContent(view.content)) {
+    return <AdaptiveReadyContent view={view} />;
+  }
+  return <LegacyReadyContent view={view} />;
 }
 
 function ErrorState({
@@ -386,7 +500,7 @@ export function MyVoiceExperience({
 
       <HomeNav pinned />
 
-      <main className="relative z-10 mx-auto flex w-full max-w-2xl flex-col px-5 pb-28 pt-24 sm:max-w-3xl sm:px-8 sm:pt-28">
+      <main className="page-rise relative z-10 mx-auto flex w-full max-w-2xl flex-col px-5 pb-28 pt-24 sm:max-w-3xl sm:px-8 sm:pt-28">
         <TransitionLink
           href="/home"
           variant="fade"
@@ -424,7 +538,7 @@ export function MyVoiceExperience({
             <IntroMoment
               milestone="my_voice_opened"
               title="My Voice"
-              body="A short summary of the patterns in how you talk, across all four planets. It updates every few sessions. It isn’t a score."
+              body="A reflection across your sessions. It looks at what you shared, not a score. It updates every few sessions."
             />
           </div>
         ) : null}
@@ -437,7 +551,9 @@ export function MyVoiceExperience({
           ) : view.phase === "beginning" ? (
             <BeginningState sessionCount={view.sessionCount} />
           ) : view.phase === "ready" ? (
-            <ReadyContent view={view} />
+            <MyVoiceReveal generatedAt={view.generatedAt}>
+              <ReadyContent view={view} />
+            </MyVoiceReveal>
           ) : (
             <ErrorState
               view={view}

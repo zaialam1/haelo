@@ -12,9 +12,11 @@ export {
   snapshotMatchesCurrentPrompt,
   isPlanet,
   LEGACY_PROMPT_TEXTS,
+  PREVIOUS_BANK_PROMPT_TEXTS,
 } from "./catalog";
 export * from "./types";
 export * from "./config";
+export * from "./levelThemes";
 export * from "./selectors";
 export {
   validatePromptBank,

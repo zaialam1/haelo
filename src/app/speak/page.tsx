@@ -9,8 +9,8 @@ import { resolveSpeakSession } from "@/lib/questions/sessions";
 import { createClient } from "@/lib/supabase/server";
 
 export const metadata: Metadata = {
-  title: "Start Speaking | Halo",
-  description: "Begin a speaking session in Halo.",
+  title: "Start a session | Halo",
+  description: "Begin a Halo practice session.",
 };
 
 type SpeakPageProps = {

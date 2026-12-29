@@ -82,7 +82,7 @@ export function UniverseIntroOverlay() {
           style={{ color: "var(--foreground-muted)" }}
         >
           Four planets, four ways to grow. The light in the middle is My
-          Voice. After a few sessions, it sums up patterns in how you talk.
+          Voice. After a few sessions, it looks across what you shared.
         </p>
         <p
           className="mx-auto mt-3 max-w-sm text-[0.9375rem] leading-relaxed"

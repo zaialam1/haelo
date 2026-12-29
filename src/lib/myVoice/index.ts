@@ -1,5 +1,6 @@
 export type {
-  MyVoiceAnalysisSnippet,
+  MyVoiceAdaptiveSummaryContent,
+  MyVoiceLegacySummaryContent,
   MyVoiceMetricTrend,
   MyVoiceOrbitSummativeSnippet,
   MyVoicePhase,
@@ -10,6 +11,11 @@ export type {
   MyVoiceViewModel,
   OpenMyVoiceResult,
   UserVoiceSummaryRow,
+} from "./types";
+
+export {
+  isAdaptiveMyVoiceContent,
+  isLegacyMyVoiceContent,
 } from "./types";
 
 export {
@@ -29,14 +35,20 @@ export {
 
 export {
   assertMyVoiceLengthReasonable,
+  parseGeneratedMyVoiceJson,
   parseMyVoiceSummaryJson,
   parseStoredMyVoiceContent,
+  previousSummaryFromContent,
 } from "./parse";
 
 export {
+  buildMyVoiceSynthesisInput,
   planetCoverageFromSessions,
+  questionKindForSession,
   selectEligibleMyVoiceSessions,
 } from "./evidence";
+
+export { buildMyVoiceAcousticEvidence } from "./acoustics";
 
 export { MY_VOICE_SYSTEM_PROMPT, buildMyVoiceUserPrompt } from "./prompt";
 

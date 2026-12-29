@@ -614,6 +614,7 @@ export function useAudioRecorder(
     revokeObjectUrl,
     startMeter,
     startRecorderFromOpenStream,
+    stopTracks,
   ]);
 
   const stopRecording = useCallback(() => {

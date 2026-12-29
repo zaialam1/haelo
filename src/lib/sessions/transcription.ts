@@ -15,6 +15,7 @@ import {
   getOpenAITranscriptionModel,
 } from "@/lib/openai";
 import { baseAudioMimeType } from "@/lib/sessions/audioMime";
+import { convertAudioToTranscriptionWav } from "@/lib/sessions/convertAudioForTranscription";
 
 export type TranscriptionProviderStatus =
   | { available: false; reason: string }
@@ -48,26 +49,59 @@ export type TranscribeAudioResult = {
   text: string;
 };
 
-function audioFilename(storagePath: string, mimeType: string): string {
-  const fromPath = storagePath.split("/").pop();
-  if (fromPath && fromPath.includes(".")) return fromPath;
+type DetectedAudio = {
+  mimeType: string;
+  extension: string;
+};
 
-  const normalized = mimeType.toLowerCase();
-  let ext = "webm";
-  if (
-    normalized.includes("mp4") ||
-    normalized.includes("m4a") ||
-    normalized.includes("aac")
-  ) {
-    ext = "mp4";
-  } else if (normalized.includes("ogg")) {
-    ext = "ogg";
-  } else if (normalized.includes("mpeg") || normalized.includes("mp3")) {
-    ext = "mp3";
-  } else if (normalized.includes("wav")) {
-    ext = "wav";
+function detectAudioFormat(
+  bytes: ArrayBuffer,
+  fallbackMime: string,
+  storagePath: string,
+): DetectedAudio {
+  const view = new Uint8Array(bytes);
+  const ascii = (start: number, length: number) =>
+    String.fromCharCode(...view.slice(start, start + length));
+
+  if (view.length >= 4 && view[0] === 0x1a && view[1] === 0x45 && view[2] === 0xdf && view[3] === 0xa3) {
+    return { mimeType: "audio/webm", extension: "webm" };
   }
-  return `audio.${ext}`;
+  if (view.length >= 12 && ascii(0, 4) === "RIFF" && ascii(8, 4) === "WAVE") {
+    return { mimeType: "audio/wav", extension: "wav" };
+  }
+  if (view.length >= 8 && ascii(4, 4) === "ftyp") {
+    return { mimeType: "audio/mp4", extension: "mp4" };
+  }
+  if (view.length >= 4 && ascii(0, 4) === "OggS") {
+    return { mimeType: "audio/ogg", extension: "ogg" };
+  }
+  if (view.length >= 3 && (ascii(0, 3) === "ID3" || (view[0] === 0xff && (view[1]! & 0xe0) === 0xe0))) {
+    return { mimeType: "audio/mpeg", extension: "mp3" };
+  }
+
+  const mimeType = baseAudioMimeType(fallbackMime);
+  const fromPath = storagePath.split(".").pop()?.toLowerCase();
+  const extension =
+    fromPath && /^[a-z0-9]+$/.test(fromPath) ? fromPath : mimeType.split("/")[1] || "webm";
+  return { mimeType, extension };
+}
+
+function looksLikeAudioBytes(bytes: ArrayBuffer): boolean {
+  if (bytes.byteLength < 32) return false;
+  const view = new Uint8Array(bytes);
+  const start = String.fromCharCode(...view.slice(0, 16)).trim().toLowerCase();
+  if (start.startsWith("<!doctype") || start.startsWith("<html") || start.startsWith("{")) {
+    return false;
+  }
+  return true;
+}
+
+function audioFilename(storagePath: string, detected: DetectedAudio): string {
+  const fromPath = storagePath.split("/").pop();
+  if (fromPath && fromPath.toLowerCase().endsWith(`.${detected.extension}`)) {
+    return fromPath;
+  }
+  return `audio.${detected.extension}`;
 }
 
 async function transcribeWithOpenAIWhisper(
@@ -93,21 +127,37 @@ async function transcribeWithOpenAIWhisper(
   if (audioBytes.byteLength === 0) {
     throw new Error("Session audio file was empty.");
   }
+  if (!looksLikeAudioBytes(audioBytes)) {
+    throw new Error("Session audio download was not a usable recording.");
+  }
 
-  const filename = audioFilename(input.storagePath, input.mimeType);
+  const detected = detectAudioFormat(audioBytes, input.mimeType, input.storagePath);
+  const converted =
+    detected.extension === "wav"
+      ? null
+      : await convertAudioToTranscriptionWav(audioBytes, detected.extension);
+  const uploadBytes = converted?.bytes ?? Buffer.from(audioBytes);
+  const uploadMime = converted?.mimeType ?? detected.mimeType;
+  const filename = converted?.filename ?? audioFilename(input.storagePath, detected);
   const model = getOpenAITranscriptionModel();
-  const fileType = baseAudioMimeType(input.mimeType);
+
+  if (!converted && detected.extension !== "wav") {
+    console.error(
+      "[sessions/transcription] sending original recording; wav conversion unavailable",
+      { bytes: audioBytes.byteLength, extension: detected.extension },
+    );
+  }
 
   const form = new FormData();
   form.append(
     "file",
-    new Blob([audioBytes], { type: fileType }),
+    new Blob([new Uint8Array(uploadBytes)], { type: uploadMime }),
     filename,
   );
   form.append("model", model);
   form.append(
     "prompt",
-    "Um, I think I'm not sure. Yeah, that's what I meant.",
+    "Casual spoken English from a teenager. Transcribe the exact words, including fillers like um and like. Use ordinary capitalization and sentence punctuation. Do not turn statements into questions. Do not add or rewrite words.",
   );
   if (input.userId) {
     const { safetyIdentifierForUser } = await import("@/lib/openaiSafety");

@@ -2,6 +2,7 @@
 
 import { tidyGeneratedCopy } from "@/lib/ai/brandVoice";
 import {
+  comparisonDisplayText,
   comparisonHasContent,
   parseComparisonFeedback,
   type ComparisonFeedback,
@@ -48,6 +49,30 @@ export function ComparisonSections({
 }: ComparisonSectionsProps) {
   const parsed = comparison ?? parseComparisonFeedback(raw);
   if (!comparisonHasContent(parsed) || !parsed) return null;
+
+  if (parsed.blurb?.trim()) {
+    return (
+      <div>
+        <Section
+          title="What changed"
+          body={parsed.blurb}
+          accentColor={accentColor}
+        />
+      </div>
+    );
+  }
+
+  if (!parsed.whatWorked && !parsed.keepPracticing) {
+    return (
+      <div>
+        <Section
+          title="What changed"
+          body={comparisonDisplayText(parsed)}
+          accentColor={accentColor}
+        />
+      </div>
+    );
+  }
 
   return (
     <div>

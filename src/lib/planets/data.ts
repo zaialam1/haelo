@@ -16,6 +16,10 @@ import {
   type PlanetEvolutionLevel,
 } from "@/lib/planets/evolution";
 import { mapAnalysisRow, pickAnalysisRow } from "@/lib/sessions/analysisMap";
+import {
+  comparisonDisplayText,
+  parseComparisonFeedback,
+} from "@/lib/sessions/comparison";
 import { resolvePlanetSessionPrompt } from "@/lib/sessions/resolvePrompt";
 import { countsTowardPlanetExperience } from "@/lib/sessions/sourcePolicy";
 import type {
@@ -208,6 +212,9 @@ function mapInProgressPracticeSessions(
       analysisSchemaVersion: analysis?.analysisSchemaVersion ?? null,
       analysisEvidence: analysis?.evidence ?? null,
       analysisExperiment: analysis?.experiment ?? null,
+      analysisSections: analysis?.sections ?? null,
+      analysisSpeakingInsights: analysis?.speakingInsights ?? null,
+      analysisPriorAttempt: analysis?.priorAttempt ?? null,
       voiceNotes: [],
       themeLabel: null,
       changeObservation: analysis?.comparisonObservation ?? null,
@@ -228,10 +235,13 @@ function growthFromSessions(sessions: JourneySession[]): string[] {
     (a, b) =>
       new Date(b.recordedAt).getTime() - new Date(a.recordedAt).getTime(),
   )) {
+    const comparisonLine = comparisonDisplayText(
+      parseComparisonFeedback(session.changeObservation),
+    );
     const candidates = [
       session.analysisObservation?.description,
       session.analysisStrength?.description,
-      session.changeObservation,
+      comparisonLine,
       session.haloObservation,
     ];
 
@@ -357,10 +367,12 @@ export async function getVoicePlanetPageData(
 
   // Same prompt the session page will use when starting from this CTA.
   let tryThis = base.tryThis;
+  let tryThisId: string | null = null;
   let sessionHref = base.sessionHref;
   try {
     const resolved = await resolvePlanetSessionPrompt(userId, planetId);
     tryThis = resolved.prompt.prompt;
+    tryThisId = resolved.prompt.id;
     sessionHref = `${base.sessionHref}?prompt=${encodeURIComponent(resolved.prompt.id)}`;
   } catch (e) {
     console.error("[planet] next prompt resolve failed:", e);
@@ -370,6 +382,7 @@ export async function getVoicePlanetPageData(
     content: {
       ...base,
       tryThis,
+      tryThisId,
       sessionHref,
       growth,
       recentSessions,

@@ -48,7 +48,7 @@ export function ProfessionalMarketing({ compact = false }: Props) {
         >
           Halo can sit alongside counseling, teaching, coaching, or speech work.
           It does not replace clinical care. You can recommend confidence,
-          communication, and reflection exercises. Recordings, transcripts, and
+          self-expression, and reflection exercises. Recordings, transcripts, and
           optional comfort check-ins stay private.
         </p>
 
@@ -72,7 +72,7 @@ export function ProfessionalMarketing({ compact = false }: Props) {
                 "Browse scenarios on each planet",
                 "Connect with people who choose to connect with you",
                 "Recommend relevant scenarios",
-                "Keep each person’s private voice work private",
+                "Keep each person’s private practice private",
               ].map((item) => (
                 <li key={item} className="flex gap-3">
                   <span

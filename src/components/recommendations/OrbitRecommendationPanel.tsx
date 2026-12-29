@@ -1,5 +1,6 @@
 "use client";
 
+import { HaloOrbit } from "@/components/ui/HaloOrbit";
 import { useEffect, useState } from "react";
 import { TransitionLink } from "@/components/transitions/TransitionLink";
 import { ReportModal } from "@/components/safety/ReportModal";
@@ -96,7 +97,10 @@ export function OrbitRecommendationPanel({
       </div>
 
       {loading ? (
-        <p className="text-sm text-[var(--foreground-muted)]">Loading…</p>
+        <p className="inline-flex items-center gap-2 text-sm text-[var(--foreground-muted)]">
+          <HaloOrbit size={18} />
+          Loading…
+        </p>
       ) : (
         <>
           <p

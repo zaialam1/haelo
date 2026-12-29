@@ -30,28 +30,59 @@ function PrimaryCta({
 
 const PLANETS = [
   {
-    name: "Express",
-    prompt: "Put what you think and feel into words",
-    accent: "var(--rose)",
-    wash: "color-mix(in srgb, var(--rose) 28%, var(--background))",
-  },
-  {
-    name: "Stand",
-    prompt: "Trust yourself and speak up for what matters",
-    accent: "var(--violet)",
-    wash: "color-mix(in srgb, var(--violet) 14%, var(--background))",
-  },
-  {
     name: "Connect",
-    prompt: "Feel more comfortable connecting with others",
+    prompt:
+      "Build social confidence by exploring how you start conversations, form relationships, and navigate everyday interactions.",
     accent: "var(--rose)",
     wash: "color-mix(in srgb, var(--rose) 22%, var(--gold) 12%, var(--background))",
   },
   {
+    name: "Stand",
+    prompt:
+      "Develop the confidence to express your opinions, establish boundaries, and speak up for what matters to you.",
+    accent: "var(--violet)",
+    wash: "color-mix(in srgb, var(--violet) 14%, var(--background))",
+  },
+  {
     name: "Explore",
-    prompt: "Understand yourself and the way you think",
+    prompt:
+      "Build self-awareness by reflecting on your values, experiences, identity, and aspirations.",
     accent: "var(--violet)",
     wash: "color-mix(in srgb, var(--violet) 18%, var(--rose) 10%, var(--background))",
+  },
+  {
+    name: "Express",
+    prompt:
+      "Become more comfortable communicating your thoughts, ideas, and emotions with clarity and confidence.",
+    accent: "var(--rose)",
+    wash: "color-mix(in srgb, var(--rose) 28%, var(--background))",
+  },
+] as const;
+
+const HOW_IT_WORKS = [
+  {
+    title: "Practice",
+    detail:
+      "Explore meaningful questions and relatable real-life situations.",
+    chip: "var(--violet)",
+  },
+  {
+    title: "Express",
+    detail:
+      "Respond in your own words without the pressure of an audience.",
+    chip: "var(--rose)",
+  },
+  {
+    title: "Reflect",
+    detail:
+      "Receive personalized AI feedback that encourages deeper thinking and more confident self-expression.",
+    chip: "var(--gold)",
+  },
+  {
+    title: "Grow",
+    detail:
+      "Build confidence through consistent practice and reflection over time.",
+    chip: "var(--violet)",
   },
 ] as const;
 
@@ -61,7 +92,6 @@ export default function Home() {
       <SiteHeader />
 
       <main className="flex-1">
-        {/* Hero */}
         <section className="relative overflow-hidden">
           <div
             className="pointer-events-none absolute inset-0"
@@ -76,7 +106,7 @@ export default function Home() {
             <div className="flex flex-col items-start">
               <HaloLogo href={null} size={40} label="Halo" priority />
               <h1
-                className="mt-5 max-w-xl font-[family-name:var(--font-fraunces)] text-[2.35rem] leading-[1.12] text-[var(--foreground)] sm:text-[3.15rem]"
+                className="mt-5 max-w-xl text-balance font-[family-name:var(--font-fraunces)] text-[2.35rem] leading-[1.12] text-[var(--foreground)] sm:text-[3.15rem]"
                 style={{
                   fontVariationSettings:
                     '"opsz" 96, "SOFT" 55, "WONK" 1, "wght" 550',
@@ -86,11 +116,14 @@ export default function Home() {
                 Build confidence for real life.
               </h1>
               <p
-                className="mt-5 max-w-md text-[1.0625rem] leading-relaxed"
+                className="mt-5 max-w-xl text-[1.0625rem] leading-relaxed"
                 style={{ color: "var(--foreground-muted)" }}
               >
-                Practice difficult conversations, explore your thoughts and
-                emotions, and become more comfortable expressing yourself.
+                In an age of social media, constant comparison, and growing
+                concerns about teen mental health, Halo uses technology to help
+                teenagers develop genuine confidence. Through guided
+                self-expression, personalized feedback, and everyday practice,
+                Halo creates a space to grow without the pressure to perform.
               </p>
               <div className="mt-9 flex w-full max-w-sm flex-col items-stretch gap-3">
                 <PrimaryCta
@@ -105,7 +138,7 @@ export default function Home() {
                       .catch(() => {});
                   }}
                 >
-                  Try Halo
+                  Start building confidence
                 </PrimaryCta>
                 <p
                   className="text-center text-sm leading-relaxed"
@@ -148,7 +181,6 @@ export default function Home() {
           </div>
         </section>
 
-        {/* Section 1 — The idea */}
         <section
           className="relative overflow-hidden border-t"
           style={{
@@ -163,7 +195,7 @@ export default function Home() {
               className="text-[0.6875rem] font-semibold tracking-[0.14em] uppercase"
               style={{ color: "var(--violet)" }}
             >
-              The idea
+              The challenge
             </p>
             <h2
               id="idea-heading"
@@ -175,21 +207,20 @@ export default function Home() {
                 color: "var(--violet)",
               }}
             >
-              Confidence grows with practice.
+              Confidence in an age of comparison
             </h2>
             <p
               className="mt-5 text-[1.0625rem] leading-relaxed"
               style={{ color: "var(--foreground)" }}
             >
-              Growing up around expectations, opinions, and constant comparison
-              can make it harder to trust yourself. Halo gives you a place to
-              practice speaking up, work through your thoughts, and prepare for
-              real situations without an audience.
+              Growing up surrounded by curated lives, opinions, and expectations
+              can make it difficult to feel confident in who you are. Halo
+              creates space to explore your thoughts, express your ideas, and
+              develop confidence on your own terms.
             </p>
           </div>
         </section>
 
-        {/* Section 2 — What you do */}
         <section
           className="border-t"
           style={{
@@ -216,18 +247,20 @@ export default function Home() {
                   letterSpacing: "-0.015em",
                 }}
               >
-                Four planets, four ways to grow.
+                A new way to practice confidence
               </h2>
               <p
                 className="mt-5 max-w-2xl text-[1.0625rem] leading-relaxed"
                 style={{ color: "var(--foreground-muted)" }}
               >
-                Each planet works on a different part of confidence and
-                self-awareness. A session takes a couple of minutes.
+                Confidence develops through experience. Halo combines
+                psychology-informed exercises with personalized AI feedback to
+                help you navigate everyday situations, reflect on what matters
+                to you, and become more comfortable expressing yourself.
               </p>
             </div>
 
-            <ul className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <ul className="mt-10 grid gap-4 sm:grid-cols-2">
               {PLANETS.map((item) => (
                 <li
                   key={item.name}
@@ -263,7 +296,6 @@ export default function Home() {
           </div>
         </section>
 
-        {/* Section 3 — What you see */}
         <section
           className="relative overflow-hidden border-t"
           style={{
@@ -277,7 +309,7 @@ export default function Home() {
               className="text-[0.6875rem] font-semibold tracking-[0.14em] uppercase"
               style={{ color: "var(--violet)" }}
             >
-              What you see
+              How Halo works
             </p>
             <h2
               id="see-heading"
@@ -288,30 +320,11 @@ export default function Home() {
                 letterSpacing: "-0.015em",
               }}
             >
-              Every session becomes a star.
+              Practice, express, reflect, grow.
             </h2>
 
             <ul className="mt-10 flex flex-col gap-3">
-              {[
-                {
-                  title: "Universe",
-                  detail:
-                    "Your home screen. Four planets, each for a different part of confidence.",
-                  chip: "var(--violet)",
-                },
-                {
-                  title: "Journey",
-                  detail:
-                    "Revisit recordings and notice how your communication develops over time.",
-                  chip: "var(--rose)",
-                },
-                {
-                  title: "Private",
-                  detail:
-                    "No leaderboard, no feed, no public rankings, no popularity metrics.",
-                  chip: "var(--gold)",
-                },
-              ].map((row) => (
+              {HOW_IT_WORKS.map((row) => (
                 <li
                   key={row.title}
                   className="flex gap-4 rounded-3xl border-2 p-5"
@@ -343,10 +356,16 @@ export default function Home() {
                 </li>
               ))}
             </ul>
+            <p
+              className="mt-6 text-sm leading-relaxed"
+              style={{ color: "var(--foreground-muted)" }}
+            >
+              Your recordings stay private. No feed, no leaderboard, no
+              rankings.
+            </p>
           </div>
         </section>
 
-        {/* Closing CTA */}
         <section
           id="explore"
           className="border-t"
@@ -366,10 +385,18 @@ export default function Home() {
                 letterSpacing: "-0.015em",
               }}
             >
-              Try one short exercise.
+              Small moments. Meaningful growth.
             </h2>
-            <p className="mx-auto mt-4 max-w-md text-[1.0625rem] leading-relaxed text-white/90">
-              A couple of minutes. No account needed.
+            <p className="mx-auto mt-4 max-w-xl text-[1.0625rem] leading-relaxed text-white/90">
+              From starting a conversation to expressing an opinion or standing
+              up for yourself, everyday moments are opportunities to build
+              confidence. A few minutes of intentional practice can help you
+              develop habits that extend beyond the app.
+            </p>
+            <p className="mx-auto mt-4 max-w-xl text-[1.0625rem] leading-relaxed text-white/90">
+              Halo is a space to experiment, reflect, and challenge yourself at
+              your own pace. The focus is personal growth, not comparison or
+              perfection.
             </p>
             <div className="mt-8 flex flex-col items-center gap-3">
               <TransitionLink
@@ -386,7 +413,7 @@ export default function Home() {
                 }}
                 className="inline-flex min-h-14 w-full max-w-sm items-center justify-center rounded-full bg-[var(--gold)] px-8 py-4 text-[1.0625rem] font-semibold text-[var(--on-warm)] shadow-[0_14px_36px_rgba(0,0,0,0.22)] transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white sm:text-[1.125rem]"
               >
-                Try Halo
+                Start building confidence
               </TransitionLink>
               <TransitionLink
                 variant="fade"
@@ -397,7 +424,7 @@ export default function Home() {
               </TransitionLink>
             </div>
             <p className="mt-6 text-sm text-white/85">
-              Your recordings stay private to you.
+              A couple of minutes. No account needed.
             </p>
             <p className="mt-4 text-sm text-white/80">
               Using Halo with students or clients?{" "}
@@ -422,11 +449,34 @@ export default function Home() {
         }}
       >
         <div
-          className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-2 px-5 text-sm sm:flex-row sm:px-8"
+          className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-3 px-5 text-sm sm:flex-row sm:px-8"
           style={{ color: "var(--foreground-muted)" }}
         >
           <HaloLogo href="/" size="sm" label="Halo home" />
-          <p>A space for teens to build confidence and self-awareness.</p>
+          <p>Build confidence for real life.</p>
+          <nav className="flex flex-wrap items-center justify-center gap-4" aria-label="Footer">
+            <TransitionLink
+              href="/about"
+              variant="fade"
+              className="font-semibold text-[var(--violet)] underline-offset-2 hover:underline"
+            >
+              About
+            </TransitionLink>
+            <TransitionLink
+              href="/privacy"
+              variant="fade"
+              className="font-semibold text-[var(--violet)] underline-offset-2 hover:underline"
+            >
+              Privacy
+            </TransitionLink>
+            <TransitionLink
+              href="/terms"
+              variant="fade"
+              className="font-semibold text-[var(--violet)] underline-offset-2 hover:underline"
+            >
+              Terms
+            </TransitionLink>
+          </nav>
         </div>
       </footer>
     </div>

@@ -6,7 +6,7 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: "Explore | Halo",
   description:
-    "Talk through ideas, values, and what matters to you.",
+    "Build self-awareness by reflecting on your values, experiences, identity, and aspirations.",
 };
 
 export default async function ExplorePage() {

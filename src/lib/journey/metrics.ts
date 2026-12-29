@@ -1,12 +1,14 @@
 /**
- * Journey metric definitions — internal visualization scores (1–100).
+ * Journey metric definitions: internal scores (1–100).
+ *
+ * These never place anything on the Journey timeline. See layout.ts.
  *
  * Scores are observational communication qualities, not grades or personality.
- * UI shows qualitative levels only; numeric scores stay internal.
+ * Neither scores nor levels are shown to users. My Voice and milestones read
+ * them to notice patterns across sessions.
  */
 
 import type { VoicePlanetId } from "@/lib/home/voicePlanets";
-import type { JourneyPlanetFilter } from "@/lib/journey/types";
 
 /** Current metric rubric / mapping version. Bump when score meaning changes. */
 export const JOURNEY_METRICS_VERSION = "2";
@@ -27,7 +29,7 @@ export type JourneyMetricStatus = "scored" | "insufficient_data";
 
 export type JourneyMetricResult = {
   metric: JourneyMetricKey;
-  /** Internal only — never show in normal UI */
+  /** Internal only — never show in UI */
   score: number | null;
   level: JourneyMetricLevel | null;
   status: JourneyMetricStatus;
@@ -62,55 +64,13 @@ const PLANET_METRIC: Record<VoicePlanetId, JourneyMetricKey> = {
   express: "expressiveness",
 };
 
-/** Display name for Journey Lens / tooltips (not the vertical-axis copy). */
+/** Internal metric names, used in milestone metadata. Never shown as ratings. */
 export const JOURNEY_METRIC_LABELS: Record<JourneyMetricKey, string> = {
   voice_confidence: "Message steadiness",
   directness: "Directness",
   listener_clarity: "Listener Clarity",
   thought_clarity: "Thought Clarity",
   expressiveness: "Expressiveness",
-};
-
-/**
- * Configurable 5-level labels per metric.
- * Stored sessions keep level 1–5 only; labels come from this config.
- */
-export const JOURNEY_METRIC_LEVELS: Record<
-  JourneyMetricKey,
-  readonly [string, string, string, string, string]
-> = {
-  voice_confidence: ["Low", "Emerging", "Moderate", "Strong", "High"],
-  directness: ["Low", "Emerging", "Moderate", "Strong", "High"],
-  listener_clarity: ["Low", "Emerging", "Moderate", "Strong", "High"],
-  thought_clarity: ["Low", "Emerging", "Moderate", "Strong", "High"],
-  expressiveness: ["Low", "Emerging", "Moderate", "Strong", "High"],
-};
-
-/** Subtle constellation Y-axis copy (non-numeric). */
-export const JOURNEY_AXIS_LABELS: Record<
-  JourneyPlanetFilter,
-  { top: string; bottom: string }
-> = {
-  all: {
-    top: "Clearer, steadier delivery",
-    bottom: "Less clear delivery",
-  },
-  stand: {
-    top: "More direct",
-    bottom: "Less direct",
-  },
-  connect: {
-    top: "Easier to follow",
-    bottom: "Harder to follow",
-  },
-  explore: {
-    top: "More clearly articulated",
-    bottom: "Less clearly articulated",
-  },
-  express: {
-    top: "More expressive",
-    bottom: "Less expressive",
-  },
 };
 
 export function planetMetricKey(
@@ -121,14 +81,6 @@ export function planetMetricKey(
     return PLANET_METRIC[key];
   }
   return null;
-}
-
-/** Which metric drives Y for the active Journey tab. */
-export function activeMetricForFilter(
-  filter: JourneyPlanetFilter,
-): JourneyMetricKey {
-  if (filter === "all") return "voice_confidence";
-  return PLANET_METRIC[filter];
 }
 
 /** Expected metrics for a session on a given planet (always includes voice confidence). */
@@ -146,14 +98,6 @@ export function scoreToLevel(score: number): JourneyMetricLevel {
   if (score <= 60) return 3;
   if (score <= 80) return 4;
   return 5;
-}
-
-export function levelLabel(
-  metric: JourneyMetricKey,
-  level: JourneyMetricLevel | null | undefined,
-): string | null {
-  if (level == null || level < 1 || level > 5) return null;
-  return JOURNEY_METRIC_LEVELS[metric][level - 1] ?? null;
 }
 
 export function isJourneyMetricKey(value: unknown): value is JourneyMetricKey {
@@ -180,33 +124,6 @@ export function getScoredMetricValue(
   if (!Number.isFinite(row.score)) return null;
   return row.score;
 }
-
-/**
- * Map internal score 1–100 → normalized Y in plot space.
- *
- * CRITICAL: use the exact integer score, never the 1–5 qualitative level.
- * Level is display-only (Journey Lens / tooltips). A score of 60 (Moderate)
- * must sit higher than 41 (also Moderate) — do not snap to band midpoints.
- *
- * Higher score → visually higher (smaller SVG y after toY).
- */
-export function scoreToNormalizedY(
-  score: number,
-  opts?: { top?: number; bottom?: number },
-): number {
-  const top = opts?.top ?? 0.16;
-  const bottom = opts?.bottom ?? 0.78;
-  const clamped = Math.min(100, Math.max(1, Math.round(score)));
-  const normalized = (clamped - 1) / 99;
-  return bottom - normalized * (bottom - top);
-}
-
-/**
- * Historical / missing scores sit BELOW the scored metric range so they are
- * not confused with a mid-band (Moderate ≈ 50) score.
- * Scored 1 → near bottom of the metric band; unscored sits lower still.
- */
-export const UNSCORED_NORMALIZED_Y = 0.88;
 
 /**
  * Orbit cluster Voice Confidence: mean of valid individual voice_confidence scores.

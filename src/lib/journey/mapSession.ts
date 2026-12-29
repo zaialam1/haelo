@@ -4,6 +4,7 @@ import {
   getOrbitQuestionByKey,
 } from "@/lib/orbits/catalog";
 import { isPlanet } from "@/lib/prompts";
+import { sessionHasSafetyConcern } from "@/lib/safety/sessionSafety";
 import { mapAnalysisRow, pickAnalysisRow } from "@/lib/sessions/analysisMap";
 import type {
   SessionAnalysisRow,
@@ -145,6 +146,8 @@ export function mapPracticeSessionsToJourneySessions(
         | undefined,
     );
     const analysis = mapAnalysisRow(analysisRow);
+    // The star and recording stay. Scores stay out of Journey trends.
+    const scored = sessionHasSafetyConcern(row) ? null : analysis;
 
     const clips: JourneyClip[] = attempts.map((attempt) => ({
       id: attempt.id,
@@ -209,8 +212,11 @@ export function mapPracticeSessionsToJourneySessions(
       analysisSchemaVersion: analysis?.analysisSchemaVersion ?? null,
       analysisEvidence: analysis?.evidence ?? null,
       analysisExperiment: analysis?.experiment ?? null,
-      journeyMetrics: analysis?.journeyMetrics ?? null,
-      journeyMetricsVersion: analysis?.journeyMetricsVersion ?? null,
+      analysisSections: analysis?.sections ?? null,
+      analysisSpeakingInsights: analysis?.speakingInsights ?? null,
+      analysisPriorAttempt: analysis?.priorAttempt ?? null,
+      journeyMetrics: scored?.journeyMetrics ?? null,
+      journeyMetricsVersion: scored?.journeyMetricsVersion ?? null,
       comfortAfter: row.comfort_after ?? null,
       voiceNotes: [],
       themeLabel: null,

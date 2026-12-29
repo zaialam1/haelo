@@ -79,11 +79,20 @@ export type ExploreCategory =
   | "future_self"
   | "meaning";
 
+/** Approved regular-bank categories. Each level has 15 of each. */
+export type PromptBankCategory = "real_life_scenario" | "introspective";
+
 export type PromptCategory =
+  | PromptBankCategory
   | ExpressCategory
   | StandCategory
   | ConnectCategory
   | ExploreCategory;
+
+export const PROMPT_BANK_CATEGORIES: readonly PromptBankCategory[] = [
+  "real_life_scenario",
+  "introspective",
+] as const;
 
 /** How the user is asked to respond. */
 export type PromptFormat = "scenario" | "reflection" | "opinion" | "light";

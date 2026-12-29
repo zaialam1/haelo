@@ -14,7 +14,7 @@ export default function LoginPage() {
       brand={
         <>
           <h2
-            className="font-[family-name:var(--font-fraunces)] text-[2.15rem] leading-tight text-[var(--violet)] sm:text-[2.6rem] lg:text-[2.85rem]"
+            className="text-balance font-[family-name:var(--font-fraunces)] text-[2.15rem] leading-tight text-[var(--violet)] sm:text-[2.6rem] lg:text-[2.85rem]"
             style={{
               fontVariationSettings: '"opsz" 84, "SOFT" 55, "WONK" 1, "wght" 550',
               letterSpacing: "-0.02em",

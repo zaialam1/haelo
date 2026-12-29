@@ -21,6 +21,7 @@ import {
   unblockUserAction,
 } from "@/lib/safety/actions";
 import type { BlockedAccount } from "@/lib/safety/types";
+import { IncomingConnectionRequests } from "@/components/connections/IncomingConnectionRequests";
 import { ProfessionalModeNav } from "@/components/professional/ProfessionalModeNav";
 import { IntroMoment } from "@/components/onboarding/IntroMoment";
 import { ReportModal } from "@/components/safety/ReportModal";
@@ -148,6 +149,12 @@ export function ConnectionsClient({
             }
           />
         ) : null}
+
+        <IncomingConnectionRequests
+          ownUserId={ownUserId}
+          connections={initialConnections}
+          recipientIsProfessional={isProfessional}
+        />
 
         {isProfessional ? (
           <ProfessionalConnections
@@ -285,8 +292,7 @@ function UserConnections({
             className="mt-5 text-sm leading-relaxed"
             style={{ color: "var(--foreground-muted)" }}
           >
-            No connections yet. When someone sends a request, you&rsquo;ll see
-            it on Universe.
+            No connections yet. New requests show up here.
           </p>
         ) : (
           <ul className="mt-5 space-y-4">
@@ -551,12 +557,10 @@ function ProfessionalConnections({
   const connected = initialConnections
     .filter((c) => c.status === "accepted")
     .filter((c) => !removedIds.includes(c.id));
-  const pending = initialConnections.filter((c) => c.status === "pending");
-  const pendingIncoming = pending.filter(
-    (c) => ownUserId && c.recipientUserId === ownUserId,
-  );
-  const pendingOutgoing = pending.filter(
-    (c) => ownUserId && c.requesterUserId === ownUserId,
+  // Requests waiting on this person are listed above, where they can answer.
+  const pendingOutgoing = initialConnections.filter(
+    (c) =>
+      c.status === "pending" && ownUserId && c.requesterUserId === ownUserId,
   );
 
   async function onSearch(event: React.FormEvent) {
@@ -820,7 +824,7 @@ function ProfessionalConnections({
       />
       <ConnectionGroup
         title="Pending"
-        items={[...pendingIncoming, ...pendingOutgoing]}
+        items={pendingOutgoing}
         empty="No pending requests."
         ownUserId={ownUserId}
         showDirection

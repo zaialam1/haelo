@@ -24,14 +24,14 @@ export const PRODUCT_TOUR_STEPS: readonly ProductTourStep[] = [
     id: "universe",
     route: "/home",
     title: "This is your Universe",
-    body: "Halo helps you practice confidence and communication. No feed. No leaderboard.",
+    body: "Halo helps you practice confidence and self-expression. No feed. No leaderboard.",
     highlight: "universe",
   },
   {
     id: "planets",
     route: "/home",
     title: "Four planets",
-    body: "Express, Stand, Connect, and Explore. Each one works on a different skill.",
+    body: "Express, Stand, Connect, and Explore. Each one works on a different part of confidence.",
     highlight: "universe",
   },
   {
@@ -67,16 +67,27 @@ export function readTourStepIndex(): number | null {
   return n;
 }
 
+const listeners = new Set<() => void>();
+const announce = () => listeners.forEach((listener) => listener());
+
+/** Follow the current step. Pairs with readTourStepIndex. */
+export function subscribeTourStep(listener: () => void): () => void {
+  listeners.add(listener);
+  return () => listeners.delete(listener);
+}
+
 export function writeTourStepIndex(index: number): void {
   if (typeof window === "undefined") return;
   sessionStorage.setItem(PRODUCT_TOUR_ACTIVE_KEY, "1");
   sessionStorage.setItem(PRODUCT_TOUR_STORAGE_KEY, String(index));
+  announce();
 }
 
 export function clearTourSession(): void {
   if (typeof window === "undefined") return;
   sessionStorage.removeItem(PRODUCT_TOUR_ACTIVE_KEY);
   sessionStorage.removeItem(PRODUCT_TOUR_STORAGE_KEY);
+  announce();
 }
 
 export function startTourSession(index = 0): void {

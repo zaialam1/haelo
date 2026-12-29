@@ -3,26 +3,13 @@
 import { useEffect, useId, useState } from "react";
 import { TransitionLink } from "@/components/transitions/TransitionLink";
 import { getDailyQuestionForDate } from "@/lib/questions/bank";
-import { DAILY_COMPLETED_KEY } from "@/lib/home/universe";
-
-function todayKey() {
-  const d = new Date();
-  return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
-}
+import { useDailyCompleted } from "@/lib/home/dailyCompleted";
 
 export function DailyPromptIcon() {
   const [open, setOpen] = useState(false);
-  const [completed, setCompleted] = useState(false);
+  const completed = useDailyCompleted();
   const titleId = useId();
   const question = getDailyQuestionForDate();
-
-  useEffect(() => {
-    try {
-      setCompleted(localStorage.getItem(DAILY_COMPLETED_KEY) === todayKey());
-    } catch {
-      setCompleted(false);
-    }
-  }, []);
 
   useEffect(() => {
     if (!open) return;

@@ -202,4 +202,6 @@ export const TESTING_MIGRATION_ORDER = [
   "20261227_youth_safety.sql",
   "20261228_eligibility_attach_guard.sql",
   "20261229_recording_disclosure_guard.sql",
+  "20261230_clear_notifications.sql",
+  "20261231_universe_customization.sql",
 ];

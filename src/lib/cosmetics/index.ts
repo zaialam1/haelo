@@ -4,6 +4,7 @@ export {
   getCosmeticsStateAction,
   purchaseCosmeticAction,
   placeCosmeticAction,
+  moveCosmeticPlacementAction,
   removeCosmeticPlacementAction,
   assignCosmeticSlotAction,
   clearCosmeticSlotAction,

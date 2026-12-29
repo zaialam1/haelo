@@ -3,8 +3,11 @@ import { GUEST_MAX_SESSIONS } from "@/lib/guest/config";
 import { isMaintenanceMode } from "@/lib/maintenance";
 import { toClientSafeErrorMessage } from "@/lib/openai";
 import { processSessionAnalysis } from "@/lib/sessions/processAnalysis";
+import { withSessionProcessLock } from "@/lib/sessions/processLock";
 import { requireRecordingAllowed } from "@/lib/eligibility/server";
 import { createClient } from "@/lib/supabase/server";
+
+export const maxDuration = 120;
 
 type RouteContext = {
   params: Promise<{ sessionId: string }>;
@@ -54,7 +57,9 @@ export async function POST(_request: Request, context: RouteContext) {
   }
 
   try {
-    const result = await processSessionAnalysis(sessionId, user.id);
+    const result = await withSessionProcessLock(sessionId, () =>
+      processSessionAnalysis(sessionId, user.id),
+    );
     if (result.analysisStatus !== "ready") {
       console.error(
         `[sessions/process] ${sessionId} analysis=${result.analysisStatus}: ${result.message}`,

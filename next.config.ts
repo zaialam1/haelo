@@ -4,6 +4,7 @@ const nextConfig: NextConfig = {
   /* config options here */
   reactCompiler: true,
   distDir: process.env.HALO_NEXT_DIST_DIR || ".next",
+  serverExternalPackages: ["ffmpeg-static"],
   async redirects() {
     return [
       {

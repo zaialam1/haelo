@@ -8,6 +8,7 @@ import type {
 } from "@/lib/cosmetics/types";
 import { createAdminClient } from "@/lib/supabase/admin";
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { normalizeSlotAssignments } from "@/lib/cosmetics/normalize";
 
 function isMissingRelationError(message: string | null | undefined): boolean {
   if (!message) return false;
@@ -180,7 +181,8 @@ export async function getSlotAssignments(
     }
     return [];
   }
-  return (data ?? []).map(mapSlotAssignment);
+  const mapped = (data ?? []).map(mapSlotAssignment);
+  return normalizeSlotAssignments(supabase, userId, mapped);
 }
 
 export async function getCosmeticsState(

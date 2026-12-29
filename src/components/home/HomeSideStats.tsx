@@ -7,16 +7,11 @@ import {
   formatDisplayDate,
   getDailyQuestionForDate,
 } from "@/lib/questions/bank";
-import { DAILY_COMPLETED_KEY } from "@/lib/home/universe";
+import { useDailyCompleted } from "@/lib/home/dailyCompleted";
 import {
   fetchStreakStats,
   type StreakStats,
 } from "@/lib/home/streakStats";
-
-function todayKey() {
-  const d = new Date();
-  return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
-}
 
 function Sheet({
   open,
@@ -34,12 +29,12 @@ function Sheet({
   const [mounted, setMounted] = useState(false);
   const [visible, setVisible] = useState(false);
 
+  // Mount as soon as it opens; start fading as soon as it closes.
+  if (open && !mounted) setMounted(true);
+  if (!open && visible) setVisible(false);
+
   useEffect(() => {
-    if (!open) {
-      setVisible(false);
-      return;
-    }
-    setMounted(true);
+    if (!open) return;
     const id = requestAnimationFrame(() => setVisible(true));
     return () => cancelAnimationFrame(id);
   }, [open]);
@@ -103,7 +98,7 @@ function Sheet({
 export function HomeSideStats() {
   const [streakOpen, setStreakOpen] = useState(false);
   const [dailyOpen, setDailyOpen] = useState(false);
-  const [dailyCompleted, setDailyCompleted] = useState(false);
+  const dailyCompleted = useDailyCompleted();
   const [stats, setStats] = useState<StreakStats | null>(null);
   const [loadingStats, setLoadingStats] = useState(true);
   const streakTitleId = useId();
@@ -111,14 +106,6 @@ export function HomeSideStats() {
 
   const question = getDailyQuestionForDate();
   const streakDays = stats?.streakDays ?? 0;
-
-  useEffect(() => {
-    try {
-      setDailyCompleted(localStorage.getItem(DAILY_COMPLETED_KEY) === todayKey());
-    } catch {
-      setDailyCompleted(false);
-    }
-  }, []);
 
   useEffect(() => {
     let cancelled = false;

@@ -6,7 +6,7 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: "Connect | Halo",
   description:
-    "Practice talking with other people: being clear, open, and understood.",
+    "Build social confidence by exploring how you start conversations, form relationships, and navigate everyday interactions.",
 };
 
 export default async function ConnectPage() {

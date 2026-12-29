@@ -30,7 +30,7 @@ export function StartSpeakingFAB() {
           <path d="M12 18v4" />
           <path d="M8 22h8" />
         </svg>
-        Start Speaking
+        Start a session
       </TransitionLink>
     </div>
   );

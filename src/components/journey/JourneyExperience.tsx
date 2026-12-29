@@ -76,7 +76,7 @@ export function JourneyExperience({
 
       <HomeNavWithRole />
 
-      <main className="relative z-10 flex min-h-0 flex-1 flex-col pb-[4.5rem] pt-14 sm:pb-20 sm:pt-16">
+      <main className="relative z-10 flex min-h-0 flex-1 flex-col pb-[6.25rem] pt-14 sm:pb-24 sm:pt-16">
         <div className="flex shrink-0 flex-col gap-3 px-5 pt-2 sm:px-8 sm:pt-3">
           <div className="flex flex-wrap items-end justify-between gap-3">
             <div>
@@ -125,7 +125,6 @@ export function JourneyExperience({
             journeyEmpty={journeyEmpty}
             filterEmpty={filterEmpty}
             filterLabel={filterLabel}
-            filter={filter}
           />
         </div>
 

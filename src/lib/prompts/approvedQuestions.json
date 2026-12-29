@@ -1,0 +1,3610 @@
+{
+  "express": [
+    {
+      "id": "express_001",
+      "prompt": "A friend asks what made you smile today. Tell them about one small moment and why it stood out.",
+      "displayLevel": 1,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "express_002",
+      "prompt": "Someone asks you to recommend a song, book, or show you enjoy. How would you explain what makes it good?",
+      "displayLevel": 1,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "express_003",
+      "prompt": "A new classmate asks what you like doing outside school. Introduce one interest you would genuinely enjoy sharing.",
+      "displayLevel": 1,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "express_004",
+      "prompt": "Your family asks what you would like to do together this weekend. Describe a plan that would mean something to you.",
+      "displayLevel": 1,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "express_005",
+      "prompt": "A friend asks what is one thing you hope will be different about this school year. How would you explain why it matters to you?",
+      "displayLevel": 1,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "express_006",
+      "prompt": "Someone asks how your day went, and the usual answer of \"fine\" doesn't quite capture it. What else could you say?",
+      "displayLevel": 1,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "express_007",
+      "prompt": "You receive a compliment about something you worked hard on. How would you respond in a way that feels natural?",
+      "displayLevel": 1,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "express_008",
+      "prompt": "A friend asks what you think of their new creative project. Give them an honest, kind response about what stands out.",
+      "displayLevel": 1,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "express_009",
+      "prompt": "Your class is sharing recommendations for a weekend activity. Describe one that you think others might enjoy and why.",
+      "displayLevel": 1,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "express_010",
+      "prompt": "A relative asks what you're looking forward to this month. Explain your answer beyond simply naming an event.",
+      "displayLevel": 1,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "express_011",
+      "prompt": "A school club asks why students should make time for creative activities even when they are busy. What would you say?",
+      "displayLevel": 1,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "express_012",
+      "prompt": "You have a photo of an ordinary moment you really like. Describe what was happening and why you wanted to remember it.",
+      "displayLevel": 1,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "express_013",
+      "prompt": "A friend asks you to teach them something you're good at. Explain the first step and why you enjoy it.",
+      "displayLevel": 1,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "express_014",
+      "prompt": "Someone asks what you think is missing from a school event. Suggest one creative idea and explain its appeal.",
+      "displayLevel": 1,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "express_015",
+      "prompt": "A younger cousin asks you what your favorite part of being your age is. What would you tell them?",
+      "displayLevel": 1,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "express_016",
+      "prompt": "What is a small detail that can make an ordinary day feel special to you?",
+      "displayLevel": 1,
+      "category": "introspective"
+    },
+    {
+      "id": "express_017",
+      "prompt": "When is it easiest for you to talk about something you care about?",
+      "displayLevel": 1,
+      "category": "introspective"
+    },
+    {
+      "id": "express_018",
+      "prompt": "What kind of story do you find yourself telling again and again?",
+      "displayLevel": 1,
+      "category": "introspective"
+    },
+    {
+      "id": "express_019",
+      "prompt": "What is an interest you could talk about for much longer than people might expect?",
+      "displayLevel": 1,
+      "category": "introspective"
+    },
+    {
+      "id": "express_020",
+      "prompt": "What is something about your everyday life that you wish people noticed more?",
+      "displayLevel": 1,
+      "category": "introspective"
+    },
+    {
+      "id": "express_021",
+      "prompt": "Think of a recent moment when your words came out exactly as you wanted. What helped?",
+      "displayLevel": 1,
+      "category": "introspective"
+    },
+    {
+      "id": "express_022",
+      "prompt": "What kind of compliment means the most to you, and why?",
+      "displayLevel": 1,
+      "category": "introspective"
+    },
+    {
+      "id": "express_023",
+      "prompt": "Describe a recent experience you would enjoy sharing with someone who wasn't there.",
+      "displayLevel": 1,
+      "category": "introspective"
+    },
+    {
+      "id": "express_024",
+      "prompt": "What is one topic that makes you especially curious?",
+      "displayLevel": 1,
+      "category": "introspective"
+    },
+    {
+      "id": "express_025",
+      "prompt": "What do you enjoy making, creating, or imagining, even if you are not an expert at it?",
+      "displayLevel": 1,
+      "category": "introspective"
+    },
+    {
+      "id": "express_026",
+      "prompt": "How do you decide whether to share an idea as soon as it occurs to you or keep thinking about it?",
+      "displayLevel": 1,
+      "category": "introspective"
+    },
+    {
+      "id": "express_027",
+      "prompt": "What is a quality you appreciate in the way someone you admire tells stories?",
+      "displayLevel": 1,
+      "category": "introspective"
+    },
+    {
+      "id": "express_028",
+      "prompt": "What is something you would feel comfortable saying in a small group but might hesitate to say in a larger one?",
+      "displayLevel": 1,
+      "category": "introspective"
+    },
+    {
+      "id": "express_029",
+      "prompt": "How does it feel when someone gives you enough time to finish a thought without interrupting?",
+      "displayLevel": 1,
+      "category": "introspective"
+    },
+    {
+      "id": "express_030",
+      "prompt": "What makes a conversation feel natural rather than like something you have to get right?",
+      "displayLevel": 1,
+      "category": "introspective"
+    },
+    {
+      "id": "express_031",
+      "prompt": "Your grandparent is turning 80, and you've been invited to give a heartfelt speech. What would you say?",
+      "displayLevel": 2,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "express_032",
+      "prompt": "A friend asks why a particular memory means so much to you. Describe the moment and what makes it memorable.",
+      "displayLevel": 2,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "express_033",
+      "prompt": "You finish a creative project that didn't turn out exactly as planned. How would you introduce it to someone?",
+      "displayLevel": 2,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "express_034",
+      "prompt": "Your teacher asks what you learned from an activity that surprised you. Explain what changed in your thinking.",
+      "displayLevel": 2,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "express_035",
+      "prompt": "Someone asks why you care about an issue that other people rarely discuss. How would you explain your interest?",
+      "displayLevel": 2,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "express_036",
+      "prompt": "A family member wants to know what you have been working toward lately. Describe your goal and why it matters.",
+      "displayLevel": 2,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "express_037",
+      "prompt": "You're invited to introduce a guest speaker whom you admire. What would you say about their work and why it deserves attention?",
+      "displayLevel": 2,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "express_038",
+      "prompt": "You discover a piece of music that expresses something you've struggled to put into words. How would you explain its meaning to a friend?",
+      "displayLevel": 2,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "express_039",
+      "prompt": "Your group needs a name and identity for a creative project. Pitch an idea that captures what you hope to communicate.",
+      "displayLevel": 2,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "express_040",
+      "prompt": "Someone asks why you prefer a particular tradition, ritual, or routine. What makes it meaningful to you?",
+      "displayLevel": 2,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "express_041",
+      "prompt": "You're telling a friend about a moment that was funny only once you understood the context. How would you bring that moment to life?",
+      "displayLevel": 2,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "express_042",
+      "prompt": "A school club is collecting short stories about moments that made students proud. Share one contribution you would be comfortable making.",
+      "displayLevel": 2,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "express_043",
+      "prompt": "A friend asks what a good weekend looks like to you, rather than what other people think it should look like. What would you describe?",
+      "displayLevel": 2,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "express_044",
+      "prompt": "Two friends disagree about the meaning of a movie you all watched. What did you take away from it, and why?",
+      "displayLevel": 2,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "express_045",
+      "prompt": "You're making a short introduction for someone who doesn't know your interests. What would you want them to understand about you?",
+      "displayLevel": 2,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "express_046",
+      "prompt": "What is the difference between enjoying an activity and feeling that it represents something important to you?",
+      "displayLevel": 2,
+      "category": "introspective"
+    },
+    {
+      "id": "express_047",
+      "prompt": "What is a memory that has become more meaningful over time? What changed about the way you remember it?",
+      "displayLevel": 2,
+      "category": "introspective"
+    },
+    {
+      "id": "express_048",
+      "prompt": "Which kinds of questions make you want to give a more thoughtful answer, and why?",
+      "displayLevel": 2,
+      "category": "introspective"
+    },
+    {
+      "id": "express_049",
+      "prompt": "What is a skill you have improved at that you rarely give yourself credit for?",
+      "displayLevel": 2,
+      "category": "introspective"
+    },
+    {
+      "id": "express_050",
+      "prompt": "What is something you used to enjoy that you would like to revisit?",
+      "displayLevel": 2,
+      "category": "introspective"
+    },
+    {
+      "id": "express_051",
+      "prompt": "When you describe a success, do you tend to talk about the result, the effort, or the people involved? What matters most to you?",
+      "displayLevel": 2,
+      "category": "introspective"
+    },
+    {
+      "id": "express_052",
+      "prompt": "What is something you are curious about but haven't yet found the right words to explain?",
+      "displayLevel": 2,
+      "category": "introspective"
+    },
+    {
+      "id": "express_053",
+      "prompt": "Think of a person who expresses enthusiasm in a way you admire. What do they do that makes it engaging?",
+      "displayLevel": 2,
+      "category": "introspective"
+    },
+    {
+      "id": "express_054",
+      "prompt": "What is an everyday experience that reveals something about what you value?",
+      "displayLevel": 2,
+      "category": "introspective"
+    },
+    {
+      "id": "express_055",
+      "prompt": "How has a story, artwork, film, or song helped you express an idea?",
+      "displayLevel": 2,
+      "category": "introspective"
+    },
+    {
+      "id": "express_056",
+      "prompt": "What is the difference between giving an interesting answer and giving an answer that feels genuinely yours?",
+      "displayLevel": 2,
+      "category": "introspective"
+    },
+    {
+      "id": "express_057",
+      "prompt": "What do you wish you were asked about more often?",
+      "displayLevel": 2,
+      "category": "introspective"
+    },
+    {
+      "id": "express_058",
+      "prompt": "What have you learned about yourself from trying something you had never done before?",
+      "displayLevel": 2,
+      "category": "introspective"
+    },
+    {
+      "id": "express_059",
+      "prompt": "What makes an apology, thank-you, or compliment feel sincere to you?",
+      "displayLevel": 2,
+      "category": "introspective"
+    },
+    {
+      "id": "express_060",
+      "prompt": "What is a small idea you've kept to yourself because you didn't think it was important enough to share?",
+      "displayLevel": 2,
+      "category": "introspective"
+    },
+    {
+      "id": "express_061",
+      "prompt": "A friend asks why you have been quieter than usual. How could you answer honestly while sharing only what you feel comfortable sharing?",
+      "displayLevel": 3,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "express_062",
+      "prompt": "You are excited about an opportunity, but also unsure whether you are ready for it. Explain both feelings to someone you trust.",
+      "displayLevel": 3,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "express_063",
+      "prompt": "You're practicing a presentation and realize the words in your notes don't quite reflect what you think. How would you explain the idea in a way that feels more like you?",
+      "displayLevel": 3,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "express_064",
+      "prompt": "A friend asks about something you were looking forward to that didn't happen. How would you explain why it mattered to you?",
+      "displayLevel": 3,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "express_065",
+      "prompt": "You spoke up in class and felt proud of yourself, even though nobody reacted. How would you describe that moment to someone you trust?",
+      "displayLevel": 3,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "express_066",
+      "prompt": "You are introducing an unfinished piece of art, writing, or music to a group. How would you describe what you're trying to create?",
+      "displayLevel": 3,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "express_067",
+      "prompt": "Someone asks what you learned from a mistake. How would you talk about it without making the mistake define you?",
+      "displayLevel": 3,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "express_068",
+      "prompt": "A classmate asks why you chose an unusual approach to a project. Explain the thinking behind your decision.",
+      "displayLevel": 3,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "express_069",
+      "prompt": "A person you admire asks what you hope to learn from them. Describe something specific, rather than giving a rehearsed compliment.",
+      "displayLevel": 3,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "express_070",
+      "prompt": "You tell a friend about a rough day, and they immediately start offering advice. If what you really need is someone to listen, what could you say?",
+      "displayLevel": 3,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "express_071",
+      "prompt": "Someone asks whether you're looking forward to a big event. You have mixed thoughts about it. What could you say that reflects both sides?",
+      "displayLevel": 3,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "express_072",
+      "prompt": "You're asked to describe a time when you changed your mind. How would you explain what influenced you without putting down your past self?",
+      "displayLevel": 3,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "express_073",
+      "prompt": "You want to thank a teacher, coach, or friend for something they did that they may not remember. What would you tell them?",
+      "displayLevel": 3,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "express_074",
+      "prompt": "A friend asks what kind of support would help when you're working on a difficult task. How could you explain your preference?",
+      "displayLevel": 3,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "express_075",
+      "prompt": "You are recording a short message to introduce a cause you care about. What would you want listeners to understand about why it matters personally?",
+      "displayLevel": 3,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "express_076",
+      "prompt": "Is there a thought you find easier to express in writing than out loud? What makes the two experiences different?",
+      "displayLevel": 3,
+      "category": "introspective"
+    },
+    {
+      "id": "express_077",
+      "prompt": "What does being honest about an experience mean when you have more than one feeling about it?",
+      "displayLevel": 3,
+      "category": "introspective"
+    },
+    {
+      "id": "express_078",
+      "prompt": "What is something you have found difficult to explain because the experience doesn't fit into a simple answer?",
+      "displayLevel": 3,
+      "category": "introspective"
+    },
+    {
+      "id": "express_079",
+      "prompt": "When do you feel pressure to give the answer people expect rather than the answer you actually think?",
+      "displayLevel": 3,
+      "category": "introspective"
+    },
+    {
+      "id": "express_080",
+      "prompt": "Think of a moment someone understood what you meant without needing a long explanation. What made that possible?",
+      "displayLevel": 3,
+      "category": "introspective"
+    },
+    {
+      "id": "express_081",
+      "prompt": "What is something about your interests that has changed as you've grown older?",
+      "displayLevel": 3,
+      "category": "introspective"
+    },
+    {
+      "id": "express_082",
+      "prompt": "Which parts of your personality are easiest for you to express through what you create or do?",
+      "displayLevel": 3,
+      "category": "introspective"
+    },
+    {
+      "id": "express_083",
+      "prompt": "What is something you appreciate but rarely find a chance to say aloud?",
+      "displayLevel": 3,
+      "category": "introspective"
+    },
+    {
+      "id": "express_084",
+      "prompt": "What's the difference between describing a moment and explaining why it mattered?",
+      "displayLevel": 3,
+      "category": "introspective"
+    },
+    {
+      "id": "express_085",
+      "prompt": "How do you decide what to keep private and what you would like to share?",
+      "displayLevel": 3,
+      "category": "introspective"
+    },
+    {
+      "id": "express_086",
+      "prompt": "Think of a conversation that helped you find words for something you hadn't considered before. What made it useful?",
+      "displayLevel": 3,
+      "category": "introspective"
+    },
+    {
+      "id": "express_087",
+      "prompt": "What is an opinion you have that is difficult to explain briefly? What would you like someone to understand about it?",
+      "displayLevel": 3,
+      "category": "introspective"
+    },
+    {
+      "id": "express_088",
+      "prompt": "Have you ever made something sound less important to you because you worried someone else wouldn't understand? What would you have wanted to say instead?",
+      "displayLevel": 3,
+      "category": "introspective"
+    },
+    {
+      "id": "express_089",
+      "prompt": "What makes expressing disappointment different from complaining? How could you talk about disappointment in a way that feels true to your experience?",
+      "displayLevel": 3,
+      "category": "introspective"
+    },
+    {
+      "id": "express_090",
+      "prompt": "When you're excited about something and the people around you aren't, how do you decide whether to keep sharing it?",
+      "displayLevel": 3,
+      "category": "introspective"
+    },
+    {
+      "id": "express_091",
+      "prompt": "A group invites you to share a personal story, but you'd rather keep some details private. Tell a version you feel comfortable sharing that still conveys its meaning.",
+      "displayLevel": 4,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "express_092",
+      "prompt": "You're speaking at an event celebrating a team you belong to. How would you describe a moment of growth without overlooking the people who supported you?",
+      "displayLevel": 4,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "express_093",
+      "prompt": "Someone asks why an achievement matters to you beyond the award or recognition. How would you describe its deeper significance?",
+      "displayLevel": 4,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "express_094",
+      "prompt": "A topic you care about is being discussed in a way that feels overly simplistic. Share a more nuanced explanation of what you think is missing.",
+      "displayLevel": 4,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "express_095",
+      "prompt": "A friend asks why you've stopped doing something you once enjoyed. How would you explain the change without needing to justify every detail?",
+      "displayLevel": 4,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "express_096",
+      "prompt": "You're presenting an idea to people with little background in your subject. How would you help them understand why it matters in everyday life?",
+      "displayLevel": 4,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "express_097",
+      "prompt": "Someone asks you to describe a challenging experience that taught you something. Choose an example you feel comfortable sharing and explain what you took from it.",
+      "displayLevel": 4,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "express_098",
+      "prompt": "Your community is collecting ideas for improving young people's well-being. Share one change you care about and explain why.",
+      "displayLevel": 4,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "express_099",
+      "prompt": "A person important to you is moving away. You want to communicate what their presence has meant to you. What would you say?",
+      "displayLevel": 4,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "express_100",
+      "prompt": "A class discussion focuses entirely on results and achievements. Share why a less visible kind of progress might deserve recognition.",
+      "displayLevel": 4,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "express_101",
+      "prompt": "Someone tells you that your creative work means something to them you never intended. How would you describe your own intention while respecting their interpretation?",
+      "displayLevel": 4,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "express_102",
+      "prompt": "You're invited to explain a tradition or experience from your background. How would you help others understand what it means to you personally?",
+      "displayLevel": 4,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "express_103",
+      "prompt": "A friend asks what you mean when you say you want to feel more confident. Give an explanation that is specific to your own experience.",
+      "displayLevel": 4,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "express_104",
+      "prompt": "You're introducing yourself to a group working on an issue you care about. What would you share about what motivates you?",
+      "displayLevel": 4,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "express_105",
+      "prompt": "A discussion about social media becomes focused only on its harms. Explain one benefit you value and one concern you think deserves attention.",
+      "displayLevel": 4,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "express_106",
+      "prompt": "How do you distinguish an opinion you truly hold from one you've learned to express because it sounds impressive?",
+      "displayLevel": 4,
+      "category": "introspective"
+    },
+    {
+      "id": "express_107",
+      "prompt": "What is a form of expression that helps you communicate things that ordinary conversation sometimes misses?",
+      "displayLevel": 4,
+      "category": "introspective"
+    },
+    {
+      "id": "express_108",
+      "prompt": "Think of a time your understanding of an experience changed after talking about it. What did the conversation add?",
+      "displayLevel": 4,
+      "category": "introspective"
+    },
+    {
+      "id": "express_109",
+      "prompt": "What does it mean to speak authentically while still considering how your words might affect someone else?",
+      "displayLevel": 4,
+      "category": "introspective"
+    },
+    {
+      "id": "express_110",
+      "prompt": "When you think about what makes a story memorable, what matters more to you than sounding polished?",
+      "displayLevel": 4,
+      "category": "introspective"
+    },
+    {
+      "id": "express_111",
+      "prompt": "What is an aspect of your identity you enjoy expressing, and what makes it feel meaningful?",
+      "displayLevel": 4,
+      "category": "introspective"
+    },
+    {
+      "id": "express_112",
+      "prompt": "What is an idea you have been developing that you would like to explain more confidently?",
+      "displayLevel": 4,
+      "category": "introspective"
+    },
+    {
+      "id": "express_113",
+      "prompt": "How do you want someone to respond when you share a complicated experience that doesn't have a simple solution?",
+      "displayLevel": 4,
+      "category": "introspective"
+    },
+    {
+      "id": "express_114",
+      "prompt": "What is something about personal growth that you think deserves more attention than visible achievements?",
+      "displayLevel": 4,
+      "category": "introspective"
+    },
+    {
+      "id": "express_115",
+      "prompt": "What kind of message do you hope your creative work, actions, or words communicate to others?",
+      "displayLevel": 4,
+      "category": "introspective"
+    },
+    {
+      "id": "express_116",
+      "prompt": "Have you ever felt that an experience was difficult to describe because familiar words didn't quite capture it? How might you describe it differently?",
+      "displayLevel": 4,
+      "category": "introspective"
+    },
+    {
+      "id": "express_117",
+      "prompt": "What would make you feel that a conversation had been successful, even if you didn't express every thought perfectly?",
+      "displayLevel": 4,
+      "category": "introspective"
+    },
+    {
+      "id": "express_118",
+      "prompt": "What do you wish more people understood about the difference between being confident and having something meaningful to say?",
+      "displayLevel": 4,
+      "category": "introspective"
+    },
+    {
+      "id": "express_119",
+      "prompt": "Think about a time someone expressed an idea very differently from you. What did you learn about the different ways people can communicate the same thing?",
+      "displayLevel": 4,
+      "category": "introspective"
+    },
+    {
+      "id": "express_120",
+      "prompt": "What makes you feel safe enough to express an uncertain or unfinished thought instead of waiting until you have a perfect answer?",
+      "displayLevel": 4,
+      "category": "introspective"
+    },
+    {
+      "id": "express_121",
+      "prompt": "You are invited to give a speech about something you wish young people heard more often. What message would you want to leave with them?",
+      "displayLevel": 5,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "express_122",
+      "prompt": "A trusted adult asks what an experience has been like from your point of view, rather than what happened on paper. What would you want them to understand?",
+      "displayLevel": 5,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "express_123",
+      "prompt": "A friend asks how an important change has affected the way you see yourself. Share whatever part of that story you feel comfortable telling.",
+      "displayLevel": 5,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "express_124",
+      "prompt": "You are sharing a creative project inspired by a personal experience. How would you explain its significance without revealing more than you want to?",
+      "displayLevel": 5,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "express_125",
+      "prompt": "Someone compliments the outcome of a long project but doesn't know about the work involved. How could you describe what the process meant to you?",
+      "displayLevel": 5,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "express_126",
+      "prompt": "Imagine you are speaking to a younger student who feels pressure to sound impressive all the time. What would you want to tell them about expressing themselves?",
+      "displayLevel": 5,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "express_127",
+      "prompt": "You want to write a spoken thank-you to someone whose quiet encouragement made a difference. What moments would you recognize?",
+      "displayLevel": 5,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "express_128",
+      "prompt": "You're participating in a discussion where people demand a simple answer to a complicated issue. How would you explain your view without pretending to have all the answers?",
+      "displayLevel": 5,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "express_129",
+      "prompt": "A friend asks what you wish people understood about growing up with constant social media. What would you communicate from your own observations?",
+      "displayLevel": 5,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "express_130",
+      "prompt": "You are invited to tell a story about an ordinary moment that changed your understanding of something important. What would you share?",
+      "displayLevel": 5,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "express_131",
+      "prompt": "Someone wants you to sum up your interests in a single label, but that feels incomplete. How would you describe the different things that matter to you?",
+      "displayLevel": 5,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "express_132",
+      "prompt": "You're speaking at a celebration for people who have helped you grow. How would you acknowledge individual contributions in a way that feels genuine?",
+      "displayLevel": 5,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "express_133",
+      "prompt": "You have a proposal for a meaningful change at school or in your community. Explain what inspired it and what you hope it would achieve.",
+      "displayLevel": 5,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "express_134",
+      "prompt": "You are recording a message to listen to a year from now. What would you want to remember about what you care about today?",
+      "displayLevel": 5,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "express_135",
+      "prompt": "Someone asks you what you wish you'd known before starting something meaningful. How would you share your experience with honesty and encouragement?",
+      "displayLevel": 5,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "express_136",
+      "prompt": "What does having a voice mean to you beyond being able to speak loudly or clearly?",
+      "displayLevel": 5,
+      "category": "introspective"
+    },
+    {
+      "id": "express_137",
+      "prompt": "Is there a difference between the things you are good at and the things you most want to express? How would you describe that difference?",
+      "displayLevel": 5,
+      "category": "introspective"
+    },
+    {
+      "id": "express_138",
+      "prompt": "What is something you've learned about being understood that you wish you could have known earlier?",
+      "displayLevel": 5,
+      "category": "introspective"
+    },
+    {
+      "id": "express_139",
+      "prompt": "How has the way you tell a story about yourself changed over time?",
+      "displayLevel": 5,
+      "category": "introspective"
+    },
+    {
+      "id": "express_140",
+      "prompt": "What is a belief or value you would like to explain in your own words, without relying on familiar slogans?",
+      "displayLevel": 5,
+      "category": "introspective"
+    },
+    {
+      "id": "express_141",
+      "prompt": "How do you balance wanting to be understood with accepting that others may interpret your words differently?",
+      "displayLevel": 5,
+      "category": "introspective"
+    },
+    {
+      "id": "express_142",
+      "prompt": "What is something you have become more comfortable admitting you don't know?",
+      "displayLevel": 5,
+      "category": "introspective"
+    },
+    {
+      "id": "express_143",
+      "prompt": "What kind of recognition feels meaningful to you, and what kind feels less important than it once did?",
+      "displayLevel": 5,
+      "category": "introspective"
+    },
+    {
+      "id": "express_144",
+      "prompt": "How does your sense of purpose influence what you choose to share with others?",
+      "displayLevel": 5,
+      "category": "introspective"
+    },
+    {
+      "id": "express_145",
+      "prompt": "What is one thing you want your future self to feel comfortable expressing that is difficult to put into words today?",
+      "displayLevel": 5,
+      "category": "introspective"
+    },
+    {
+      "id": "express_146",
+      "prompt": "If you think about the people and experiences that have influenced your voice, which influence would you like to carry forward and why?",
+      "displayLevel": 5,
+      "category": "introspective"
+    },
+    {
+      "id": "express_147",
+      "prompt": "How would you describe the kind of communicator you hope to become without measuring yourself against someone else?",
+      "displayLevel": 5,
+      "category": "introspective"
+    },
+    {
+      "id": "express_148",
+      "prompt": "How would your conversations change if you stopped worrying about whether every thought sounded interesting or intelligent?",
+      "displayLevel": 5,
+      "category": "introspective"
+    },
+    {
+      "id": "express_149",
+      "prompt": "What is something meaningful you have learned through expressing yourself that you could not have learned by keeping your thoughts to yourself?",
+      "displayLevel": 5,
+      "category": "introspective"
+    },
+    {
+      "id": "express_150",
+      "prompt": "What would you like to be able to communicate more honestly in the next chapter of your life, and what might help you begin?",
+      "displayLevel": 5,
+      "category": "introspective"
+    }
+  ],
+  "stand": [
+    {
+      "id": "stand_001",
+      "prompt": "A friend borrows your pencil and forgets to return it. What would you say to get it back?",
+      "displayLevel": 1,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "stand_002",
+      "prompt": "Your group wants to watch a movie you aren't interested in. How would you suggest something you would enjoy, too?",
+      "displayLevel": 1,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "stand_003",
+      "prompt": "Someone has pronounced your name incorrectly for the third time. How would you correct them?",
+      "displayLevel": 1,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "stand_004",
+      "prompt": "You're trying to finish your work, but someone keeps talking to you. How could you ask for a few quiet minutes?",
+      "displayLevel": 1,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "stand_005",
+      "prompt": "A restaurant brings you a meal different from what you ordered. What would you say to the server?",
+      "displayLevel": 1,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "stand_006",
+      "prompt": "A classmate asks to copy your homework. How would you respond?",
+      "displayLevel": 1,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "stand_007",
+      "prompt": "Your family asks whether you want to attend an event you would prefer to skip. What would you tell them?",
+      "displayLevel": 1,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "stand_008",
+      "prompt": "You're in a group discussion and have an idea, but the conversation is moving quickly. How could you find a moment to share it?",
+      "displayLevel": 1,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "stand_009",
+      "prompt": "A friend asks you to lend them something you would rather keep with you. What would you say?",
+      "displayLevel": 1,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "stand_010",
+      "prompt": "A teacher explains something you haven't understood, and everyone else appears ready to move on. How could you ask for clarification?",
+      "displayLevel": 1,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "stand_011",
+      "prompt": "A friend sends several messages while you're busy and expects an immediate reply. What would you say when you have time?",
+      "displayLevel": 1,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "stand_012",
+      "prompt": "You're making plans with someone who keeps choosing times that don't work for you. How would you suggest a time that does?",
+      "displayLevel": 1,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "stand_013",
+      "prompt": "Someone gives you a nickname you don't particularly like. How could you let them know?",
+      "displayLevel": 1,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "stand_014",
+      "prompt": "You're practicing a new activity, and you need more time before trying the next step. What would you tell the person teaching you?",
+      "displayLevel": 1,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "stand_015",
+      "prompt": "A group votes on a decision, and you are the only person who prefers another option. How would you explain your preference?",
+      "displayLevel": 1,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "stand_016",
+      "prompt": "What is a small everyday request that feels harder to make than it should?",
+      "displayLevel": 1,
+      "category": "introspective"
+    },
+    {
+      "id": "stand_017",
+      "prompt": "When do you find it easiest to say what you actually want?",
+      "displayLevel": 1,
+      "category": "introspective"
+    },
+    {
+      "id": "stand_018",
+      "prompt": "How do you recognize when you need a little more time to think before agreeing to something?",
+      "displayLevel": 1,
+      "category": "introspective"
+    },
+    {
+      "id": "stand_019",
+      "prompt": "What makes it easier for you to ask someone for help?",
+      "displayLevel": 1,
+      "category": "introspective"
+    },
+    {
+      "id": "stand_020",
+      "prompt": "What do you usually do when you have something to say but the conversation moves on without you?",
+      "displayLevel": 1,
+      "category": "introspective"
+    },
+    {
+      "id": "stand_021",
+      "prompt": "What is one preference you sometimes keep to yourself because it seems easier to go along with others?",
+      "displayLevel": 1,
+      "category": "introspective"
+    },
+    {
+      "id": "stand_022",
+      "prompt": "What is the difference between being considerate and automatically agreeing with someone?",
+      "displayLevel": 1,
+      "category": "introspective"
+    },
+    {
+      "id": "stand_023",
+      "prompt": "How do you want people to respond when you correct a small misunderstanding?",
+      "displayLevel": 1,
+      "category": "introspective"
+    },
+    {
+      "id": "stand_024",
+      "prompt": "What is something you would like to become more comfortable asking for?",
+      "displayLevel": 1,
+      "category": "introspective"
+    },
+    {
+      "id": "stand_025",
+      "prompt": "Think of a time you spoke up about a small concern. What helped you do it?",
+      "displayLevel": 1,
+      "category": "introspective"
+    },
+    {
+      "id": "stand_026",
+      "prompt": "What makes it difficult to admit that you don't understand something?",
+      "displayLevel": 1,
+      "category": "introspective"
+    },
+    {
+      "id": "stand_027",
+      "prompt": "How do you decide whether a request is something you genuinely have time for?",
+      "displayLevel": 1,
+      "category": "introspective"
+    },
+    {
+      "id": "stand_028",
+      "prompt": "What is a limit you can set during a busy day that would make your life a little easier?",
+      "displayLevel": 1,
+      "category": "introspective"
+    },
+    {
+      "id": "stand_029",
+      "prompt": "What does expressing a preference respectfully look like to you?",
+      "displayLevel": 1,
+      "category": "introspective"
+    },
+    {
+      "id": "stand_030",
+      "prompt": "Is there a situation where a simple, direct answer would be more helpful than a long explanation?",
+      "displayLevel": 1,
+      "category": "introspective"
+    },
+    {
+      "id": "stand_031",
+      "prompt": "A friend repeatedly asks you to send photos from a private conversation. How would you say you aren't comfortable sharing them?",
+      "displayLevel": 2,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "stand_032",
+      "prompt": "A sibling keeps entering your room without knocking. What would you say about the privacy you need?",
+      "displayLevel": 2,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "stand_033",
+      "prompt": "Someone makes a joke about you that you don't find funny. How would you let them know?",
+      "displayLevel": 2,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "stand_034",
+      "prompt": "Your group project partner assigns you most of the work without discussing it first. What would you say?",
+      "displayLevel": 2,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "stand_035",
+      "prompt": "A friend invites you somewhere when you already planned to rest or catch up on work. How would you decline without overexplaining?",
+      "displayLevel": 2,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "stand_036",
+      "prompt": "You're uncomfortable being tagged in a social media post. How could you ask the person to remove the tag?",
+      "displayLevel": 2,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "stand_037",
+      "prompt": "A peer keeps interrupting you while you're trying to explain an idea. What would you say to finish your thought?",
+      "displayLevel": 2,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "stand_038",
+      "prompt": "Your coach or activity leader asks you to take on an additional responsibility, but your schedule is full. How would you respond?",
+      "displayLevel": 2,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "stand_039",
+      "prompt": "A friend shares something you told them in confidence. How would you explain the boundary you want them to respect?",
+      "displayLevel": 2,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "stand_040",
+      "prompt": "Someone expects you to apologize for having a different opinion. What would you say?",
+      "displayLevel": 2,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "stand_041",
+      "prompt": "A classmate assumes you'll always help them prepare for a test. How would you explain when you're available and when you aren't?",
+      "displayLevel": 2,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "stand_042",
+      "prompt": "A friend wants you to join a group chat you're not interested in being part of. How would you respond?",
+      "displayLevel": 2,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "stand_043",
+      "prompt": "You're asked to perform or present something before you have enough notice to prepare. What could you say about what you need?",
+      "displayLevel": 2,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "stand_044",
+      "prompt": "Someone repeatedly comments on your clothing or appearance, and you'd rather they didn't. How would you communicate that?",
+      "displayLevel": 2,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "stand_045",
+      "prompt": "Your friends want you to spend money on a plan that is outside your budget. How could you suggest a more affordable alternative?",
+      "displayLevel": 2,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "stand_046",
+      "prompt": "What is a personal boundary that you wish others understood without needing to be reminded?",
+      "displayLevel": 2,
+      "category": "introspective"
+    },
+    {
+      "id": "stand_047",
+      "prompt": "When do you feel the need to give more reasons than necessary for saying no?",
+      "displayLevel": 2,
+      "category": "introspective"
+    },
+    {
+      "id": "stand_048",
+      "prompt": "How can you tell the difference between helping someone freely and helping because you feel pressured?",
+      "displayLevel": 2,
+      "category": "introspective"
+    },
+    {
+      "id": "stand_049",
+      "prompt": "What does respect for your time look like in a friendship?",
+      "displayLevel": 2,
+      "category": "introspective"
+    },
+    {
+      "id": "stand_050",
+      "prompt": "What is one thing you would like people to ask permission for rather than assume?",
+      "displayLevel": 2,
+      "category": "introspective"
+    },
+    {
+      "id": "stand_051",
+      "prompt": "Think of a situation where you wanted to finish speaking but stopped instead. What might have helped?",
+      "displayLevel": 2,
+      "category": "introspective"
+    },
+    {
+      "id": "stand_052",
+      "prompt": "What makes an apology feel appropriate, and when might one be unnecessary?",
+      "displayLevel": 2,
+      "category": "introspective"
+    },
+    {
+      "id": "stand_053",
+      "prompt": "What is a reasonable way to respond when someone disagrees with a boundary you've set?",
+      "displayLevel": 2,
+      "category": "introspective"
+    },
+    {
+      "id": "stand_054",
+      "prompt": "How do you know when an extra responsibility is genuinely manageable?",
+      "displayLevel": 2,
+      "category": "introspective"
+    },
+    {
+      "id": "stand_055",
+      "prompt": "What has helped you decide what personal information you are comfortable sharing?",
+      "displayLevel": 2,
+      "category": "introspective"
+    },
+    {
+      "id": "stand_056",
+      "prompt": "What is one step you could take to protect time for an activity that matters to you?",
+      "displayLevel": 2,
+      "category": "introspective"
+    },
+    {
+      "id": "stand_057",
+      "prompt": "Which kind of request feels harder for you: asking someone to do something or asking them to stop doing something?",
+      "displayLevel": 2,
+      "category": "introspective"
+    },
+    {
+      "id": "stand_058",
+      "prompt": "What would you want someone to understand if you declined their invitation?",
+      "displayLevel": 2,
+      "category": "introspective"
+    },
+    {
+      "id": "stand_059",
+      "prompt": "How can you communicate a limit while still showing that you care about the other person?",
+      "displayLevel": 2,
+      "category": "introspective"
+    },
+    {
+      "id": "stand_060",
+      "prompt": "What is a boundary you have learned by noticing what makes you uncomfortable?",
+      "displayLevel": 2,
+      "category": "introspective"
+    },
+    {
+      "id": "stand_061",
+      "prompt": "You contributed an idea to a group project, but another person receives all the credit. How would you address the situation?",
+      "displayLevel": 3,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "stand_062",
+      "prompt": "You believe a teacher misunderstood your assignment or effort. How would you respectfully explain your concern and ask them to reconsider?",
+      "displayLevel": 3,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "stand_063",
+      "prompt": "A friend says you're overreacting after you ask them to stop making a particular joke. How would you respond?",
+      "displayLevel": 3,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "stand_064",
+      "prompt": "You want to audition for a role or try out for a team, but someone encourages you to choose a safer option instead. What would you say?",
+      "displayLevel": 3,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "stand_065",
+      "prompt": "A group makes plans based on the assumption that you're available every afternoon. How would you correct that assumption?",
+      "displayLevel": 3,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "stand_066",
+      "prompt": "You receive feedback on your work that you find confusing rather than helpful. What questions could you ask to make it more useful?",
+      "displayLevel": 3,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "stand_067",
+      "prompt": "Someone in a group chat expects everyone to make fun of a classmate. How would you express that you don't want to participate?",
+      "displayLevel": 3,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "stand_068",
+      "prompt": "Your friend wants you to cancel a commitment you made to someone else because a more exciting plan came up. What would you tell them?",
+      "displayLevel": 3,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "stand_069",
+      "prompt": "A teacher assigns group roles, and you would like a chance to lead a different part of the project this time. How could you make that request?",
+      "displayLevel": 3,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "stand_070",
+      "prompt": "You are offered an opportunity that sounds impressive, but the expectations are unclear. What would you ask before accepting?",
+      "displayLevel": 3,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "stand_071",
+      "prompt": "A friend keeps bringing up a story about you that you would rather not have shared publicly. What would you say to them in private?",
+      "displayLevel": 3,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "stand_072",
+      "prompt": "Your group keeps making decisions before you have had a chance to contribute. How would you ask for a fairer process?",
+      "displayLevel": 3,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "stand_073",
+      "prompt": "Someone disagrees with something you posted online and responds rudely. How would you communicate your point or decide not to engage?",
+      "displayLevel": 3,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "stand_074",
+      "prompt": "You're struggling to meet a deadline because several commitments have collided. How would you ask for an extension while explaining your plan?",
+      "displayLevel": 3,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "stand_075",
+      "prompt": "A family member compares your achievements with someone else's. How could you explain what kind of encouragement would actually help you?",
+      "displayLevel": 3,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "stand_076",
+      "prompt": "What stops you from asking for credit when you have contributed something meaningful?",
+      "displayLevel": 3,
+      "category": "introspective"
+    },
+    {
+      "id": "stand_077",
+      "prompt": "How do you react internally when someone questions a decision you've already thought carefully about?",
+      "displayLevel": 3,
+      "category": "introspective"
+    },
+    {
+      "id": "stand_078",
+      "prompt": "What is the difference between receiving constructive feedback and accepting criticism that does not help you grow?",
+      "displayLevel": 3,
+      "category": "introspective"
+    },
+    {
+      "id": "stand_079",
+      "prompt": "When might asking a question be a stronger choice than immediately defending yourself?",
+      "displayLevel": 3,
+      "category": "introspective"
+    },
+    {
+      "id": "stand_080",
+      "prompt": "What makes it easier to ask an adult for a fair chance or an explanation?",
+      "displayLevel": 3,
+      "category": "introspective"
+    },
+    {
+      "id": "stand_081",
+      "prompt": "When have you prioritized fitting in over expressing an opinion you genuinely held?",
+      "displayLevel": 3,
+      "category": "introspective"
+    },
+    {
+      "id": "stand_082",
+      "prompt": "What is something you would like to accomplish even if it doesn't impress other people?",
+      "displayLevel": 3,
+      "category": "introspective"
+    },
+    {
+      "id": "stand_083",
+      "prompt": "How do you tell when an obligation is preventing you from doing something you have already committed to?",
+      "displayLevel": 3,
+      "category": "introspective"
+    },
+    {
+      "id": "stand_084",
+      "prompt": "What does taking responsibility for a mistake look like without taking responsibility for things that weren't your fault?",
+      "displayLevel": 3,
+      "category": "introspective"
+    },
+    {
+      "id": "stand_085",
+      "prompt": "What is one kind of encouragement that makes you feel more capable of trying something difficult?",
+      "displayLevel": 3,
+      "category": "introspective"
+    },
+    {
+      "id": "stand_086",
+      "prompt": "How do you handle a situation where someone mistakes your quietness for agreement?",
+      "displayLevel": 3,
+      "category": "introspective"
+    },
+    {
+      "id": "stand_087",
+      "prompt": "What is a fair way to handle disagreement when everyone in a group contributed different amounts of effort?",
+      "displayLevel": 3,
+      "category": "introspective"
+    },
+    {
+      "id": "stand_088",
+      "prompt": "What would make it easier to explain that you need more support on an assignment or project?",
+      "displayLevel": 3,
+      "category": "introspective"
+    },
+    {
+      "id": "stand_089",
+      "prompt": "When is choosing not to respond a form of standing up for yourself?",
+      "displayLevel": 3,
+      "category": "introspective"
+    },
+    {
+      "id": "stand_090",
+      "prompt": "What is one thing you want to advocate for more confidently in the next few months?",
+      "displayLevel": 3,
+      "category": "introspective"
+    },
+    {
+      "id": "stand_091",
+      "prompt": "A close friend tries to guilt you into attending something after you've already declined. How would you repeat your decision without starting an argument?",
+      "displayLevel": 4,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "stand_092",
+      "prompt": "A group pressures you to share a screenshot that would embarrass another person. What could you say, and what could you do if they keep pushing?",
+      "displayLevel": 4,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "stand_093",
+      "prompt": "You notice that the same person is regularly left out when your group makes decisions. How could you speak up without speaking on that person's behalf?",
+      "displayLevel": 4,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "stand_094",
+      "prompt": "Your parents and you disagree about how to manage several school and extracurricular commitments. How would you explain what you can realistically take on?",
+      "displayLevel": 4,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "stand_095",
+      "prompt": "Someone asks you to take a public position on a disagreement you don't know enough about. What would you say?",
+      "displayLevel": 4,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "stand_096",
+      "prompt": "A friend insists you prove your loyalty by excluding someone else. How would you respond to that expectation?",
+      "displayLevel": 4,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "stand_097",
+      "prompt": "A friend makes a comment about your body or eating habits that you don't welcome. What could you say to set a clear limit?",
+      "displayLevel": 4,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "stand_098",
+      "prompt": "A person you admire encourages you to pursue a path that doesn't match what you want. How could you appreciate their advice while explaining your own choice?",
+      "displayLevel": 4,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "stand_099",
+      "prompt": "You're uncomfortable with a proposed activity at a gathering, but other people say you're ruining the mood. How could you decline and find a safe way to leave if needed?",
+      "displayLevel": 4,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "stand_100",
+      "prompt": "A friend wants you to keep a secret about a situation that may put someone at risk. How would you explain why getting help from a trusted adult matters?",
+      "displayLevel": 4,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "stand_101",
+      "prompt": "You are offered a leadership role, but the group expects you to continue a practice you believe is unfair. How would you bring up your concern?",
+      "displayLevel": 4,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "stand_102",
+      "prompt": "Someone makes a public assumption about your identity, interests, or abilities that does not reflect how you see yourself. How could you correct it without feeling obliged to explain everything?",
+      "displayLevel": 4,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "stand_103",
+      "prompt": "A close friendship has developed a pattern in which your boundaries are repeatedly ignored. How would you describe the pattern and decide what you need next?",
+      "displayLevel": 4,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "stand_104",
+      "prompt": "Someone pressures you to publicly defend a decision you made privately. How could you explain what you are willing to discuss and what you are choosing to keep private?",
+      "displayLevel": 4,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "stand_105",
+      "prompt": "You realize that an activity you committed to no longer fits your goals or available time. How would you discuss leaving or adjusting your role responsibly?",
+      "displayLevel": 4,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "stand_106",
+      "prompt": "What is the difference between making a compromise and abandoning something important to you?",
+      "displayLevel": 4,
+      "category": "introspective"
+    },
+    {
+      "id": "stand_107",
+      "prompt": "How can you recognize pressure even when it comes from someone whose approval you value?",
+      "displayLevel": 4,
+      "category": "introspective"
+    },
+    {
+      "id": "stand_108",
+      "prompt": "What is a value you want to hold onto during disagreements, even when you feel frustrated?",
+      "displayLevel": 4,
+      "category": "introspective"
+    },
+    {
+      "id": "stand_109",
+      "prompt": "How do you decide whether to address someone's comment immediately or return to the conversation later?",
+      "displayLevel": 4,
+      "category": "introspective"
+    },
+    {
+      "id": "stand_110",
+      "prompt": "What would help you remain respectful while being clear that your decision is not up for discussion?",
+      "displayLevel": 4,
+      "category": "introspective"
+    },
+    {
+      "id": "stand_111",
+      "prompt": "When might it be appropriate to ask a trusted adult to help with a difficult situation rather than handle it alone?",
+      "displayLevel": 4,
+      "category": "introspective"
+    },
+    {
+      "id": "stand_112",
+      "prompt": "What would you want to remember if someone misunderstood your decision to take care of your own needs?",
+      "displayLevel": 4,
+      "category": "introspective"
+    },
+    {
+      "id": "stand_113",
+      "prompt": "How do you distinguish a disagreement that can be worked through from a conversation you would rather leave?",
+      "displayLevel": 4,
+      "category": "introspective"
+    },
+    {
+      "id": "stand_114",
+      "prompt": "What makes it difficult to express a boundary more than once after someone has ignored it?",
+      "displayLevel": 4,
+      "category": "introspective"
+    },
+    {
+      "id": "stand_115",
+      "prompt": "How could you handle the possibility that someone may dislike a decision you still think is right for you?",
+      "displayLevel": 4,
+      "category": "introspective"
+    },
+    {
+      "id": "stand_116",
+      "prompt": "How do you distinguish standing up for yourself from needing to win every disagreement?",
+      "displayLevel": 4,
+      "category": "introspective"
+    },
+    {
+      "id": "stand_117",
+      "prompt": "What are the signs that you have advocated for yourself effectively, even when you did not receive the outcome you wanted?",
+      "displayLevel": 4,
+      "category": "introspective"
+    },
+    {
+      "id": "stand_118",
+      "prompt": "What would it mean to remain true to your values while being willing to reconsider your opinions?",
+      "displayLevel": 4,
+      "category": "introspective"
+    },
+    {
+      "id": "stand_119",
+      "prompt": "How do you want to respond when someone interprets your assertiveness as rudeness?",
+      "displayLevel": 4,
+      "category": "introspective"
+    },
+    {
+      "id": "stand_120",
+      "prompt": "What does confidence look like when it involves admitting a mistake, changing your mind, or asking for support?",
+      "displayLevel": 4,
+      "category": "introspective"
+    },
+    {
+      "id": "stand_121",
+      "prompt": "You're on a youth panel discussing climate change. Some participants want immediate action, while others are worried about the costs of proposed changes. What would you argue should be prioritized, and why?",
+      "displayLevel": 5,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "stand_122",
+      "prompt": "Your school is considering a policy to reduce single-use plastic, but students have different concerns about cost and convenience. What would you say at the discussion?",
+      "displayLevel": 5,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "stand_123",
+      "prompt": "You're invited to propose one way to improve access to education for young people around the world. What would you propose, and why?",
+      "displayLevel": 5,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "stand_124",
+      "prompt": "A school board asks students what would make mental health support easier to access. What change would you advocate for?",
+      "displayLevel": 5,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "stand_125",
+      "prompt": "A popular social media platform is deciding whether to introduce stronger privacy protections for teenagers. What would you want its leaders to consider?",
+      "displayLevel": 5,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "stand_126",
+      "prompt": "Your class is discussing food insecurity. If you could ask your local community to take one realistic action, what would you suggest?",
+      "displayLevel": 5,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "stand_127",
+      "prompt": "Someone shares an alarming news story in a discussion without checking whether it is true. How would you raise the issue without dismissing their concerns?",
+      "displayLevel": 5,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "stand_128",
+      "prompt": "A youth conference is discussing how communities can support people displaced from their homes. What principle or practical step would you want decision-makers to consider?",
+      "displayLevel": 5,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "stand_129",
+      "prompt": "An international student says people often make assumptions about their culture. You're invited to suggest ways your school could encourage greater understanding. What would you say?",
+      "displayLevel": 5,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "stand_130",
+      "prompt": "You are asked to recommend how a school should use AI while protecting students' opportunities to learn independently. What would you propose?",
+      "displayLevel": 5,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "stand_131",
+      "prompt": "A company is accused of treating workers unfairly. Your friends disagree about whether consumers should stop buying its products. What position would you take, and what information would help you decide?",
+      "displayLevel": 5,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "stand_132",
+      "prompt": "You're invited to speak about accessibility in public spaces. What change would you advocate for, and whose experiences would you want to learn from?",
+      "displayLevel": 5,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "stand_133",
+      "prompt": "A community has limited funding for projects that address clean water, education, or environmental protection. How would you explain which project you think deserves priority?",
+      "displayLevel": 5,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "stand_134",
+      "prompt": "A youth council is discussing how to reduce hateful comments and harassment online without silencing respectful disagreement. What approach would you support?",
+      "displayLevel": 5,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "stand_135",
+      "prompt": "Imagine you are giving a one-minute address to an international youth conference. Choose a global issue you care about and explain what you want leaders to do and why.",
+      "displayLevel": 5,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "stand_136",
+      "prompt": "What global issue do you care about most right now, and what first drew your attention to it?",
+      "displayLevel": 5,
+      "category": "introspective"
+    },
+    {
+      "id": "stand_137",
+      "prompt": "How do you decide whether a cause deserves your support when people you respect disagree about it?",
+      "displayLevel": 5,
+      "category": "introspective"
+    },
+    {
+      "id": "stand_138",
+      "prompt": "What responsibility, if any, do individuals have to address environmental problems compared with governments and businesses?",
+      "displayLevel": 5,
+      "category": "introspective"
+    },
+    {
+      "id": "stand_139",
+      "prompt": "What do you think a fair education should look like, regardless of where a young person grows up?",
+      "displayLevel": 5,
+      "category": "introspective"
+    },
+    {
+      "id": "stand_140",
+      "prompt": "How should society balance the benefits of social media with the pressures and risks young people experience online?",
+      "displayLevel": 5,
+      "category": "introspective"
+    },
+    {
+      "id": "stand_141",
+      "prompt": "How would you define fairness when people begin with very different resources or opportunities?",
+      "displayLevel": 5,
+      "category": "introspective"
+    },
+    {
+      "id": "stand_142",
+      "prompt": "What is one way young people can participate meaningfully in decisions that affect their lives?",
+      "displayLevel": 5,
+      "category": "introspective"
+    },
+    {
+      "id": "stand_143",
+      "prompt": "What makes an argument about a global problem credible, even when you disagree with its conclusion?",
+      "displayLevel": 5,
+      "category": "introspective"
+    },
+    {
+      "id": "stand_144",
+      "prompt": "How should people respond to stereotypes about cultures or communities they know little about?",
+      "displayLevel": 5,
+      "category": "introspective"
+    },
+    {
+      "id": "stand_145",
+      "prompt": "What do you believe technology companies should be responsible for when their products affect people's well-being?",
+      "displayLevel": 5,
+      "category": "introspective"
+    },
+    {
+      "id": "stand_146",
+      "prompt": "How can nations and communities work together on shared problems when their priorities differ?",
+      "displayLevel": 5,
+      "category": "introspective"
+    },
+    {
+      "id": "stand_147",
+      "prompt": "What is a global issue you would like to understand better before forming a strong opinion, and what questions would you ask?",
+      "displayLevel": 5,
+      "category": "introspective"
+    },
+    {
+      "id": "stand_148",
+      "prompt": "Does having the ability to speak publicly about an issue create a responsibility to do so? Why or why not?",
+      "displayLevel": 5,
+      "category": "introspective"
+    },
+    {
+      "id": "stand_149",
+      "prompt": "How can someone advocate for people whose experiences differ from their own without assuming they know what those people need?",
+      "displayLevel": 5,
+      "category": "introspective"
+    },
+    {
+      "id": "stand_150",
+      "prompt": "What change would you hope to help create in the world over your lifetime, and what realistic first step could you take?",
+      "displayLevel": 5,
+      "category": "introspective"
+    }
+  ],
+  "connect": [
+    {
+      "id": "connect_001",
+      "prompt": "You arrive at a club meeting where you don't know anyone. What might you say to start a conversation with someone nearby?",
+      "displayLevel": 1,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "connect_002",
+      "prompt": "A new student is sitting alone before class. How could you introduce yourself without making them feel singled out?",
+      "displayLevel": 1,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "connect_003",
+      "prompt": "You're paired with someone you've never spoken to for a school activity. What would you ask to get to know them a little?",
+      "displayLevel": 1,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "connect_004",
+      "prompt": "A friend recommends something you have never heard of. How could you show genuine curiosity about why they enjoy it?",
+      "displayLevel": 1,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "connect_005",
+      "prompt": "You're having lunch with someone new, and the conversation goes quiet. What would you say next?",
+      "displayLevel": 1,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "connect_006",
+      "prompt": "Someone mentions having the same interest as you, but you aren't sure how much they know about it. How might you keep the conversation going?",
+      "displayLevel": 1,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "connect_007",
+      "prompt": "You see someone you recognize from a previous class but haven't spoken to in months. What would you say to reconnect?",
+      "displayLevel": 1,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "connect_008",
+      "prompt": "A person at an event offers to introduce you to their friends. How would you introduce yourself in a way that feels natural?",
+      "displayLevel": 1,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "connect_009",
+      "prompt": "Someone asks about your weekend. How could you answer and also give them a chance to share theirs?",
+      "displayLevel": 1,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "connect_010",
+      "prompt": "You want to invite a classmate to join you for lunch or an activity. What would be a comfortable way to ask?",
+      "displayLevel": 1,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "connect_011",
+      "prompt": "A person you just met speaks very enthusiastically about a hobby unfamiliar to you. What would you ask them?",
+      "displayLevel": 1,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "connect_012",
+      "prompt": "A classmate did something thoughtful for you. How could you thank them in a way that feels genuine?",
+      "displayLevel": 1,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "connect_013",
+      "prompt": "A group is discussing a topic you don't know much about. How would you join the conversation without pretending to know more than you do?",
+      "displayLevel": 1,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "connect_014",
+      "prompt": "A friend introduces you to someone, and you immediately forget their name. How could you ask again without making the moment awkward?",
+      "displayLevel": 1,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "connect_015",
+      "prompt": "You've had a nice conversation with someone at a school event and would like to stay in touch. What could you say before leaving?",
+      "displayLevel": 1,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "connect_016",
+      "prompt": "What makes you feel welcome when you enter a room where you don't know many people?",
+      "displayLevel": 1,
+      "category": "introspective"
+    },
+    {
+      "id": "connect_017",
+      "prompt": "What is something you enjoy being asked about when someone is getting to know you?",
+      "displayLevel": 1,
+      "category": "introspective"
+    },
+    {
+      "id": "connect_018",
+      "prompt": "What helps you feel more comfortable starting a conversation?",
+      "displayLevel": 1,
+      "category": "introspective"
+    },
+    {
+      "id": "connect_019",
+      "prompt": "What do you hope someone notices about you during your first conversation together?",
+      "displayLevel": 1,
+      "category": "introspective"
+    },
+    {
+      "id": "connect_020",
+      "prompt": "When has someone made a small effort to include you that ended up meaning more than they probably realized?",
+      "displayLevel": 1,
+      "category": "introspective"
+    },
+    {
+      "id": "connect_021",
+      "prompt": "What makes a question feel like genuine curiosity rather than an attempt to fill silence?",
+      "displayLevel": 1,
+      "category": "introspective"
+    },
+    {
+      "id": "connect_022",
+      "prompt": "How do you prefer someone to approach you when you're sitting alone?",
+      "displayLevel": 1,
+      "category": "introspective"
+    },
+    {
+      "id": "connect_023",
+      "prompt": "What is a small gesture that makes a conversation feel friendly?",
+      "displayLevel": 1,
+      "category": "introspective"
+    },
+    {
+      "id": "connect_024",
+      "prompt": "What do you find easier: starting a conversation or keeping one going? What contributes to the difference?",
+      "displayLevel": 1,
+      "category": "introspective"
+    },
+    {
+      "id": "connect_025",
+      "prompt": "When you meet someone new, what kind of shared experience helps you connect?",
+      "displayLevel": 1,
+      "category": "introspective"
+    },
+    {
+      "id": "connect_026",
+      "prompt": "Think of a conversation that unexpectedly went well. What helped you relax?",
+      "displayLevel": 1,
+      "category": "introspective"
+    },
+    {
+      "id": "connect_027",
+      "prompt": "What makes you feel comfortable admitting that you don't know much about a topic?",
+      "displayLevel": 1,
+      "category": "introspective"
+    },
+    {
+      "id": "connect_028",
+      "prompt": "What would you like to feel more capable of doing in a new social setting?",
+      "displayLevel": 1,
+      "category": "introspective"
+    },
+    {
+      "id": "connect_029",
+      "prompt": "How do you know when a conversation feels reciprocal rather than one-sided?",
+      "displayLevel": 1,
+      "category": "introspective"
+    },
+    {
+      "id": "connect_030",
+      "prompt": "What is one simple thing you could do to help someone else feel included this week?",
+      "displayLevel": 1,
+      "category": "introspective"
+    },
+    {
+      "id": "connect_031",
+      "prompt": "A friend is excited about an accomplishment that you don't fully understand. How could you celebrate it with them and show interest?",
+      "displayLevel": 2,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "connect_032",
+      "prompt": "You notice a friend has been unusually quiet recently. How would you check in without pressuring them to explain?",
+      "displayLevel": 2,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "connect_033",
+      "prompt": "Someone tells you about an experience that was disappointing for them but might not seem important to others. What would you say?",
+      "displayLevel": 2,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "connect_034",
+      "prompt": "A friend mentions that they're nervous about an upcoming event. How could you ask what kind of support would help?",
+      "displayLevel": 2,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "connect_035",
+      "prompt": "Someone tells you about a hobby they've spent months learning. How might you respond in a way that recognizes their effort?",
+      "displayLevel": 2,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "connect_036",
+      "prompt": "A person you care about is having a frustrating day and says they just need to vent. How would you respond?",
+      "displayLevel": 2,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "connect_037",
+      "prompt": "A classmate is discouraged after a difficult assignment. What could you say without dismissing what they're feeling?",
+      "displayLevel": 2,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "connect_038",
+      "prompt": "A friend cancels plans because something came up at home. How could you respond without assuming they don't want to spend time with you?",
+      "displayLevel": 2,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "connect_039",
+      "prompt": "Someone shares an opinion that surprises you. How could you ask about it in a way that helps you understand their reasoning?",
+      "displayLevel": 2,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "connect_040",
+      "prompt": "A friend says they feel overlooked in a group. How would you listen to their experience and ask what they would find helpful?",
+      "displayLevel": 2,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "connect_041",
+      "prompt": "You notice someone getting interrupted repeatedly in a conversation. How might you create room for them to finish speaking?",
+      "displayLevel": 2,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "connect_042",
+      "prompt": "A friend receives news they have mixed feelings about. What could you ask without deciding for them how they should feel?",
+      "displayLevel": 2,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "connect_043",
+      "prompt": "Someone is proud of themselves for making a small improvement. How could you acknowledge why it matters to them?",
+      "displayLevel": 2,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "connect_044",
+      "prompt": "A friend tells you they want some time alone. How would you show that you care while respecting their request?",
+      "displayLevel": 2,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "connect_045",
+      "prompt": "Someone you haven't seen in a while has a lot to share about their life. How would you make room for them while sharing your own experiences?",
+      "displayLevel": 2,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "connect_046",
+      "prompt": "What helps you feel heard when you share something important?",
+      "displayLevel": 2,
+      "category": "introspective"
+    },
+    {
+      "id": "connect_047",
+      "prompt": "When someone listens to you well, what do they do that makes the experience different?",
+      "displayLevel": 2,
+      "category": "introspective"
+    },
+    {
+      "id": "connect_048",
+      "prompt": "How can you tell whether someone wants advice or simply wants to express themselves?",
+      "displayLevel": 2,
+      "category": "introspective"
+    },
+    {
+      "id": "connect_049",
+      "prompt": "What is a supportive response someone has given you that you still remember?",
+      "displayLevel": 2,
+      "category": "introspective"
+    },
+    {
+      "id": "connect_050",
+      "prompt": "What is the difference between understanding someone's experience and agreeing with everything they say?",
+      "displayLevel": 2,
+      "category": "introspective"
+    },
+    {
+      "id": "connect_051",
+      "prompt": "How do you like friends to celebrate good news with you?",
+      "displayLevel": 2,
+      "category": "introspective"
+    },
+    {
+      "id": "connect_052",
+      "prompt": "What makes an offer of help feel sincere rather than automatic?",
+      "displayLevel": 2,
+      "category": "introspective"
+    },
+    {
+      "id": "connect_053",
+      "prompt": "When do you find it difficult to listen without immediately trying to fix a problem?",
+      "displayLevel": 2,
+      "category": "introspective"
+    },
+    {
+      "id": "connect_054",
+      "prompt": "How do you respond when a person experiences a situation differently from you?",
+      "displayLevel": 2,
+      "category": "introspective"
+    },
+    {
+      "id": "connect_055",
+      "prompt": "What small acts of kindness have helped you feel connected to other people?",
+      "displayLevel": 2,
+      "category": "introspective"
+    },
+    {
+      "id": "connect_056",
+      "prompt": "What would make you feel comfortable telling a friend that something has been difficult?",
+      "displayLevel": 2,
+      "category": "introspective"
+    },
+    {
+      "id": "connect_057",
+      "prompt": "How can you show interest in someone without asking questions that are too personal?",
+      "displayLevel": 2,
+      "category": "introspective"
+    },
+    {
+      "id": "connect_058",
+      "prompt": "What is one way you can give someone your attention when you are both distracted or busy?",
+      "displayLevel": 2,
+      "category": "introspective"
+    },
+    {
+      "id": "connect_059",
+      "prompt": "What makes a conversation feel emotionally safe enough to share an honest answer?",
+      "displayLevel": 2,
+      "category": "introspective"
+    },
+    {
+      "id": "connect_060",
+      "prompt": "What does it mean to support someone while allowing them to make their own decisions?",
+      "displayLevel": 2,
+      "category": "introspective"
+    },
+    {
+      "id": "connect_061",
+      "prompt": "You discover that several friends made plans without inviting you. If you wanted to ask one friend about it, what might you say?",
+      "displayLevel": 3,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "connect_062",
+      "prompt": "A friend introduces someone new into your usual group, and you don't yet know where you fit. How could you make an effort to connect with the new person?",
+      "displayLevel": 3,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "connect_063",
+      "prompt": "Someone you're friendly with in class never seems to initiate plans outside school. How might you invite them to spend time together without pressuring them?",
+      "displayLevel": 3,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "connect_064",
+      "prompt": "Your closest friend has been spending more time with another group. How might you express that you miss spending time together?",
+      "displayLevel": 3,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "connect_065",
+      "prompt": "Everyone at lunch is laughing about something that happened when you weren't there. What could you say if you wanted to join the conversation?",
+      "displayLevel": 3,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "connect_066",
+      "prompt": "You moved to a new school and have met several friendly people, but none feel like close friends yet. How might you begin building a connection?",
+      "displayLevel": 3,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "connect_067",
+      "prompt": "A person you usually talk to online hasn't responded for a while. How would you decide whether and how to reach out?",
+      "displayLevel": 3,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "connect_068",
+      "prompt": "You meet someone with very different interests from yours. How could you learn about their world while sharing a little of your own?",
+      "displayLevel": 3,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "connect_069",
+      "prompt": "A friend shares photos from a fun gathering online, and you realize you weren't invited. If you wanted to talk about it, how might you approach the conversation?",
+      "displayLevel": 3,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "connect_070",
+      "prompt": "A friend and you have different expectations about how often you should text. How could you talk about staying connected in a way that works for both of you?",
+      "displayLevel": 3,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "connect_071",
+      "prompt": "You're invited to spend time with a group, but you're worried you'll feel like an outsider. What might you say or do to make the experience more manageable?",
+      "displayLevel": 3,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "connect_072",
+      "prompt": "Two people close to you don't know each other, and you would like them both to feel comfortable at a gathering. How would you help them connect?",
+      "displayLevel": 3,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "connect_073",
+      "prompt": "A person you used to be close with now seems to have different interests. How would you reach out if you wanted to see whether the friendship could evolve?",
+      "displayLevel": 3,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "connect_074",
+      "prompt": "A friend responds to a sincere message with a short answer that is hard to interpret. How could you respond without assuming the worst?",
+      "displayLevel": 3,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "connect_075",
+      "prompt": "You're in an online community built around an interest you love. What could you do to create more genuine connections rather than simply collect followers?",
+      "displayLevel": 3,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "connect_076",
+      "prompt": "What makes someone feel like a close friend to you, rather than simply someone you spend time with?",
+      "displayLevel": 3,
+      "category": "introspective"
+    },
+    {
+      "id": "connect_077",
+      "prompt": "What do you wish people understood about the experience of being left out?",
+      "displayLevel": 3,
+      "category": "introspective"
+    },
+    {
+      "id": "connect_078",
+      "prompt": "How does seeing other people's social lives online affect what you expect from your own friendships?",
+      "displayLevel": 3,
+      "category": "introspective"
+    },
+    {
+      "id": "connect_079",
+      "prompt": "What kinds of shared experiences have helped friendships become closer over time?",
+      "displayLevel": 3,
+      "category": "introspective"
+    },
+    {
+      "id": "connect_080",
+      "prompt": "How do you decide when to reach out to someone again and when to give them space?",
+      "displayLevel": 3,
+      "category": "introspective"
+    },
+    {
+      "id": "connect_081",
+      "prompt": "What is the difference between belonging to a group and feeling comfortable being yourself within it?",
+      "displayLevel": 3,
+      "category": "introspective"
+    },
+    {
+      "id": "connect_082",
+      "prompt": "What makes online communication easier for you, and what might make it more difficult?",
+      "displayLevel": 3,
+      "category": "introspective"
+    },
+    {
+      "id": "connect_083",
+      "prompt": "Think of a time you were unsure how someone felt about a friendship. What information would have helped you understand the situation better?",
+      "displayLevel": 3,
+      "category": "introspective"
+    },
+    {
+      "id": "connect_084",
+      "prompt": "How do you like to maintain a friendship when you and the other person have busy schedules?",
+      "displayLevel": 3,
+      "category": "introspective"
+    },
+    {
+      "id": "connect_085",
+      "prompt": "What qualities help you trust somebody enough to share an experience that matters to you?",
+      "displayLevel": 3,
+      "category": "introspective"
+    },
+    {
+      "id": "connect_086",
+      "prompt": "When do you feel most connected to people without needing to impress them?",
+      "displayLevel": 3,
+      "category": "introspective"
+    },
+    {
+      "id": "connect_087",
+      "prompt": "How can you appreciate someone's friendship without expecting to be the center of their social life?",
+      "displayLevel": 3,
+      "category": "introspective"
+    },
+    {
+      "id": "connect_088",
+      "prompt": "What is the difference between being invited to something and feeling genuinely included?",
+      "displayLevel": 3,
+      "category": "introspective"
+    },
+    {
+      "id": "connect_089",
+      "prompt": "How do you want your friendships to feel when you are spending time together offline?",
+      "displayLevel": 3,
+      "category": "introspective"
+    },
+    {
+      "id": "connect_090",
+      "prompt": "Which social situation would you like to approach with a little more confidence, and what would make it easier?",
+      "displayLevel": 3,
+      "category": "introspective"
+    },
+    {
+      "id": "connect_091",
+      "prompt": "You realize a joke you made hurt a friend's feelings. How would you acknowledge what happened and apologize?",
+      "displayLevel": 4,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "connect_092",
+      "prompt": "A friend thinks you ignored them on purpose, but you had been distracted by something else. How could you clear up the misunderstanding?",
+      "displayLevel": 4,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "connect_093",
+      "prompt": "You and a friend both wanted to choose the activity you were doing together, and neither felt listened to. How might you find a way forward?",
+      "displayLevel": 4,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "connect_094",
+      "prompt": "A person you care about seems upset after a conversation, but hasn't explained why. How could you ask about it without putting words in their mouth?",
+      "displayLevel": 4,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "connect_095",
+      "prompt": "You forgot an important plan you made with a friend. How would you take responsibility and offer a realistic way to make it up to them?",
+      "displayLevel": 4,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "connect_096",
+      "prompt": "A text you meant as a joke was received as an insult. What could you say once you realize how it came across?",
+      "displayLevel": 4,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "connect_097",
+      "prompt": "Two friends are in conflict and both want you to agree with their version of events. How could you listen without becoming responsible for settling their disagreement?",
+      "displayLevel": 4,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "connect_098",
+      "prompt": "You and a friend keep having similar arguments about how to make plans. How might you start a conversation about the pattern rather than arguing about only the latest incident?",
+      "displayLevel": 4,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "connect_099",
+      "prompt": "Someone gives you an apology, but you are not ready to move on from what happened. How might you respond honestly?",
+      "displayLevel": 4,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "connect_100",
+      "prompt": "Your group project has become tense because everyone is making assumptions about each other's efforts. How could you help the group communicate more clearly?",
+      "displayLevel": 4,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "connect_101",
+      "prompt": "A friend tells you that something you said made them feel excluded. How would you listen and decide what you could do differently?",
+      "displayLevel": 4,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "connect_102",
+      "prompt": "You feel that a friend hasn't understood why something they did upset you. How could you explain your experience without assuming they meant to hurt you?",
+      "displayLevel": 4,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "connect_103",
+      "prompt": "You apologize after a disagreement, but your friend says they need time before talking again. What would you say?",
+      "displayLevel": 4,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "connect_104",
+      "prompt": "You and someone you care about disagree on an issue that matters to both of you. How could you stay curious about their thinking without pretending you agree?",
+      "displayLevel": 4,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "connect_105",
+      "prompt": "You hear a rumor about a friend and are unsure whether it's true. How would you decide whether to talk to them, and how would you approach it if you did?",
+      "displayLevel": 4,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "connect_106",
+      "prompt": "What makes an apology meaningful to you beyond the words \"I'm sorry\"?",
+      "displayLevel": 4,
+      "category": "introspective"
+    },
+    {
+      "id": "connect_107",
+      "prompt": "How do you distinguish an honest misunderstanding from a pattern you want to address?",
+      "displayLevel": 4,
+      "category": "introspective"
+    },
+    {
+      "id": "connect_108",
+      "prompt": "What helps you listen to someone's concern when you feel misunderstood yourself?",
+      "displayLevel": 4,
+      "category": "introspective"
+    },
+    {
+      "id": "connect_109",
+      "prompt": "When you are upset with a friend, what makes it easier to talk about what happened rather than only what you think they intended?",
+      "displayLevel": 4,
+      "category": "introspective"
+    },
+    {
+      "id": "connect_110",
+      "prompt": "What would help you feel ready to return to a conversation after an argument?",
+      "displayLevel": 4,
+      "category": "introspective"
+    },
+    {
+      "id": "connect_111",
+      "prompt": "What does taking responsibility for your part in a disagreement look like without accepting responsibility for everything?",
+      "displayLevel": 4,
+      "category": "introspective"
+    },
+    {
+      "id": "connect_112",
+      "prompt": "How does seeing a situation from two different people's experiences change what you learn about it?",
+      "displayLevel": 4,
+      "category": "introspective"
+    },
+    {
+      "id": "connect_113",
+      "prompt": "What is a constructive way to receive an apology if you still need time to decide how you feel?",
+      "displayLevel": 4,
+      "category": "introspective"
+    },
+    {
+      "id": "connect_114",
+      "prompt": "When might it be helpful to pause a difficult conversation rather than continue trying to solve it immediately?",
+      "displayLevel": 4,
+      "category": "introspective"
+    },
+    {
+      "id": "connect_115",
+      "prompt": "What makes it hard to admit to a friend that you misunderstood something?",
+      "displayLevel": 4,
+      "category": "introspective"
+    },
+    {
+      "id": "connect_116",
+      "prompt": "What type of response helps rebuild trust after someone's words or actions cause hurt?",
+      "displayLevel": 4,
+      "category": "introspective"
+    },
+    {
+      "id": "connect_117",
+      "prompt": "What is the difference between making peace with someone and pretending nothing happened?",
+      "displayLevel": 4,
+      "category": "introspective"
+    },
+    {
+      "id": "connect_118",
+      "prompt": "How do you know when a disagreement is worth discussing again rather than allowing both people to move on?",
+      "displayLevel": 4,
+      "category": "introspective"
+    },
+    {
+      "id": "connect_119",
+      "prompt": "What is one thing you could practice to make difficult conversations feel more manageable?",
+      "displayLevel": 4,
+      "category": "introspective"
+    },
+    {
+      "id": "connect_120",
+      "prompt": "What would you hope two people learn from a conflict even if they still disagree afterward?",
+      "displayLevel": 4,
+      "category": "introspective"
+    },
+    {
+      "id": "connect_121",
+      "prompt": "A longtime friend and you are becoming different people as your interests and priorities change. How could you talk about the friendship without requiring either of you to stay the same?",
+      "displayLevel": 5,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "connect_122",
+      "prompt": "A friend is moving away, and you're unsure how your friendship will change. How could you talk about what you hope to maintain?",
+      "displayLevel": 5,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "connect_123",
+      "prompt": "A school club wants to attract students who don't usually feel welcome in its activities. What would you suggest to make participation feel inviting?",
+      "displayLevel": 5,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "connect_124",
+      "prompt": "Someone you care about has a demanding schedule and can't spend as much time with you as before. How could you talk about maintaining your connection realistically?",
+      "displayLevel": 5,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "connect_125",
+      "prompt": "You learn that someone in your group has felt excluded for a while but hasn't wanted to raise it. How might you work with others to make the group more welcoming without speaking for that person?",
+      "displayLevel": 5,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "connect_126",
+      "prompt": "You're helping organize an event that brings together people from different backgrounds. What could you do so people have meaningful opportunities to get to know one another?",
+      "displayLevel": 5,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "connect_127",
+      "prompt": "A friend says they are uncertain about whether they want to continue a friendship after a difficult period. How might you respond with honesty and respect for their choice?",
+      "displayLevel": 5,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "connect_128",
+      "prompt": "A younger student asks for advice because they haven't found friends they feel comfortable around yet. What possibilities would you share with them?",
+      "displayLevel": 5,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "connect_129",
+      "prompt": "A friendship has become mostly about comparing grades, accomplishments, or opportunities. How could you introduce other ways to connect?",
+      "displayLevel": 5,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "connect_130",
+      "prompt": "Your community is discussing how to create more opportunities for teenagers to form friendships offline. What idea would you share?",
+      "displayLevel": 5,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "connect_131",
+      "prompt": "A group of friends is trying to reconnect after a long period of disagreement. What kind of conversation or activity might help them begin rebuilding their connection?",
+      "displayLevel": 5,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "connect_132",
+      "prompt": "Someone shares that they feel isolated even though they're around people throughout the day. How could you respond, and what options could you offer if they want support?",
+      "displayLevel": 5,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "connect_133",
+      "prompt": "You are working with people whose life experiences differ from yours. How could you learn from them while avoiding assumptions about what they represent?",
+      "displayLevel": 5,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "connect_134",
+      "prompt": "A friend tells you they are going through something that is beyond what you know how to help with. How could you be supportive while encouraging them to seek appropriate help, such as a trusted adult?",
+      "displayLevel": 5,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "connect_135",
+      "prompt": "Imagine you are creating a community project that helps young people feel seen and included. What would it do, and how would you make it genuinely welcoming?",
+      "displayLevel": 5,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "connect_136",
+      "prompt": "How does a meaningful friendship change as the people in it change?",
+      "displayLevel": 5,
+      "category": "introspective"
+    },
+    {
+      "id": "connect_137",
+      "prompt": "What does mutual effort look like to you in a close relationship?",
+      "displayLevel": 5,
+      "category": "introspective"
+    },
+    {
+      "id": "connect_138",
+      "prompt": "How do you distinguish a desire for connection from a desire to be liked by everyone?",
+      "displayLevel": 5,
+      "category": "introspective"
+    },
+    {
+      "id": "connect_139",
+      "prompt": "What would it mean to maintain a friendship while accepting that the other person has a life and priorities of their own?",
+      "displayLevel": 5,
+      "category": "introspective"
+    },
+    {
+      "id": "connect_140",
+      "prompt": "How do you want to respond when someone asks for a level of support you aren't equipped to give?",
+      "displayLevel": 5,
+      "category": "introspective"
+    },
+    {
+      "id": "connect_141",
+      "prompt": "What qualities make a group feel welcoming even to people who are different from one another?",
+      "displayLevel": 5,
+      "category": "introspective"
+    },
+    {
+      "id": "connect_142",
+      "prompt": "How can you make room for new relationships in your life while still appreciating older ones?",
+      "displayLevel": 5,
+      "category": "introspective"
+    },
+    {
+      "id": "connect_143",
+      "prompt": "What does it mean to respect someone's choice about how close they want a relationship to be?",
+      "displayLevel": 5,
+      "category": "introspective"
+    },
+    {
+      "id": "connect_144",
+      "prompt": "What do you think communities can do to make it easier for people to find meaningful connections without having to prove they belong?",
+      "displayLevel": 5,
+      "category": "introspective"
+    },
+    {
+      "id": "connect_145",
+      "prompt": "How have different relationships helped you understand what matters to you in the way you treat other people?",
+      "displayLevel": 5,
+      "category": "introspective"
+    },
+    {
+      "id": "connect_146",
+      "prompt": "What is the difference between being surrounded by people and having someone with whom you feel genuinely understood?",
+      "displayLevel": 5,
+      "category": "introspective"
+    },
+    {
+      "id": "connect_147",
+      "prompt": "What is a way you could contribute to a culture of belonging in a space you are already part of?",
+      "displayLevel": 5,
+      "category": "introspective"
+    },
+    {
+      "id": "connect_148",
+      "prompt": "How can two people maintain a connection when they hold different beliefs, interests, or priorities?",
+      "displayLevel": 5,
+      "category": "introspective"
+    },
+    {
+      "id": "connect_149",
+      "prompt": "What have you learned about the importance of both giving and receiving support in relationships?",
+      "displayLevel": 5,
+      "category": "introspective"
+    },
+    {
+      "id": "connect_150",
+      "prompt": "What kind of friend or community member would you like to become, and what small action could help you move toward that goal?",
+      "displayLevel": 5,
+      "category": "introspective"
+    }
+  ],
+  "explore": [
+    {
+      "id": "explore_001",
+      "prompt": "You have an unexpected afternoon free from schoolwork and activities. How would you decide what to do with it?",
+      "displayLevel": 1,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "explore_002",
+      "prompt": "A friend asks you to try a hobby you've never considered. What would help you decide whether you're interested?",
+      "displayLevel": 1,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "explore_003",
+      "prompt": "Your school offers two activities at the same time, one familiar and one completely new. How would you choose between them?",
+      "displayLevel": 1,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "explore_004",
+      "prompt": "Someone asks what has been your favorite part of this week. How would you figure out which moment genuinely stands out?",
+      "displayLevel": 1,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "explore_005",
+      "prompt": "You try an activity you expected to enjoy, but it doesn't turn out that way. What could you learn about your preferences?",
+      "displayLevel": 1,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "explore_006",
+      "prompt": "A teacher offers several project topics. How would you identify one you're curious about rather than simply picking the easiest option?",
+      "displayLevel": 1,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "explore_007",
+      "prompt": "You have a busy weekend ahead but can keep one hour entirely to yourself. What would you choose to do with it, and why?",
+      "displayLevel": 1,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "explore_008",
+      "prompt": "Your friend loves an experience that you find uninteresting. What might that difference teach you about what you enjoy?",
+      "displayLevel": 1,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "explore_009",
+      "prompt": "Someone asks what you would like to learn outside of school if there were no grades involved. What would you choose?",
+      "displayLevel": 1,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "explore_010",
+      "prompt": "You're deciding how to spend a small amount of your own money. What would make the purchase feel worthwhile to you?",
+      "displayLevel": 1,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "explore_011",
+      "prompt": "You visit a place you didn't expect to like and find yourself wanting to return. What changed your initial impression?",
+      "displayLevel": 1,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "explore_012",
+      "prompt": "A classmate asks what motivates you to improve at something. How would you reflect on what actually keeps you interested?",
+      "displayLevel": 1,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "explore_013",
+      "prompt": "You notice that one part of your day consistently leaves you feeling refreshed. How might you make more room for it?",
+      "displayLevel": 1,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "explore_014",
+      "prompt": "Your plans for an afternoon fall through. What are some ways you could make the time meaningful to yourself?",
+      "displayLevel": 1,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "explore_015",
+      "prompt": "You finish a project and are pleased with something other people barely notice. What makes that detail important to you?",
+      "displayLevel": 1,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "explore_016",
+      "prompt": "What do you naturally gravitate toward when nobody is telling you what to do?",
+      "displayLevel": 1,
+      "category": "introspective"
+    },
+    {
+      "id": "explore_017",
+      "prompt": "What is a small thing you have recently discovered that you enjoy?",
+      "displayLevel": 1,
+      "category": "introspective"
+    },
+    {
+      "id": "explore_018",
+      "prompt": "What kind of environment helps you concentrate on something you find interesting?",
+      "displayLevel": 1,
+      "category": "introspective"
+    },
+    {
+      "id": "explore_019",
+      "prompt": "How do you recognize when you're genuinely curious about a topic?",
+      "displayLevel": 1,
+      "category": "introspective"
+    },
+    {
+      "id": "explore_020",
+      "prompt": "What makes a day feel satisfying to you, even if you didn't achieve anything particularly impressive?",
+      "displayLevel": 1,
+      "category": "introspective"
+    },
+    {
+      "id": "explore_021",
+      "prompt": "What is a habit that has become part of your life because you genuinely like it?",
+      "displayLevel": 1,
+      "category": "introspective"
+    },
+    {
+      "id": "explore_022",
+      "prompt": "Think of something you enjoyed as a child. What part of that interest still appeals to you?",
+      "displayLevel": 1,
+      "category": "introspective"
+    },
+    {
+      "id": "explore_023",
+      "prompt": "What do you notice about yourself when you are learning something you have chosen to learn?",
+      "displayLevel": 1,
+      "category": "introspective"
+    },
+    {
+      "id": "explore_024",
+      "prompt": "What makes an activity worth your time, even when you aren't particularly good at it?",
+      "displayLevel": 1,
+      "category": "introspective"
+    },
+    {
+      "id": "explore_025",
+      "prompt": "What kind of experiences do you tend to remember long after they happen?",
+      "displayLevel": 1,
+      "category": "introspective"
+    },
+    {
+      "id": "explore_026",
+      "prompt": "How do your interests change when you're around different people?",
+      "displayLevel": 1,
+      "category": "introspective"
+    },
+    {
+      "id": "explore_027",
+      "prompt": "What is a small decision you made recently that reflected what you actually wanted?",
+      "displayLevel": 1,
+      "category": "introspective"
+    },
+    {
+      "id": "explore_028",
+      "prompt": "What is something you often put off despite wanting to do it?",
+      "displayLevel": 1,
+      "category": "introspective"
+    },
+    {
+      "id": "explore_029",
+      "prompt": "When do you feel that you have enough time to notice the things you care about?",
+      "displayLevel": 1,
+      "category": "introspective"
+    },
+    {
+      "id": "explore_030",
+      "prompt": "What is one thing you would like to make a little more space for in your everyday life?",
+      "displayLevel": 1,
+      "category": "introspective"
+    },
+    {
+      "id": "explore_031",
+      "prompt": "Someone asks you to describe yourself without mentioning your school, grades, or achievements. What would you tell them?",
+      "displayLevel": 2,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "explore_032",
+      "prompt": "A friend assumes you'll enjoy an activity just because the rest of your group does. What helps you determine whether it fits you?",
+      "displayLevel": 2,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "explore_033",
+      "prompt": "A relative asks what you want to be when you grow up, but you are interested in several different things. How would you describe your interests without needing to choose one path?",
+      "displayLevel": 2,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "explore_034",
+      "prompt": "You join an activity because other people recommend it, but it doesn't feel meaningful to you. How would you decide whether to continue?",
+      "displayLevel": 2,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "explore_035",
+      "prompt": "Someone compliments you for a quality you don't often recognize in yourself. What might you consider about the way you see yourself?",
+      "displayLevel": 2,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "explore_036",
+      "prompt": "You are choosing a topic for an independent project. What would make the work feel connected to your values?",
+      "displayLevel": 2,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "explore_037",
+      "prompt": "A person says you seem different around particular friends. What might you reflect on about how you express yourself in different settings?",
+      "displayLevel": 2,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "explore_038",
+      "prompt": "You discover an interest that nobody in your usual group shares. How would you decide whether to pursue it?",
+      "displayLevel": 2,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "explore_039",
+      "prompt": "A friend asks what you would like people to remember about spending time with you. What qualities would matter to you?",
+      "displayLevel": 2,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "explore_040",
+      "prompt": "You disagree with a view you previously accepted without thinking much about it. How would you explore what you believe now?",
+      "displayLevel": 2,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "explore_041",
+      "prompt": "Your school is organizing a week of volunteering, and several causes are competing for your attention. How would you choose where to contribute?",
+      "displayLevel": 2,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "explore_042",
+      "prompt": "You realize two things you care about are competing for your time. How might your values help you make a choice?",
+      "displayLevel": 2,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "explore_043",
+      "prompt": "Someone asks about a tradition or experience that has shaped your identity. What part would you feel comfortable sharing?",
+      "displayLevel": 2,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "explore_044",
+      "prompt": "You have the chance to pursue something you love, but it won't earn an award or formal recognition. How would you decide whether it is still worthwhile?",
+      "displayLevel": 2,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "explore_045",
+      "prompt": "A friend asks what separates the person you are now from the person you were a few years ago. What changes would you reflect on?",
+      "displayLevel": 2,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "explore_046",
+      "prompt": "What are three qualities you value in yourself that do not depend on accomplishment?",
+      "displayLevel": 2,
+      "category": "introspective"
+    },
+    {
+      "id": "explore_047",
+      "prompt": "What is a belief you hold because of your own experiences rather than simply because someone taught it to you?",
+      "displayLevel": 2,
+      "category": "introspective"
+    },
+    {
+      "id": "explore_048",
+      "prompt": "How can you tell the difference between having an interest and feeling obligated to maintain one?",
+      "displayLevel": 2,
+      "category": "introspective"
+    },
+    {
+      "id": "explore_049",
+      "prompt": "What is an aspect of yourself you enjoy exploring but don't feel a need to define yet?",
+      "displayLevel": 2,
+      "category": "introspective"
+    },
+    {
+      "id": "explore_050",
+      "prompt": "What makes something feel meaningful to you, even when other people don't understand its appeal?",
+      "displayLevel": 2,
+      "category": "introspective"
+    },
+    {
+      "id": "explore_051",
+      "prompt": "When do you feel most comfortable being yourself?",
+      "displayLevel": 2,
+      "category": "introspective"
+    },
+    {
+      "id": "explore_052",
+      "prompt": "What is a part of your identity that has changed as you've grown?",
+      "displayLevel": 2,
+      "category": "introspective"
+    },
+    {
+      "id": "explore_053",
+      "prompt": "How do you decide which parts of other people's advice fit your own values?",
+      "displayLevel": 2,
+      "category": "introspective"
+    },
+    {
+      "id": "explore_054",
+      "prompt": "What is the difference between being inspired by someone and trying to become more like them?",
+      "displayLevel": 2,
+      "category": "introspective"
+    },
+    {
+      "id": "explore_055",
+      "prompt": "What is a value that shows up in the small choices you make?",
+      "displayLevel": 2,
+      "category": "introspective"
+    },
+    {
+      "id": "explore_056",
+      "prompt": "What kinds of achievements matter to you personally, whether or not other people notice them?",
+      "displayLevel": 2,
+      "category": "introspective"
+    },
+    {
+      "id": "explore_057",
+      "prompt": "What do you appreciate about your interests that are different from the interests of your friends?",
+      "displayLevel": 2,
+      "category": "introspective"
+    },
+    {
+      "id": "explore_058",
+      "prompt": "How do you feel about having several different interests rather than one defining passion?",
+      "displayLevel": 2,
+      "category": "introspective"
+    },
+    {
+      "id": "explore_059",
+      "prompt": "Think of a choice you made that felt like an expression of who you are. What made it feel that way?",
+      "displayLevel": 2,
+      "category": "introspective"
+    },
+    {
+      "id": "explore_060",
+      "prompt": "What is something about yourself you would like to understand better without feeling pressure to change it?",
+      "displayLevel": 2,
+      "category": "introspective"
+    },
+    {
+      "id": "explore_061",
+      "prompt": "You see someone your age sharing an achievement you have been working toward. How might you make room for both their success and your own feelings?",
+      "displayLevel": 3,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "explore_062",
+      "prompt": "You spend time scrolling through social media and notice that you are comparing your day with everyone else's. What might help you decide whether to keep scrolling or take a break?",
+      "displayLevel": 3,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "explore_063",
+      "prompt": "An account you follow makes ordinary life seem less exciting by comparison. How could you evaluate whether following that account is useful to you?",
+      "displayLevel": 3,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "explore_064",
+      "prompt": "You see people online presenting an idealized version of their appearance. What would you want to remind yourself before drawing conclusions about your own worth?",
+      "displayLevel": 3,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "explore_065",
+      "prompt": "You post something you are proud of, but it receives less attention than you anticipated. How might you reconnect with what made you proud of it in the first place?",
+      "displayLevel": 3,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "explore_066",
+      "prompt": "A friend shares a highly edited photo and says that everyone should look like it. What assumptions about online images would you question?",
+      "displayLevel": 3,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "explore_067",
+      "prompt": "Your feed is full of people describing how productive they were before breakfast. How would you decide whether their routines are relevant to your own life?",
+      "displayLevel": 3,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "explore_068",
+      "prompt": "You notice you're tempted to share a photo of an experience mainly because you think it will impress others. What could you ask yourself before posting?",
+      "displayLevel": 3,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "explore_069",
+      "prompt": "Friends keep mentioning a trend you aren't interested in. How would you decide whether joining it would actually be enjoyable for you?",
+      "displayLevel": 3,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "explore_070",
+      "prompt": "You have a chance to spend a weekend away from your usual online routine. What would you want to notice about how you spend your time?",
+      "displayLevel": 3,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "explore_071",
+      "prompt": "Several people online are promoting conflicting ideas about what success looks like. How would you determine which messages, if any, reflect your own values?",
+      "displayLevel": 3,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "explore_072",
+      "prompt": "You watch someone share a beautiful moment and notice that your first thought is that your life should look similar. What could help you appreciate what you have without dismissing that feeling?",
+      "displayLevel": 3,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "explore_073",
+      "prompt": "A creator you admire begins promoting products or lifestyles you cannot relate to. How could you decide whether to continue engaging with their content?",
+      "displayLevel": 3,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "explore_074",
+      "prompt": "You feel a strong urge to check your phone while doing something you normally enjoy. What could help you understand what you are looking for in that moment?",
+      "displayLevel": 3,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "explore_075",
+      "prompt": "A friend says they want to spend less time comparing themselves to people online. What realistic ideas could you explore together without judging their current habits?",
+      "displayLevel": 3,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "explore_076",
+      "prompt": "How does your definition of success change after spending time on social media?",
+      "displayLevel": 3,
+      "category": "introspective"
+    },
+    {
+      "id": "explore_077",
+      "prompt": "What kinds of online content inspire you, and what kinds tend to make you feel pressure?",
+      "displayLevel": 3,
+      "category": "introspective"
+    },
+    {
+      "id": "explore_078",
+      "prompt": "When do you notice yourself comparing your progress to someone else's?",
+      "displayLevel": 3,
+      "category": "introspective"
+    },
+    {
+      "id": "explore_079",
+      "prompt": "What is something you value about yourself that cannot be measured by likes, comments, or views?",
+      "displayLevel": 3,
+      "category": "introspective"
+    },
+    {
+      "id": "explore_080",
+      "prompt": "How do you distinguish motivation that comes from admiration from pressure that comes from comparison?",
+      "displayLevel": 3,
+      "category": "introspective"
+    },
+    {
+      "id": "explore_081",
+      "prompt": "What do you wish social media showed more honestly about everyday life?",
+      "displayLevel": 3,
+      "category": "introspective"
+    },
+    {
+      "id": "explore_082",
+      "prompt": "What is the difference between enjoying recognition and depending on recognition to feel good about something you've done?",
+      "displayLevel": 3,
+      "category": "introspective"
+    },
+    {
+      "id": "explore_083",
+      "prompt": "Which online spaces make you feel more curious, connected, or informed, and why?",
+      "displayLevel": 3,
+      "category": "introspective"
+    },
+    {
+      "id": "explore_084",
+      "prompt": "When you compare yourself to someone, what parts of their life might you not be seeing?",
+      "displayLevel": 3,
+      "category": "introspective"
+    },
+    {
+      "id": "explore_085",
+      "prompt": "How do you want the time you spend online to fit into the rest of your life?",
+      "displayLevel": 3,
+      "category": "introspective"
+    },
+    {
+      "id": "explore_086",
+      "prompt": "What helps you feel present during an experience without thinking about how it might look to someone else?",
+      "displayLevel": 3,
+      "category": "introspective"
+    },
+    {
+      "id": "explore_087",
+      "prompt": "What would make you feel more comfortable with your individuality, even when a particular image or lifestyle is popular?",
+      "displayLevel": 3,
+      "category": "introspective"
+    },
+    {
+      "id": "explore_088",
+      "prompt": "How do you decide whether a trend is genuinely interesting to you or simply difficult to ignore?",
+      "displayLevel": 3,
+      "category": "introspective"
+    },
+    {
+      "id": "explore_089",
+      "prompt": "What is something meaningful you can do offline that doesn't need an audience?",
+      "displayLevel": 3,
+      "category": "introspective"
+    },
+    {
+      "id": "explore_090",
+      "prompt": "If you could choose one intentional change to your online habits, what would you experiment with and why?",
+      "displayLevel": 3,
+      "category": "introspective"
+    },
+    {
+      "id": "explore_091",
+      "prompt": "You must choose between two opportunities you are genuinely excited about. How would you figure out which one best fits what matters to you right now?",
+      "displayLevel": 4,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "explore_092",
+      "prompt": "A goal you have worked toward no longer feels as meaningful as it once did. What could help you decide whether to keep pursuing it, change it, or let it go?",
+      "displayLevel": 4,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "explore_093",
+      "prompt": "You receive a disappointing result after putting effort into a project. How might you reflect on what you learned without treating the result as a judgment of your worth?",
+      "displayLevel": 4,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "explore_094",
+      "prompt": "A familiar routine is changing, and you are unsure what the new routine will be like. What could help you prepare for the parts you can control?",
+      "displayLevel": 4,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "explore_095",
+      "prompt": "You feel pulled between a plan that is comfortable and one that involves learning something unfamiliar. How would you weigh the benefits of each?",
+      "displayLevel": 4,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "explore_096",
+      "prompt": "People you admire seem to have clear plans for their futures, while you are still deciding. What could help you explore possibilities without rushing?",
+      "displayLevel": 4,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "explore_097",
+      "prompt": "You've agreed to try a new activity and feel uncertain whether you'll enjoy it. How might you approach the first experience with curiosity rather than a demand for immediate success?",
+      "displayLevel": 4,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "explore_098",
+      "prompt": "You realize you have set a goal partly because other people expected you to achieve it. What questions could help you understand whether it is also something you want?",
+      "displayLevel": 4,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "explore_099",
+      "prompt": "An unexpected setback means you have to change a plan you were excited about. How might you decide what is still possible?",
+      "displayLevel": 4,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "explore_100",
+      "prompt": "A friend asks how to choose between two options, neither of which is clearly better. What would you suggest they consider?",
+      "displayLevel": 4,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "explore_101",
+      "prompt": "You have several commitments you care about, but you cannot give each the same amount of time. How would you choose where to focus this month?",
+      "displayLevel": 4,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "explore_102",
+      "prompt": "You are offered feedback that challenges the way you see your own abilities. How could you consider the helpful parts without letting one opinion define you?",
+      "displayLevel": 4,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "explore_103",
+      "prompt": "You try something new and discover you are not especially good at it yet. How could you decide whether it is something you want to keep learning?",
+      "displayLevel": 4,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "explore_104",
+      "prompt": "A choice you made hasn't turned out as you hoped. How could you reflect on it and decide which adjustments might be useful?",
+      "displayLevel": 4,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "explore_105",
+      "prompt": "You're considering changing something important about your future plans. What would you want to understand about your reasons before making a decision?",
+      "displayLevel": 4,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "explore_106",
+      "prompt": "How do you tell the difference between a challenge you want to work through and a goal you no longer want?",
+      "displayLevel": 4,
+      "category": "introspective"
+    },
+    {
+      "id": "explore_107",
+      "prompt": "What kinds of uncertainty are easier for you to accept, and what helps?",
+      "displayLevel": 4,
+      "category": "introspective"
+    },
+    {
+      "id": "explore_108",
+      "prompt": "What does progress look like when the outcome you hoped for is still far away?",
+      "displayLevel": 4,
+      "category": "introspective"
+    },
+    {
+      "id": "explore_109",
+      "prompt": "What is an expectation you place on yourself that you might benefit from reconsidering?",
+      "displayLevel": 4,
+      "category": "introspective"
+    },
+    {
+      "id": "explore_110",
+      "prompt": "When have you learned something about yourself because a plan did not work out?",
+      "displayLevel": 4,
+      "category": "introspective"
+    },
+    {
+      "id": "explore_111",
+      "prompt": "What would help you make a decision without trying to predict every possible outcome?",
+      "displayLevel": 4,
+      "category": "introspective"
+    },
+    {
+      "id": "explore_112",
+      "prompt": "How do you distinguish a temporary difficult moment from a reason to change direction?",
+      "displayLevel": 4,
+      "category": "introspective"
+    },
+    {
+      "id": "explore_113",
+      "prompt": "What is a helpful way for you to respond to a mistake that you cannot undo?",
+      "displayLevel": 4,
+      "category": "introspective"
+    },
+    {
+      "id": "explore_114",
+      "prompt": "What is the difference between being responsible for your choices and blaming yourself for circumstances outside your control?",
+      "displayLevel": 4,
+      "category": "introspective"
+    },
+    {
+      "id": "explore_115",
+      "prompt": "How do you decide which advice about your future deserves the most attention?",
+      "displayLevel": 4,
+      "category": "introspective"
+    },
+    {
+      "id": "explore_116",
+      "prompt": "What makes it easier for you to begin something before you feel completely ready?",
+      "displayLevel": 4,
+      "category": "introspective"
+    },
+    {
+      "id": "explore_117",
+      "prompt": "What have you learned about what you need when life becomes especially busy?",
+      "displayLevel": 4,
+      "category": "introspective"
+    },
+    {
+      "id": "explore_118",
+      "prompt": "How can you give yourself permission to change your mind while still taking your commitments seriously?",
+      "displayLevel": 4,
+      "category": "introspective"
+    },
+    {
+      "id": "explore_119",
+      "prompt": "What makes a decision feel aligned with your values even when it isn't the easiest option?",
+      "displayLevel": 4,
+      "category": "introspective"
+    },
+    {
+      "id": "explore_120",
+      "prompt": "What is one uncertainty you could approach through a small experience or experiment rather than trying to answer it all at once?",
+      "displayLevel": 4,
+      "category": "introspective"
+    },
+    {
+      "id": "explore_121",
+      "prompt": "You are deciding between an impressive achievement that others would recognize and a quieter project that you think would make a meaningful contribution. How would you weigh them?",
+      "displayLevel": 5,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "explore_122",
+      "prompt": "Imagine you are creating a personal definition of success that you could revisit over the next few years. What would you include, and what might you intentionally leave out?",
+      "displayLevel": 5,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "explore_123",
+      "prompt": "Someone asks how your interests could contribute to an issue you care about in the future. What connections would you explore?",
+      "displayLevel": 5,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "explore_124",
+      "prompt": "You discover that an ambitious long-term goal requires sacrifices in areas of life that matter to you. What would help you decide whether the trade-off is worthwhile?",
+      "displayLevel": 5,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "explore_125",
+      "prompt": "You are invited to design an independent learning project with no assigned outcome. What question or problem would you explore, and what would you hope to learn?",
+      "displayLevel": 5,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "explore_126",
+      "prompt": "You notice that an activity you genuinely love is becoming a source of pressure because you feel a need to excel at it. What might help you preserve its meaning?",
+      "displayLevel": 5,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "explore_127",
+      "prompt": "A mentor asks what kind of person you hope to become rather than what job you want. How would you answer?",
+      "displayLevel": 5,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "explore_128",
+      "prompt": "An opportunity leads you to discover an issue you hadn't previously considered important. How might you decide whether it is something you want to keep learning about?",
+      "displayLevel": 5,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "explore_129",
+      "prompt": "Imagine you are able to spend a year learning about an area of life you find meaningful. What would you explore, and why?",
+      "displayLevel": 5,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "explore_130",
+      "prompt": "You're asked to reflect on a moment that challenged a belief you had about yourself or the world. What did you learn about being open to change?",
+      "displayLevel": 5,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "explore_131",
+      "prompt": "A future plan looks good on paper but doesn't leave much space for relationships, interests, or rest. How might you rethink the plan around the things you value?",
+      "displayLevel": 5,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "explore_132",
+      "prompt": "You realize that the way you used to describe your identity no longer captures who you are. How might you find language that reflects who you are becoming?",
+      "displayLevel": 5,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "explore_133",
+      "prompt": "Someone asks what change you would like to make in your community through your own interests or skills. What would you choose, and what could be a starting point?",
+      "displayLevel": 5,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "explore_134",
+      "prompt": "Imagine meeting your future self several years from now. Rather than asking what they achieved, what would you want to know about how they live?",
+      "displayLevel": 5,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "explore_135",
+      "prompt": "You have the chance to revisit a goal you once gave up on. How would you decide whether returning to it would be meaningful to the person you are now?",
+      "displayLevel": 5,
+      "category": "real_life_scenario"
+    },
+    {
+      "id": "explore_136",
+      "prompt": "What does living in a way that reflects your values mean to you beyond what you hope to achieve?",
+      "displayLevel": 5,
+      "category": "introspective"
+    },
+    {
+      "id": "explore_137",
+      "prompt": "How has your understanding of what makes someone successful changed over time?",
+      "displayLevel": 5,
+      "category": "introspective"
+    },
+    {
+      "id": "explore_138",
+      "prompt": "Which interests or experiences make you feel a sense of purpose without requiring recognition?",
+      "displayLevel": 5,
+      "category": "introspective"
+    },
+    {
+      "id": "explore_139",
+      "prompt": "What kind of person do you hope the pursuit of your goals helps you become?",
+      "displayLevel": 5,
+      "category": "introspective"
+    },
+    {
+      "id": "explore_140",
+      "prompt": "What is a belief about your abilities or future that you would like to approach with more openness?",
+      "displayLevel": 5,
+      "category": "introspective"
+    },
+    {
+      "id": "explore_141",
+      "prompt": "What does having a meaningful life look like to you at this particular stage of your life?",
+      "displayLevel": 5,
+      "category": "introspective"
+    },
+    {
+      "id": "explore_142",
+      "prompt": "How do you want to design a future that allows room for your interests to change?",
+      "displayLevel": 5,
+      "category": "introspective"
+    },
+    {
+      "id": "explore_143",
+      "prompt": "What do you hope the experiences you are having now will teach you about what matters to you?",
+      "displayLevel": 5,
+      "category": "introspective"
+    },
+    {
+      "id": "explore_144",
+      "prompt": "What is something you want to understand about the world that might help you make more thoughtful choices?",
+      "displayLevel": 5,
+      "category": "introspective"
+    },
+    {
+      "id": "explore_145",
+      "prompt": "How can you measure your own progress without treating someone else's timeline as a standard for yours?",
+      "displayLevel": 5,
+      "category": "introspective"
+    },
+    {
+      "id": "explore_146",
+      "prompt": "What kind of relationships, experiences, or contributions would make a future achievement feel especially meaningful?",
+      "displayLevel": 5,
+      "category": "introspective"
+    },
+    {
+      "id": "explore_147",
+      "prompt": "What do you hope remains true about the way you treat yourself, even as your goals become more ambitious?",
+      "displayLevel": 5,
+      "category": "introspective"
+    },
+    {
+      "id": "explore_148",
+      "prompt": "What is an area where you would like to replace pressure to have the right answers with a willingness to keep learning?",
+      "displayLevel": 5,
+      "category": "introspective"
+    },
+    {
+      "id": "explore_149",
+      "prompt": "How might your understanding of your own values help you contribute to a community you care about?",
+      "displayLevel": 5,
+      "category": "introspective"
+    },
+    {
+      "id": "explore_150",
+      "prompt": "If you could make one intentional choice now that would help you become more like the person you want to be, what would it be and why?",
+      "displayLevel": 5,
+      "category": "introspective"
+    }
+  ]
+}

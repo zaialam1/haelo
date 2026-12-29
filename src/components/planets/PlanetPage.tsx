@@ -10,6 +10,7 @@ import { getVoicePlanetPageData } from "@/lib/planets/data";
 import { hasSeenMilestone } from "@/lib/preferences/types";
 import { createClient } from "@/lib/supabase/server";
 import { PlanetHeroVisual } from "./PlanetHeroVisual";
+import { PlanetQuestionCard } from "./PlanetQuestionCard";
 import { PlanetScenarioCards } from "./PlanetScenarioCards";
 import { RecommendedForYou } from "@/components/recommendations/RecommendedForYou";
 import { loadPlanetSlotAssignments } from "@/lib/cosmetics/data";
@@ -89,11 +90,11 @@ export async function PlanetPage({ planetId }: PlanetPageProps) {
 
       <HomeNavWithRole pinned  />
 
-      <main className="relative z-10 mx-auto w-full max-w-6xl px-5 pb-28 pt-16 sm:px-8 sm:pb-32 sm:pt-20 lg:px-10">
+      <main className="planet-page-main page-rise relative z-10 mx-auto w-full max-w-6xl px-5 pb-28 pt-16 sm:px-8 sm:pb-32 sm:pt-20 lg:px-10">
         <TransitionLink
           href="/home"
           variant="fade"
-          className="mb-6 inline-flex w-fit items-center gap-1.5 rounded-full py-1.5 text-sm transition-opacity hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--violet)] sm:mb-8"
+          className="planet-page-back mb-6 inline-flex w-fit items-center gap-1.5 rounded-full py-1.5 text-sm transition-opacity hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--violet)] sm:mb-8"
           style={{ color: "var(--foreground-muted)" }}
         >
           <svg
@@ -130,7 +131,7 @@ export async function PlanetPage({ planetId }: PlanetPageProps) {
             />
 
             <h1
-              className="mt-7 font-[family-name:var(--font-fraunces)] text-3xl tracking-tight sm:mt-8 sm:text-4xl lg:mt-9 lg:text-5xl"
+              className="planet-page-title mt-7 font-[family-name:var(--font-fraunces)] text-3xl tracking-tight sm:mt-8 sm:text-4xl lg:mt-9 lg:text-5xl"
               style={{
                 color: "var(--foreground)",
                 fontVariationSettings: '"opsz" 72, "SOFT" 45, "WONK" 0, "wght" 550',
@@ -138,10 +139,16 @@ export async function PlanetPage({ planetId }: PlanetPageProps) {
             >
               {content.label}
             </h1>
+            <p
+              className="planet-page-lead mt-3 max-w-md text-[0.9375rem] leading-relaxed lg:max-w-lg"
+              style={{ color: "var(--foreground-muted)" }}
+            >
+              {content.shortLine}
+            </p>
 
             {teaser.hint && teaser.remainingToNext != null ? (
               <div
-                className="mt-5 w-full max-w-[12rem] lg:max-w-[14rem]"
+                className="planet-page-progress mt-5 w-full max-w-[12rem] lg:max-w-[14rem]"
                 aria-live="polite"
               >
                 <div
@@ -184,38 +191,15 @@ export async function PlanetPage({ planetId }: PlanetPageProps) {
             ) : null}
           </header>
 
-          <section
-            className="flex flex-col items-center text-center lg:items-start lg:text-left"
-            aria-labelledby="try-this-heading"
-          >
-            <SectionLabel>Next question</SectionLabel>
-            <h2 id="try-this-heading" className="sr-only">
-              Next {content.label} question
-            </h2>
-            <p
-              className="mt-4 max-w-lg font-[family-name:var(--font-fraunces)] text-xl leading-snug sm:text-2xl lg:text-[1.65rem]"
-              style={{
-                color: "var(--foreground)",
-                fontVariationSettings: '"opsz" 72, "SOFT" 35, "WONK" 0, "wght" 500',
-              }}
-            >
-              &ldquo;{content.tryThis}&rdquo;
-            </p>
-
-            <TransitionLink
-              href={content.sessionHref}
-              variant="fade"
-              accent={planet.color}
-              className="mt-8 inline-flex min-h-12 items-center justify-center rounded-full px-8 py-3 text-sm font-semibold tracking-wide transition-transform hover:scale-[1.03] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--gold)] sm:mt-9 sm:text-base"
-              style={{
-                background: "var(--violet)",
-                color: "var(--on-violet)",
-                boxShadow: `0 8px 28px color-mix(in srgb, var(--violet) 28%, transparent)`,
-              }}
-            >
-              {content.sessionCta}
-            </TransitionLink>
-          </section>
+          <PlanetQuestionCard
+            planet={planetId}
+            planetLabel={content.label}
+            initialPromptId={content.tryThisId ?? null}
+            initialText={content.tryThis}
+            sessionBaseHref={`/session/${planetId}`}
+            sessionCta={content.sessionCta}
+            accent={planet.color}
+          />
         </div>
 
         {planetRecommendations.length > 0 ? (
@@ -317,6 +301,11 @@ export async function PlanetPage({ planetId }: PlanetPageProps) {
           </section>
         </div>
       </main>
+
+      <div
+        id="planet-session-cta-slot"
+        className="planet-session-cta-slot lg:hidden"
+      />
 
       <HomeBottomNav />
       <LazyProductTour />

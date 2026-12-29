@@ -2,7 +2,9 @@
 
 import { useEffect, useId, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import { useTransitionPush } from "@/components/transitions/useTransitionPush";
 import { ResponseReview } from "@/components/session/ResponseReview";
+import { SessionAnalysisPanel } from "@/components/session/SessionAnalysisPanel";
 import { HaloProcessing } from "@/components/ui/HaloProcessing";
 import { DEFAULT_MAX_RECORDING_SECONDS } from "@/config/recording";
 import { useAudioRecorder } from "@/hooks/useAudioRecorder";
@@ -25,6 +27,7 @@ import {
   markExperimentIntentAction,
   markExperimentTriedAction,
 } from "@/lib/gamification/actions";
+import { isSpeakingExperiment } from "@/lib/sessions/feedbackPayload";
 
 type SessionRetryClientProps = {
   planet: Planet;
@@ -62,6 +65,7 @@ export function SessionRetryClient({
   guestMode = false,
 }: SessionRetryClientProps) {
   const router = useRouter();
+  const push = useTransitionPush();
   const content = getPlanetPageContent(planet);
   const accent = getVoicePlanetById(planet)?.color ?? "var(--violet)";
   const statusId = useId();
@@ -80,7 +84,8 @@ export function SessionRetryClient({
         : planetSessionFlow(planet));
 
   const experiment = initialSession.analysis?.experiment;
-  const isExperiment = experimentIntent && Boolean(experiment);
+  const speakingExperiment = isSpeakingExperiment(experiment);
+  const isExperiment = experimentIntent && speakingExperiment;
   const existingSecond = initialSession.session_attempts.find(
     (a) => a.attempt_number === 2,
   );
@@ -143,7 +148,7 @@ export function SessionRetryClient({
         await markExperimentTriedAction(sessionId);
       }
       kickoffSessionProcessing(sessionId);
-      router.push(flow.compareHref(sessionId));
+      push(flow.compareHref(sessionId));
     } catch (e) {
       setSaveError(
         e instanceof Error ? e.message : "Couldn’t save this recording. Try again.",
@@ -172,6 +177,24 @@ export function SessionRetryClient({
         </h1>
       </header>
 
+      {initialSession.analysis?.status === "ready" ? (
+        <section className="mt-10">
+          <p
+            className="text-[0.6875rem] font-semibold tracking-[0.1em] uppercase"
+            style={{ color: "var(--foreground-muted)" }}
+          >
+            First response feedback
+          </p>
+          <div className="mt-4">
+            <SessionAnalysisPanel
+              analysis={initialSession.analysis}
+              analysisStatus={initialSession.analysis_status}
+              accentColor={accent}
+            />
+          </div>
+        </section>
+      ) : null}
+
       <section className="mt-10">
         <p
           className="text-[0.6875rem] font-semibold tracking-[0.1em] uppercase"
@@ -179,9 +202,11 @@ export function SessionRetryClient({
         >
           {isExperiment
             ? "The experiment"
-            : experiment
+            : speakingExperiment
               ? "Something to try"
-              : "This time"}
+              : experiment
+                ? "Something you could try"
+                : "This time"}
         </p>
         {experiment ? (
           <>

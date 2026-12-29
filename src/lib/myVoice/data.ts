@@ -63,7 +63,7 @@ export async function upsertOwnVoiceSummary(opts: {
   const generatedAt = nowIso();
   const payload = {
     user_id: opts.userId,
-    summary_version: 1,
+    summary_version: 2,
     generated_at: generatedAt,
     session_count_at_generation: opts.sessionCount,
     latest_session_at_generation: opts.latestSessionAt,

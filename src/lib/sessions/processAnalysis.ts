@@ -21,6 +21,11 @@ import {
 } from "@/lib/sessions/analysisProvider";
 import { transcriptLooksLikeSpeech } from "@/lib/sessions/formatTranscript";
 import { mapAnalysisRow, pickAnalysisRow } from "@/lib/sessions/analysisMap";
+import {
+  serializeStoredFeedbackPayload,
+  type StoredFeedbackPayload,
+} from "@/lib/sessions/feedbackPayload";
+import type { FeedbackAttempt } from "@/lib/sessions/types";
 import type { SessionAnalysisRow } from "@/lib/sessions/types";
 import {
   getTranscriptionProviderStatus,
@@ -37,6 +42,45 @@ type ProcessResult = {
   transcriptStatus: string;
   analysisStatus: string;
   message: string;
+};
+
+const SUPPORT_NOTE =
+  "This is not speaking feedback. If you might be in danger, contact a trusted adult or local emergency services now.";
+const SUPPORT_RESOURCES = DISTRESS_SUPPORT_COPY.resources
+  .map((item) => `${item.label}. ${item.detail}.`)
+  .join(" ");
+const SUPPORT_EXPERIMENT = {
+  title: "Talk to someone who can help",
+  instruction:
+    "Reach out to a trusted adult, counselor, or local emergency services. Halo cannot monitor or respond to emergencies.",
+  kind: "real_life" as const,
+};
+
+/** Saved in place of speaking feedback when a recording is flagged. */
+const SUPPORT_RESPONSE = {
+  strength: {
+    title: DISTRESS_SUPPORT_COPY.title,
+    description: DISTRESS_SUPPORT_COPY.body,
+  },
+  observation: { title: "Getting help", description: SUPPORT_NOTE },
+  content: { title: "Getting help", description: SUPPORT_NOTE },
+  delivery: { title: "Support resources", description: SUPPORT_RESOURCES },
+  evidence: [],
+  experiment: SUPPORT_EXPERIMENT,
+  analysisSchemaVersion: "2",
+  journeyMetrics: [],
+};
+
+/** The same response, kept as the first attempt once a retake has feedback. */
+const SUPPORT_ATTEMPT: FeedbackAttempt = {
+  sections: [
+    { title: DISTRESS_SUPPORT_COPY.title, body: DISTRESS_SUPPORT_COPY.body },
+    { title: "Getting help", body: SUPPORT_NOTE },
+    { title: "Support resources", body: SUPPORT_RESOURCES },
+  ],
+  speakingInsights: null,
+  experiment: SUPPORT_EXPERIMENT,
+  evidence: [],
 };
 
 async function markAttemptTranscript(
@@ -116,8 +160,15 @@ async function saveReadyAnalysis(
     observation: { title: string; description: string };
     content?: { title: string; description: string };
     delivery?: { title: string; description: string };
-    evidence: AnalysisEvidence[];
-    experiment: { title: string; instruction: string };
+    evidence: AnalysisEvidence[] | StoredFeedbackPayload;
+    experiment?: {
+      title: string;
+      instruction: string;
+      kind?: "speaking" | "real_life";
+    } | null;
+    sections?: { title: string; body: string }[];
+    speakingInsights?: { body: string } | null;
+    priorAttempt?: FeedbackAttempt | null;
     comparisonObservation?: string;
     comparison?: {
       whatChanged: string;
@@ -144,10 +195,30 @@ async function saveReadyAnalysis(
     delivery_title: payload.delivery?.title ?? null,
     delivery_description: payload.delivery?.description ?? null,
     analysis_schema_version: payload.analysisSchemaVersion ?? "2",
-    safety_flag: payload.safetyFlag ?? null,
-    evidence: payload.evidence,
-    experiment_title: payload.experiment.title,
-    experiment_instruction: payload.experiment.instruction,
+    // Left out when there is no flag, so a clean save can never clear one.
+    ...(payload.safetyFlag ? { safety_flag: payload.safetyFlag } : {}),
+    evidence: Array.isArray(payload.evidence)
+      ? serializeStoredFeedbackPayload({
+          quotes: payload.evidence,
+          sections:
+            payload.sections ??
+            [
+              {
+                title: payload.strength.title,
+                body: payload.strength.description,
+              },
+              {
+                title: payload.observation.title,
+                body: payload.observation.description,
+              },
+            ],
+          speakingInsights: payload.speakingInsights ?? null,
+          experiment: payload.experiment ?? null,
+          priorAttempt: payload.priorAttempt ?? null,
+        })
+      : payload.evidence,
+    experiment_title: payload.experiment?.title ?? null,
+    experiment_instruction: payload.experiment?.instruction ?? null,
     comparison_observation: payload.comparisonObservation ?? null,
     completed_at: now,
   };
@@ -248,6 +319,9 @@ async function ensureAttemptTranscript(
   if (whisperReady) {
     return existing;
   }
+
+  // Live browser transcripts are useful fallbacks, but they are not final
+  // until a punctuation-aware transcription pass succeeds.
 
   const transcriptionStatus = getTranscriptionProviderStatus();
   if (!transcriptionStatus.available) {
@@ -441,38 +515,21 @@ export async function processSessionAnalysis(
       }
     }
 
+    // A flag belongs to the session. A later clean retake does not clear it.
+    const firstDistress = useSecond
+      ? assessTranscriptDistress(firstTranscript)
+      : null;
+    const originalFlag =
+      (priorAnalysisRow as SessionAnalysisRow | null)?.safety_flag ??
+      (firstDistress?.flagged ? firstDistress.category : null);
+
     const distress = assessTranscriptDistress(activeTranscript);
-    if (distress.flagged) {
+    // Re-running the same flagged recording keeps its support response.
+    if (distress.flagged || (originalFlag && !useSecond)) {
       await saveReadyAnalysis(sessionId, {
-        strength: {
-          title: DISTRESS_SUPPORT_COPY.title,
-          description: DISTRESS_SUPPORT_COPY.body,
-        },
-        observation: {
-          title: "Getting help",
-          description:
-            "This is not speaking feedback. If you might be in danger, contact a trusted adult or local emergency services now.",
-        },
-        content: {
-          title: "Getting help",
-          description:
-            "This is not speaking feedback. If you might be in danger, contact a trusted adult or local emergency services now.",
-        },
-        delivery: {
-          title: "Support resources",
-          description: DISTRESS_SUPPORT_COPY.resources
-            .map((item) => `${item.label}. ${item.detail}.`)
-            .join(" "),
-        },
-        evidence: [],
-        experiment: {
-          title: "Talk to someone who can help",
-          instruction:
-            "Reach out to a trusted adult, counselor, or local emergency services. Halo cannot monitor or respond to emergencies.",
-        },
-        analysisSchemaVersion: "2",
-        safetyFlag: distress.category,
-        journeyMetrics: [],
+        ...SUPPORT_RESPONSE,
+        safetyFlag:
+          originalFlag ?? (distress.flagged ? distress.category : "moderation"),
       });
       return {
         transcriptStatus: firstTranscript ? "ready" : "unavailable",
@@ -491,6 +548,9 @@ export async function processSessionAnalysis(
       };
     }
 
+    // Never compare a retake with a flagged answer as if both were practice.
+    const comparesToFirst = useSecond && !originalFlag;
+
     const analysisInput = buildSessionAnalysisInput({
       sessionId,
       planet: sessionRow.planet,
@@ -498,13 +558,14 @@ export async function processSessionAnalysis(
       transcript: activeTranscript,
       sourceType: sessionRow.source ?? "planet",
       attemptNumber: useSecond ? 2 : 1,
-      priorTranscript: useSecond ? firstTranscript : undefined,
-      priorFeedback: useSecond
+      priorTranscript: comparesToFirst ? firstTranscript : undefined,
+      priorFeedback: comparesToFirst
         ? {
             strength: priorAnalysis?.strength ?? null,
             content: priorAnalysis?.content ?? priorAnalysis?.observation ?? null,
             delivery: priorAnalysis?.delivery ?? null,
             experiment: priorAnalysis?.experiment ?? null,
+            sections: priorAnalysis?.sections ?? null,
           }
         : null,
       durationSeconds: activeAttempt.duration_seconds,
@@ -515,7 +576,7 @@ export async function processSessionAnalysis(
         : unavailableAcousticMetrics(
             "No acoustic metrics were stored for this recording.",
           ),
-      priorAcousticMetrics: useSecond
+      priorAcousticMetrics: comparesToFirst
         ? primary.acoustic_metrics
           ? validateAcousticMetrics(primary.acoustic_metrics)
           : unavailableAcousticMetrics(
@@ -530,35 +591,8 @@ export async function processSessionAnalysis(
     } catch (error) {
       if (error instanceof Error && error.message === "SAFETY_MODERATION_FLAGGED") {
         await saveReadyAnalysis(sessionId, {
-          strength: {
-            title: DISTRESS_SUPPORT_COPY.title,
-            description: DISTRESS_SUPPORT_COPY.body,
-          },
-          observation: {
-            title: "Getting help",
-            description:
-              "This is not speaking feedback. If you might be in danger, contact a trusted adult or local emergency services now.",
-          },
-          content: {
-            title: "Getting help",
-            description:
-              "This is not speaking feedback. If you might be in danger, contact a trusted adult or local emergency services now.",
-          },
-          delivery: {
-            title: "Support resources",
-            description: DISTRESS_SUPPORT_COPY.resources
-              .map((item) => `${item.label}. ${item.detail}.`)
-              .join(" "),
-          },
-          evidence: [],
-          experiment: {
-            title: "Talk to someone who can help",
-            instruction:
-              "Reach out to a trusted adult, counselor, or local emergency services. Halo cannot monitor or respond to emergencies.",
-          },
-          analysisSchemaVersion: "2",
-          safetyFlag: "moderation",
-          journeyMetrics: [],
+          ...SUPPORT_RESPONSE,
+          safetyFlag: originalFlag ?? "moderation",
         });
         return {
           transcriptStatus: firstTranscript ? "ready" : "unavailable",
@@ -569,7 +603,40 @@ export async function processSessionAnalysis(
       throw error;
     }
 
-    await saveReadyAnalysis(sessionId, result);
+    const priorAttempt = originalFlag
+      ? SUPPORT_ATTEMPT
+      : useSecond && priorAnalysis?.status === "ready"
+        ? {
+            sections:
+              priorAnalysis.sections ??
+              [
+                priorAnalysis.strength
+                  ? {
+                      title: priorAnalysis.strength.title,
+                      body: priorAnalysis.strength.description,
+                    }
+                  : null,
+                priorAnalysis.content
+                  ? {
+                      title: priorAnalysis.content.title,
+                      body: priorAnalysis.content.description,
+                    }
+                  : null,
+              ].filter(
+                (section): section is { title: string; body: string } =>
+                  Boolean(section),
+              ),
+            speakingInsights: priorAnalysis.speakingInsights ?? null,
+            experiment: priorAnalysis.experiment ?? null,
+            evidence: priorAnalysis.evidence ?? [],
+          }
+        : null;
+
+    await saveReadyAnalysis(sessionId, {
+      ...result,
+      priorAttempt,
+      safetyFlag: originalFlag ?? result.safetyFlag,
+    });
     return {
       transcriptStatus: firstTranscript ? "ready" : "unavailable",
       analysisStatus: "ready",
@@ -581,7 +648,7 @@ export async function processSessionAnalysis(
       second &&
       priorAnalysis.strength &&
       priorAnalysis.observation &&
-      priorAnalysis.experiment
+      priorAnalysis.observation
     ) {
       await saveReadyAnalysis(sessionId, {
         strength: priorAnalysis.strength,
@@ -589,7 +656,10 @@ export async function processSessionAnalysis(
         content: priorAnalysis.content,
         delivery: priorAnalysis.delivery,
         evidence: priorAnalysis.evidence ?? [],
-        experiment: priorAnalysis.experiment,
+        experiment: priorAnalysis.experiment ?? null,
+        sections: priorAnalysis.sections,
+        speakingInsights: priorAnalysis.speakingInsights ?? null,
+        priorAttempt: priorAnalysis.priorAttempt ?? null,
         comparisonObservation: priorAnalysis.comparisonObservation,
         analysisSchemaVersion: priorAnalysis.analysisSchemaVersion ?? "2",
         safetyFlag: priorAnalysis.safetyFlag,

@@ -13,7 +13,7 @@ import { createClient } from "@/lib/supabase/server";
 export const metadata: Metadata = {
   title: "Professional | Halo",
   description:
-    "Halo Professional Mode. Recommend confidence and communication practice while keeping recordings private.",
+    "Halo Professional Mode. Recommend confidence and self-expression practice while keeping recordings private.",
 };
 
 export default async function ProfessionalPage() {

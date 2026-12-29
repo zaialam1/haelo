@@ -12,14 +12,20 @@ import {
 } from "react";
 import { usePathname, useRouter } from "next/navigation";
 
-export type TransitionVariant = "fade" | "warp";
+import {
+  ENTER_MS,
+  resolveScene,
+  type TransitionVariant,
+} from "@/lib/motion/scenes";
+
+export type { TransitionVariant };
 
 type TransitionRequest = {
   href: string;
   variant: TransitionVariant;
-  /** Accent color for warp (planet tint) */
+  /** Planet tint */
   accent?: string;
-  /** Click origin for warp burst (viewport %) */
+  /** Click origin (viewport %) */
   originX?: number;
   originY?: number;
 };
@@ -76,6 +82,12 @@ export function PageTransitionProvider({ children }: { children: ReactNode }) {
         return false;
       }
 
+      // Same page with a different query: nothing to cover.
+      if (target.split(/[?#]/)[0] === pathname) {
+        router.push(target);
+        return true;
+      }
+
       // Never leave a TransitionLink click dead if a prior transition is mid-flight.
       if (currentPhase !== "idle") {
         router.push(target);
@@ -85,11 +97,14 @@ export function PageTransitionProvider({ children }: { children: ReactNode }) {
       pendingHref.current = target;
       pathnameAtStart.current = pathname;
       phaseRef.current = "leaving";
-      setVariant(request.variant);
-      setAccent(request.accent ?? "#5B4B8A");
+      const scene = resolveScene(pathname, target, request.variant, {
+        compact: window.matchMedia("(max-width: 639px)").matches,
+      });
+      setVariant(scene.variant);
+      setAccent(request.accent ?? scene.accent ?? "#5B4B8A");
       setOrigin({
-        x: request.originX ?? 50,
-        y: request.originY ?? 50,
+        x: scene.originX ?? request.originX ?? 50,
+        y: scene.originY ?? request.originY ?? 50,
       });
       setPhase("leaving");
 
@@ -132,11 +147,10 @@ export function PageTransitionProvider({ children }: { children: ReactNode }) {
   // Entering must own its own timeout so leave→enter cleanup can't cancel idle
   useEffect(() => {
     if (phase !== "entering") return;
-    const enterMs = variant === "warp" ? 720 : 320;
     const t = window.setTimeout(() => {
       phaseRef.current = "idle";
       setPhase("idle");
-    }, enterMs);
+    }, ENTER_MS[variant]);
     return () => window.clearTimeout(t);
   }, [phase, variant, pathname]);
 
@@ -155,14 +169,11 @@ export function PageTransitionProvider({ children }: { children: ReactNode }) {
   const leaving = phase === "leaving";
   const entering = phase === "entering";
 
-  const overlayStyle =
-    variant === "warp"
-      ? ({
-          ["--warp-accent" as string]: accent,
-          ["--warp-x" as string]: `${origin.x}%`,
-          ["--warp-y" as string]: `${origin.y}%`,
-        } as CSSProperties)
-      : undefined;
+  const overlayStyle = {
+    ["--warp-accent" as string]: accent,
+    ["--warp-x" as string]: `${origin.x}%`,
+    ["--warp-y" as string]: `${origin.y}%`,
+  } as CSSProperties;
 
   return (
     <PageTransitionContext.Provider
@@ -195,6 +206,33 @@ export function PageTransitionProvider({ children }: { children: ReactNode }) {
           </>
         )}
         {variant === "fade" && <div className="halo-fade-veil" />}
+        {variant === "return" && (
+          <>
+            <div className="halo-return-disc" />
+            <div className="halo-return-ring" />
+          </>
+        )}
+        {variant === "soft" && <div className="halo-soft-veil" />}
+        {variant === "dive" && (
+          <>
+            <div className="halo-dive-veil" />
+            <div className="halo-dive-ring" />
+            <div className="halo-dive-ring halo-dive-ring--late" />
+          </>
+        )}
+        {variant === "align" && (
+          <>
+            <div className="halo-soft-veil" />
+            <div className="halo-align-light halo-align-light--a" />
+            <div className="halo-align-light halo-align-light--b" />
+          </>
+        )}
+        {/* Only appears if the next page is still loading. */}
+        {leaving && variant !== "warp" ? (
+          <div className="halo-veil-orbit">
+            <span />
+          </div>
+        ) : null}
       </div>
     </PageTransitionContext.Provider>
   );

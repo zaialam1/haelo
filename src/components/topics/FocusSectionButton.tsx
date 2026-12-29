@@ -48,7 +48,6 @@ function FocusPickerModal({
 }) {
   const transition = useOptionalPageTransition();
   const titleId = useId();
-  const [mounted, setMounted] = useState(false);
   const [visible, setVisible] = useState(false);
   const shortlist = useMemo(
     () => pickFocusShortlist(topic.id, 10),
@@ -57,7 +56,6 @@ function FocusPickerModal({
   const [selected, setSelected] = useState<Set<string>>(new Set());
 
   useEffect(() => {
-    setMounted(true);
     const id = requestAnimationFrame(() => setVisible(true));
     return () => cancelAnimationFrame(id);
   }, []);
@@ -102,8 +100,7 @@ function FocusPickerModal({
     startWithIds(three.map((q) => q.id));
   }
 
-  if (!mounted) return null;
-
+  // Only opened by a click, so document.body is always there.
   return createPortal(
     <div
       className="fixed inset-0 z-[200] flex items-end justify-center sm:items-center"

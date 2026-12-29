@@ -1,5 +1,10 @@
 import type { Planet } from "@/lib/prompts";
-import { getPromptById, snapshotMatchesCurrentPrompt } from "@/lib/prompts";
+import {
+  getPlanetLevelTheme,
+  getPromptById,
+  isPlanet,
+  snapshotMatchesCurrentPrompt,
+} from "@/lib/prompts";
 import type { SessionSource } from "@/lib/sessions/types";
 import {
   deriveSpeechMetrics,
@@ -51,6 +56,10 @@ export type AnalysisQuestionContext = {
   psychologicalObjective?: string | null;
   communicationTask?: string | null;
   topicTags?: readonly string[] | null;
+  displayLevel?: number | null;
+  category?: string | null;
+  levelTitle?: string | null;
+  levelDescription?: string | null;
 };
 
 /**
@@ -69,7 +78,12 @@ export type SessionAnalysisInput = {
     strength?: { title: string; description: string } | null;
     content?: { title: string; description: string } | null;
     delivery?: { title: string; description: string } | null;
-    experiment?: { title: string; instruction: string } | null;
+    experiment?: {
+      title: string;
+      instruction: string;
+      kind?: "speaking" | "real_life";
+    } | null;
+    sections?: { title: string; body: string }[] | null;
   } | null;
   speechMetrics: SpeechMetrics | null;
   acousticMetrics: AcousticMetrics;
@@ -118,6 +132,10 @@ export function buildSessionAnalysisInput(
   const meta = snapshotMatchesCurrentPrompt(args.promptId, args.promptText)
     ? promptMeta(args.promptId)
     : null;
+  const levelTheme =
+    meta && isPlanet(meta.planet)
+      ? getPlanetLevelTheme(meta.planet, meta.displayLevel)
+      : null;
 
   return {
     sessionId: args.sessionId,
@@ -139,6 +157,10 @@ export function buildSessionAnalysisInput(
       psychologicalObjective: meta?.psychologicalObjective ?? null,
       communicationTask: meta?.communicationTask ?? null,
       topicTags: meta?.topicTags ?? null,
+      displayLevel: meta?.displayLevel ?? null,
+      category: meta?.category ?? null,
+      levelTitle: levelTheme?.title ?? null,
+      levelDescription: levelTheme?.description ?? null,
     },
     durationSeconds: args.durationSeconds ?? null,
   };

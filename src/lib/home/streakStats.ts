@@ -10,6 +10,8 @@ export type StreakStats = {
   topPlanetLabel: string | null;
   /** Mon→Sun of the current local week; true if that day counted toward practice */
   weekActive: boolean[];
+  /** The request did not go through, so the zeros above mean nothing. */
+  failed?: boolean;
 };
 
 type PracticeEvent = {
@@ -44,6 +46,11 @@ function localDayKey(iso: string): string {
 
 function todayKey(d = new Date()): string {
   return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
+}
+
+/** Today in the same local-day format the streak uses. */
+export function localTodayKey(): string {
+  return todayKey();
 }
 
 function shiftDayKey(key: string, delta: number): string {
@@ -171,7 +178,17 @@ function eventsFromSessions(rows: SessionLite[]): PracticeEvent[] {
   return events;
 }
 
-export async function fetchStreakStats(): Promise<StreakStats> {
+let inFlight: Promise<StreakStats> | null = null;
+
+/** The streak chip and the streak stars ask together, so they share one request. */
+export function fetchStreakStats(): Promise<StreakStats> {
+  inFlight ??= loadStreakStats().finally(() => {
+    inFlight = null;
+  });
+  return inFlight;
+}
+
+async function loadStreakStats(): Promise<StreakStats> {
   const empty: StreakStats = {
     streakDays: 0,
     sessionsToday: 0,
@@ -231,9 +248,10 @@ export async function fetchStreakStats(): Promise<StreakStats> {
       topPlanetId: planet.id,
       topPlanetLabel: planet.label,
       weekActive: weekKeys.map((k) => active.has(k)),
+      failed: Boolean(reflectionsRes.error || sessionsRes.error),
     };
   } catch (e) {
     console.error("[streak] unexpected:", e);
-    return empty;
+    return { ...empty, failed: true };
   }
 }

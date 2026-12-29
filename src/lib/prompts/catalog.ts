@@ -3,6 +3,7 @@ import { EXPLORE_PROMPTS } from "./explore";
 import { EXPRESS_PROMPTS } from "./express";
 import { STAND_PROMPTS } from "./stand";
 import { LEGACY_PROMPT_TEXTS } from "./legacyTexts";
+import { PREVIOUS_BANK_PROMPT_TEXTS } from "./previousBankTexts";
 import type { HaloPrompt, Planet } from "./types";
 import { PLANETS } from "./types";
 
@@ -32,7 +33,7 @@ export function isPlanet(value: string): value is Planet {
   return (PLANETS as readonly string[]).includes(value);
 }
 
-export { LEGACY_PROMPT_TEXTS };
+export { LEGACY_PROMPT_TEXTS, PREVIOUS_BANK_PROMPT_TEXTS };
 
 function normalizePromptText(text: string): string {
   return text
@@ -42,14 +43,20 @@ function normalizePromptText(text: string): string {
     .replace(/\s+/g, " ");
 }
 
-/** Current catalog text, falling back to pre-revision wording if needed. */
+/** Current catalog text, falling back to earlier wording if needed. */
 export function getPromptTextForLookup(id: string): string | undefined {
-  return getPromptById(id)?.prompt ?? LEGACY_PROMPT_TEXTS[id];
+  return (
+    getPromptById(id)?.prompt ??
+    PREVIOUS_BANK_PROMPT_TEXTS[id] ??
+    LEGACY_PROMPT_TEXTS[id]
+  );
 }
 
 /**
  * Historical wording for a reused prompt ID.
- * Prefer the session snapshot, then the pre-revision map, then the catalog.
+ * Prefer the session snapshot, then the bank that was live before this
+ * replacement, then even older legacy wording. Never substitute the newly
+ * approved question when a historical snapshot or previous text exists.
  */
 export function getHistoricalPromptText(
   id: string,
@@ -57,7 +64,11 @@ export function getHistoricalPromptText(
 ): string | undefined {
   const fromSnapshot = snapshot?.trim();
   if (fromSnapshot) return fromSnapshot;
-  return LEGACY_PROMPT_TEXTS[id] ?? getPromptById(id)?.prompt;
+  return (
+    PREVIOUS_BANK_PROMPT_TEXTS[id] ??
+    LEGACY_PROMPT_TEXTS[id] ??
+    getPromptById(id)?.prompt
+  );
 }
 
 /** True when the stored snapshot still matches the current catalog wording. */

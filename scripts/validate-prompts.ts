@@ -1,6 +1,7 @@
 import { validatePromptBank } from "../src/lib/prompts/validation";
 import { summarizeDistributions } from "../src/lib/prompts/report";
 import { ALL_PROMPTS } from "../src/lib/prompts/catalog";
+import "./validate-approved-questions";
 
 const result = validatePromptBank(ALL_PROMPTS);
 

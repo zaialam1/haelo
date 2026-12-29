@@ -1,6 +1,6 @@
 "use client";
 
-import { useRouter } from "next/navigation";
+import { useTransitionPush } from "@/components/transitions/useTransitionPush";
 import {
   RecordingSession,
   type SessionPromptPayload,
@@ -20,7 +20,7 @@ export function PlanetRecordingSession({
   firstSession,
   showIntro,
 }: PlanetRecordingSessionProps) {
-  const router = useRouter();
+  const push = useTransitionPush();
 
   return (
     <RecordingSession
@@ -29,7 +29,7 @@ export function PlanetRecordingSession({
       firstSession={firstSession}
       showIntro={showIntro}
       onSkip={() => {
-        router.push(
+        push(
           `/session/${planet}?skip=${encodeURIComponent(prompt.id)}`,
         );
       }}

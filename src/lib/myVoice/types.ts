@@ -1,14 +1,41 @@
 import type { VoicePlanetId } from "@/lib/home/voicePlanets";
 import type { JourneyMetricKey } from "@/lib/journey/metrics";
 
-/** Structured AI output for My Voice — never includes numeric scores. */
-export type MyVoiceSummaryContent = {
+/** Legacy structured output. Still displayed when a stored summary uses it. */
+export type MyVoiceLegacySummaryContent = {
+  schemaVersion?: 1;
   openingSynthesis: string;
   takingShape: string;
   stillExploring: string;
   acrossYourVoice: string;
   carryForward?: string | null;
 };
+
+export type MyVoiceSection = {
+  title: string;
+  body: string;
+};
+
+export type MyVoiceExploreNext = {
+  planet: VoicePlanetId | null;
+  body: string;
+  /** Set only when the scenario exists in the current catalog. */
+  scenarioKey?: string | null;
+  scenarioTitle?: string | null;
+};
+
+/** Adaptive My Voice output. Primary experience after the redesign. */
+export type MyVoiceAdaptiveSummaryContent = {
+  schemaVersion: 2;
+  sections: MyVoiceSection[];
+  exploreNext?: MyVoiceExploreNext | null;
+  speakingInsights?: string | null;
+};
+
+/** Structured AI output for My Voice. Never includes numeric scores. */
+export type MyVoiceSummaryContent =
+  | MyVoiceLegacySummaryContent
+  | MyVoiceAdaptiveSummaryContent;
 
 export type MyVoiceSummaryStatus = "ready" | "failed";
 
@@ -37,7 +64,7 @@ export type MyVoiceTrendDirection =
   | "variable"
   | "insufficient";
 
-/** Internal trend signal for the LLM — never shown as numbers in UI. */
+/** Internal trend signal for the LLM. Never shown as numbers in UI. */
 export type MyVoiceMetricTrend = {
   metric: JourneyMetricKey;
   direction: MyVoiceTrendDirection;
@@ -46,13 +73,24 @@ export type MyVoiceMetricTrend = {
   note: string;
 };
 
-export type MyVoiceAnalysisSnippet = {
+export type MyVoiceQuestionKind =
+  | "open_or_personal"
+  | "imagined_setup"
+  | "scenario_practice";
+
+export type MyVoiceResponseEvidence = {
   recordedAt: string;
   planet: VoicePlanetId | "uncategorized";
   source: "planet" | "daily" | "orbit";
   period: "earlier" | "middle" | "recent";
-  strength: string | null;
-  observation: string | null;
+  questionText: string;
+  questionKind: MyVoiceQuestionKind;
+  historicalQuestion: boolean;
+  transcript: string | null;
+  firstAttemptTranscript?: string | null;
+  retakeComparison?: string | null;
+  selfReportedComfort?: number | null;
+  feelingReflection?: string | null;
 };
 
 export type MyVoiceOrbitSummativeSnippet = {
@@ -64,25 +102,50 @@ export type MyVoiceOrbitSummativeSnippet = {
   whatKeptComingUp?: string | null;
 };
 
+/** A real, active Halo scenario the model may recommend. */
+export type MyVoiceAvailableScenario = {
+  key: string;
+  title: string;
+  planet: VoicePlanetId;
+  about: string;
+  alreadyPracticed: boolean;
+};
+
+export type MyVoiceAcousticEvidence = {
+  reliable: boolean;
+  sampleCount: number;
+  comparable: boolean;
+  notes: string[];
+};
+
+export type MyVoicePreviousSummary = {
+  promptVersion: string | null;
+  sectionTitles: string[];
+  nextStep: string | null;
+};
+
 /**
  * Deterministic evidence package sent to the model.
- * Prefer aggregates + analysis snippets over raw lifetime transcripts.
+ * Uses authorized session transcripts, question snapshots, and optional
+ * self-reports. Does not create a persistent psychological profile.
  */
 export type MyVoiceSynthesisInput = {
   totalSessions: number;
+  evidenceSessionCount: number;
   planetCoverage: MyVoicePlanetCoverage;
   timeRange: {
     firstSessionAt: string;
     latestSessionAt: string;
   };
-  metricTrends: MyVoiceMetricTrend[];
-  representativeAnalyses: MyVoiceAnalysisSnippet[];
+  responses: MyVoiceResponseEvidence[];
   orbitSummaries: MyVoiceOrbitSummativeSnippet[];
-  /** Optional self-report. Distinct from AI metrics. Never inferred from voice. */
   selfReportedComfort?: {
     responseCount: number;
     note: string;
   } | null;
+  speakingEvidence: MyVoiceAcousticEvidence;
+  availableScenarios: MyVoiceAvailableScenario[];
+  previousSummary?: MyVoicePreviousSummary | null;
 };
 
 export type MyVoicePhase =
@@ -133,3 +196,19 @@ export type OpenMyVoiceResult =
       error: "unauthenticated" | "forbidden" | "not_eligible";
       message: string;
     };
+
+export function isAdaptiveMyVoiceContent(
+  content: MyVoiceSummaryContent,
+): content is MyVoiceAdaptiveSummaryContent {
+  return (
+    "sections" in content &&
+    Array.isArray(content.sections) &&
+    content.sections.length > 0
+  );
+}
+
+export function isLegacyMyVoiceContent(
+  content: MyVoiceSummaryContent,
+): content is MyVoiceLegacySummaryContent {
+  return "openingSynthesis" in content && !isAdaptiveMyVoiceContent(content);
+}

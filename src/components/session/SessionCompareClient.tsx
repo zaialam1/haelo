@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import { useTransitionPush } from "@/components/transitions/useTransitionPush";
 import { ComparisonSections } from "@/components/session/ComparisonSections";
 import { ResponseReview } from "@/components/session/ResponseReview";
 import { HaloProcessing } from "@/components/ui/HaloProcessing";
@@ -47,6 +48,7 @@ export function SessionCompareClient({
   guestMode = false,
 }: SessionCompareClientProps) {
   const router = useRouter();
+  const push = useTransitionPush();
   const content = getPlanetPageContent(planet);
   const accent = getVoicePlanetById(planet)?.color ?? "var(--violet)";
   const flow =
@@ -70,7 +72,10 @@ export function SessionCompareClient({
   const [busy, setBusy] = useState(false);
   const [retrying, setRetrying] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [waitedOut, setWaitedOut] = useState(false);
   const autoCompareStarted = useRef(false);
+  const processStarted = useRef(false);
+  const waitStartedAt = useRef<number | null>(null);
 
   const first = session.session_attempts.find((a) => a.attempt_number === 1);
   const second = session.session_attempts.find((a) => a.attempt_number === 2);
@@ -81,10 +86,12 @@ export function SessionCompareClient({
   const secondHasSpeech = transcriptLooksLikeSpeech(second?.transcript);
   const firstHasSpeech = transcriptLooksLikeSpeech(first?.transcript);
   const comparisonPending =
-    session.analysis_status === "pending" ||
-    session.analysis?.status === "pending" ||
-    second?.transcript_status === "pending" ||
-    second?.transcript_status === "not_started";
+    !waitedOut &&
+    (session.analysis_status === "pending" ||
+      session.analysis?.status === "pending" ||
+      second?.transcript_status === "pending" ||
+      second?.transcript_status === "not_started" ||
+      retrying);
   const comparisonFailed =
     !comparisonPending &&
     (session.analysis_status === "failed" ||
@@ -110,30 +117,87 @@ export function SessionCompareClient({
     const stillWaiting =
       sessionStatus === "pending" ||
       (sessionStatus === "ready" && rowStatus !== "ready") ||
-      rowStatus === "pending";
-    if (!stillWaiting) return;
+      rowStatus === "pending" ||
+      second?.transcript_status === "pending" ||
+      second?.transcript_status === "not_started";
+    if (!stillWaiting || waitedOut) return;
+
+    if (waitStartedAt.current == null) waitStartedAt.current = Date.now();
     const id = window.setInterval(() => {
+      if (
+        waitStartedAt.current != null &&
+        Date.now() - waitStartedAt.current > 90_000
+      ) {
+        setWaitedOut(true);
+        return;
+      }
       void fetchSessionDetailClient(sessionId).then((next) => {
         if (next) setSession(next);
       });
     }, 1500);
     return () => window.clearInterval(id);
-  }, [session.analysis_status, session.analysis?.status, sessionId]);
+  }, [
+    session.analysis_status,
+    session.analysis?.status,
+    second?.transcript_status,
+    sessionId,
+    waitedOut,
+  ]);
+
+  useEffect(() => {
+    if (hasComparison || waitedOut) return;
+    if (processStarted.current) return;
+    const needsProcess =
+      session.analysis_status === "pending" ||
+      session.analysis?.status === "pending" ||
+      second?.transcript_status === "pending" ||
+      second?.transcript_status === "not_started";
+    if (!needsProcess) return;
+    processStarted.current = true;
+    const controller = new AbortController();
+    const timeout = window.setTimeout(() => controller.abort(), 90_000);
+    void fetch(`/api/sessions/${sessionId}/process`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({}),
+      signal: controller.signal,
+    })
+      .then(async () => {
+        const next = await fetchSessionDetailClient(sessionId);
+        if (next) setSession(next);
+      })
+      .catch(() => {
+        processStarted.current = false;
+        setWaitedOut(true);
+      })
+      .finally(() => {
+        window.clearTimeout(timeout);
+      });
+  }, [
+    hasComparison,
+    waitedOut,
+    session.analysis_status,
+    session.analysis?.status,
+    second?.transcript_status,
+    sessionId,
+  ]);
 
   useEffect(() => {
     if (autoCompareStarted.current) return;
-    if (!second || hasComparison || comparisonPending || retrying) return;
+    if (!second || hasComparison || comparisonPending || retrying || waitedOut) return;
     if (!firstHasSpeech || !secondHasSpeech) return;
     if (session.analysis?.status !== "ready") return;
     autoCompareStarted.current = true;
     void handleRetryComparison();
     // Start one comparison pass when both recordings have speech but no saved comparison.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [second?.id, hasComparison, comparisonPending, firstHasSpeech, secondHasSpeech, session.analysis?.status]);
+  }, [second?.id, hasComparison, comparisonPending, firstHasSpeech, secondHasSpeech, session.analysis?.status, waitedOut]);
 
   async function handleRetryComparison() {
     if (retrying) return;
     setRetrying(true);
+    setWaitedOut(false);
+    waitStartedAt.current = Date.now();
     setError(null);
     setSession((prev) => ({
       ...prev,
@@ -142,11 +206,14 @@ export function SessionCompareClient({
         ? { ...prev.analysis, status: "pending" }
         : { sessionId, status: "pending" },
     }));
+    const controller = new AbortController();
+    const timeout = window.setTimeout(() => controller.abort(), 90_000);
     try {
       const res = await fetch(`/api/sessions/${sessionId}/process`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({}),
+        signal: controller.signal,
       });
       const next = await fetchSessionDetailClient(sessionId);
       if (next) setSession(next);
@@ -154,8 +221,12 @@ export function SessionCompareClient({
         setError("Couldn’t compare these recordings. Try again in a minute.");
       }
     } catch {
+      setWaitedOut(true);
       setError("Couldn’t reach Halo. Check your connection and try again.");
+      const next = await fetchSessionDetailClient(sessionId);
+      if (next) setSession(next);
     } finally {
+      window.clearTimeout(timeout);
       setRetrying(false);
     }
   }
@@ -180,7 +251,7 @@ export function SessionCompareClient({
           )
           .catch(() => {});
       }
-      router.push(flow.afterCompleteHref(sessionId));
+      push(flow.afterCompleteHref(sessionId));
     } catch (e) {
       setError(
         e instanceof Error ? e.message : "Couldn’t finish this session. Try again.",
@@ -283,7 +354,7 @@ export function SessionCompareClient({
             raw={session.analysis?.comparisonObservation}
             accentColor={accent}
           />
-        ) : comparisonPending || retrying ? (
+        ) : comparisonPending ? (
           <HaloProcessing message="Comparing your recordings…" />
         ) : insufficientEvidence ? (
           <div>
@@ -313,9 +384,9 @@ export function SessionCompareClient({
               className="text-[0.9375rem] leading-relaxed"
               style={{ color: "var(--foreground-muted)" }}
             >
-              {comparisonFailed
-                ? "The comparison isn’t available yet. Both recordings are saved."
-                : "The comparison isn’t ready yet. Both recordings are saved."}
+              {comparisonFailed || waitedOut
+                ? "The comparison didn’t finish. Both recordings are saved."
+                : "The comparison didn’t finish. Both recordings are saved."}
             </p>
             <button
               type="button"
@@ -386,6 +457,7 @@ export function SessionCompareClient({
         <button
           type="button"
           disabled={busy}
+          data-sparkle
           onClick={() => void handleFinish()}
           className="inline-flex min-h-12 items-center justify-center rounded-full bg-[var(--violet)] px-6 py-3.5 text-sm font-semibold text-[var(--on-violet)] disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--violet)]"
         >

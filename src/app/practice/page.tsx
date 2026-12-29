@@ -5,7 +5,7 @@ import { isPlanet } from "@/lib/prompts";
 
 export const metadata: Metadata = {
   title: "Practice | Halo",
-  description: "Choose a planet and start a guided voice session.",
+  description: "Choose a planet and start a Halo session.",
 };
 
 type PracticePageProps = {

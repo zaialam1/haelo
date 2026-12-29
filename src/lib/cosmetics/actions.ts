@@ -15,7 +15,9 @@ import {
   PLANET_SLOT_KEYS,
   UNIVERSE_SLOT_KEYS,
 } from "@/lib/cosmetics/types";
-import { getCosmeticsState } from "@/lib/cosmetics/wallet";
+import { getCosmeticsState, getSlotAssignments } from "@/lib/cosmetics/wallet";
+import { slotIsFull } from "@/lib/cosmetics/layout";
+import { SLOT_LABELS } from "@/lib/cosmetics/types";
 import { trackEvent } from "@/lib/analytics";
 import { createClient } from "@/lib/supabase/server";
 
@@ -143,8 +145,8 @@ export async function purchaseCosmeticAction(
 }
 
 /**
- * Add a decoration to a planet. Multiple placements of the same slot
- * (and even the same item) are allowed — no per-slot cap.
+ * Add a decoration to a planet or outer-space area.
+ * Each spot has a capacity so items stay visible and unstacked.
  */
 export async function placeCosmeticAction(input: {
   planet: string;
@@ -202,6 +204,19 @@ export async function placeCosmeticAction(input: {
     };
   }
 
+  const current = await getSlotAssignments(
+    gate.supabase,
+    gate.user.id,
+    input.planet,
+  );
+  if (slotIsFull(current, input.planet, slotKey as CosmeticsSlotKey)) {
+    const label = SLOT_LABELS[slotKey as CosmeticsSlotKey];
+    return {
+      ok: false,
+      message: `${label} is full. Remove something, or pick another spot.`,
+    };
+  }
+
   const { error } = await gate.supabase.from("universe_slot_assignments").insert({
     user_id: gate.user.id,
     planet: input.planet,
@@ -231,7 +246,66 @@ export async function placeCosmeticAction(input: {
   };
 }
 
-/** Remove one placement by id (unlimited model). */
+export async function moveCosmeticPlacementAction(input: {
+  assignmentId: string;
+  slotKey: string;
+}): Promise<CosmeticsActionResult> {
+  const gate = await requireUserClient();
+  if (!gate.ok || !gate.supabase || !gate.user) {
+    return { ok: false, message: gate.message ?? "Log in to continue." };
+  }
+
+  const { data: row, error: readError } = await gate.supabase
+    .from("universe_slot_assignments")
+    .select("id, user_id, planet, slot_key, cosmetic_key, updated_at")
+    .eq("id", input.assignmentId)
+    .eq("user_id", gate.user.id)
+    .maybeSingle();
+
+  if (readError || !row) {
+    return { ok: false, message: "Couldn’t find that decoration." };
+  }
+
+  const planet = row.planet as string;
+  if (!isValidPlanet(planet) || !isValidSlotForPlanet(planet, input.slotKey)) {
+    return { ok: false, message: "That spot isn’t available." };
+  }
+  if (!row.cosmetic_key || !cosmeticFitsSlot(row.cosmetic_key, input.slotKey as CosmeticsSlotKey)) {
+    return { ok: false, message: "That decoration doesn’t fit this spot." };
+  }
+  if (row.slot_key === input.slotKey) {
+    const state = await getCosmeticsState(gate.supabase, gate.user.id);
+    return { ok: true, state, message: "Already there." };
+  }
+
+  const current = await getSlotAssignments(gate.supabase, gate.user.id, planet);
+  if (slotIsFull(current, planet, input.slotKey as CosmeticsSlotKey)) {
+    return {
+      ok: false,
+      message: `${SLOT_LABELS[input.slotKey as CosmeticsSlotKey]} is full.`,
+    };
+  }
+
+  const { error } = await gate.supabase
+    .from("universe_slot_assignments")
+    .update({
+      slot_key: input.slotKey,
+      updated_at: new Date().toISOString(),
+    })
+    .eq("id", input.assignmentId)
+    .eq("user_id", gate.user.id);
+
+  if (error) {
+    console.error("[cosmetics] move failed:", error.message);
+    return { ok: false, message: "Couldn’t move that decoration." };
+  }
+
+  revalidateCosmeticsPaths();
+  const state = await getCosmeticsState(gate.supabase, gate.user.id);
+  return { ok: true, state, message: "Moved." };
+}
+
+/** Remove one placement by id. */
 export async function removeCosmeticPlacementAction(
   assignmentId: string,
 ): Promise<CosmeticsActionResult> {

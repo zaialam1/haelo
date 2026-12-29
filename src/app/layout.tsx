@@ -4,6 +4,7 @@ import { Fraunces, Plus_Jakarta_Sans } from "next/font/google";
 import { AnalyticsBootstrap } from "@/components/analytics/AnalyticsBootstrap";
 import { TransitionRoot } from "@/components/transitions/TransitionRoot";
 import "./globals.css";
+import "./celestial.css";
 
 const fraunces = Fraunces({
   subsets: ["latin"],
@@ -18,13 +19,13 @@ const jakarta = Plus_Jakarta_Sans({
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://www.halo-speak.com"),
-  title: "Halo: Build confidence for real life",
+  title: "Halo | Build Confidence for Real Life",
   description:
-    "Halo is a free, psychology-informed voice practice app that helps teenagers build confidence, explore their thoughts and emotions, and navigate real-life social situations.",
+    "Halo is a free, AI-powered platform helping teenagers build confidence, develop self-expression, and support their mental well-being through psychology-informed practice.",
   openGraph: {
-    title: "Halo: Build confidence for real life",
+    title: "Halo | Build Confidence for Real Life",
     description:
-      "Practice difficult conversations, explore your thoughts and emotions, and become more comfortable expressing yourself.",
+      "Halo is a free, AI-powered platform helping teenagers build confidence, develop self-expression, and support their mental well-being through psychology-informed practice.",
     images: [
       {
         url: "/og.png",
@@ -36,9 +37,9 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Halo: Build confidence for real life",
+    title: "Halo | Build Confidence for Real Life",
     description:
-      "Practice difficult conversations, explore your thoughts and emotions, and become more comfortable expressing yourself.",
+      "Halo is a free, AI-powered platform helping teenagers build confidence, develop self-expression, and support their mental well-being through psychology-informed practice.",
     images: ["/og.png"],
   },
 };

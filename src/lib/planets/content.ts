@@ -15,6 +15,7 @@ export type PlanetPageContent = {
   /** Hero short line */
   shortLine: string;
   tryThis: string;
+  tryThisId?: string | null;
   sessionCta: string;
   /** Wired to /session/[planet] */
   sessionHref: string;
@@ -46,9 +47,10 @@ export const PLANET_PAGES: Record<VoicePlanetId, PlanetPageContent> = {
   express: {
     id: "express",
     label: "Express",
-    shortLine: "Put what you think and feel into words.",
+    shortLine:
+      "Become more comfortable communicating your thoughts, ideas, and emotions with clarity and confidence.",
     tryThis:
-      "Someone asks why a particular song means so much to you. Explain it.",
+      "A friend asks what made you smile today. Tell them about one small moment and why it stood out.",
     sessionCta: "Start Express session",
     sessionHref: "/session/express",
     growth: [],
@@ -63,9 +65,10 @@ export const PLANET_PAGES: Record<VoicePlanetId, PlanetPageContent> = {
   stand: {
     id: "stand",
     label: "Stand",
-    shortLine: "Trust yourself and speak up for what matters.",
+    shortLine:
+      "Develop the confidence to express your opinions, establish boundaries, and speak up for what matters to you.",
     tryThis:
-      "Your friends want to do something you don't want to do. Explain your decision.",
+      "A friend borrows your pencil and forgets to return it. What would you say to get it back?",
     sessionCta: "Start Stand session",
     sessionHref: "/session/stand",
     growth: [],
@@ -80,9 +83,10 @@ export const PLANET_PAGES: Record<VoicePlanetId, PlanetPageContent> = {
   connect: {
     id: "connect",
     label: "Connect",
-    shortLine: "Feel more comfortable connecting with others.",
+    shortLine:
+      "Build social confidence by exploring how you start conversations, form relationships, and navigate everyday interactions.",
     tryThis:
-      "You arrive at a party where you barely know anyone. Start a conversation.",
+      "You arrive at a club meeting where you don't know anyone. What might you say to start a conversation with someone nearby?",
     sessionCta: "Start Connect session",
     sessionHref: "/session/connect",
     growth: [],
@@ -97,9 +101,10 @@ export const PLANET_PAGES: Record<VoicePlanetId, PlanetPageContent> = {
   explore: {
     id: "explore",
     label: "Explore",
-    shortLine: "Understand yourself and the way you think.",
+    shortLine:
+      "Build self-awareness by reflecting on your values, experiences, identity, and aspirations.",
     tryThis:
-      "You see photos of friends hanging out without you. Talk through what you might assume, and what else could explain it.",
+      "You have an unexpected afternoon free from schoolwork and activities. How would you decide what to do with it?",
     sessionCta: "Start Explore session",
     sessionHref: "/session/explore",
     growth: [],

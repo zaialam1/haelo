@@ -103,10 +103,26 @@ export type JourneySession = {
     startTime?: number;
     endTime?: number;
   }> | null;
-  analysisExperiment?: { title: string; instruction: string } | null;
+  analysisExperiment?: {
+    title: string;
+    instruction: string;
+    kind?: "speaking" | "real_life";
+  } | null;
+  analysisSections?: Array<{ title: string; body: string }> | null;
+  analysisSpeakingInsights?: { body: string } | null;
+  analysisPriorAttempt?: {
+    sections: Array<{ title: string; body: string }>;
+    speakingInsights?: { body: string } | null;
+    experiment?: {
+      title: string;
+      instruction: string;
+      kind?: "speaking" | "real_life";
+    } | null;
+    evidence?: Array<{ text: string; startTime?: number; endTime?: number }>;
+  } | null;
   /**
-   * Internal Journey metric results (1–100). Used for constellation Y.
-   * Never display numeric scores in UI — only qualitative levels.
+   * Internal Journey metric results (1–100). Never used for placement.
+   * Never shown in UI, as numbers or as levels.
    */
   journeyMetrics?: JourneyMetricResult[] | null;
   /** Rubric version for these scores. Do not mix versions in trends. */
@@ -131,13 +147,6 @@ export type JourneyNode = JourneySession & {
   y: number;
   /** Visual size scale ~0.7–1.3 */
   size: number;
-  /** True when Y used a real metric score (vs unscored mid-band) */
-  metricPositioned?: boolean;
-  /**
-   * Exact internal score (1–100) used for this node's Y.
-   * Never snap Y to the qualitative 1–5 level; level is display-only.
-   */
-  metricScore?: number | null;
 };
 
 export type JourneyMonthAnchor = {
@@ -157,7 +166,7 @@ export type JourneyViewModel = {
   /** True when showing the isolated development fixture */
   isPreview: boolean;
   beganAt: string | null;
-  /** Active filter that drove Y-axis metric selection */
+  /** Active planet filter */
   filter?: JourneyPlanetFilter;
 };
 

@@ -1,10 +1,13 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import { TransitionLink } from "@/components/transitions/TransitionLink";
 import { ConnectionRequestPanel } from "@/components/connections/ConnectionRequestPanel";
 import { OrbitRecommendationPanel } from "@/components/recommendations/OrbitRecommendationPanel";
-import { markNotificationReadAction } from "@/lib/notifications/actions";
+import {
+  clearNotificationsAction,
+  markNotificationReadAction,
+} from "@/lib/notifications/actions";
 import type { AppNotification, NotificationType } from "@/lib/connections/types";
 
 const TYPE_COPY: Record<
@@ -126,12 +129,38 @@ export function NotificationCenter({
   const [active, setActive] = useState<AppNotification | null>(null);
   const [readIds, setReadIds] = useState<string[]>([]);
   const [resolvedIds, setResolvedIds] = useState<string[]>([]);
+  const [clearing, startClearing] = useTransition();
+  const [cleared, setCleared] = useState(false);
+  const [clearFailed, setClearFailed] = useState(false);
+  const emptyRef = useRef<HTMLParagraphElement>(null);
 
   const items = notifications.filter((n) => !resolvedIds.includes(n.id));
   const isRead = (n: AppNotification) =>
     Boolean(n.readAt) || readIds.includes(n.id);
   const fresh = items.filter((n) => !isRead(n));
   const earlier = items.filter((n) => isRead(n));
+  const isEmpty = items.length === 0;
+
+  // The button leaves with the list, so hand focus to what replaced it.
+  useEffect(() => {
+    if (cleared && isEmpty) emptyRef.current?.focus();
+  }, [cleared, isEmpty]);
+
+  function clearAll() {
+    // Newest first, so this covers everything on screen and anything older.
+    const newest = notifications[0];
+    if (!newest) return;
+    setClearFailed(false);
+    startClearing(async () => {
+      const result = await clearNotificationsAction(newest.createdAt).catch(
+        () => ({ ok: false }),
+      );
+      startClearing(() => {
+        setCleared(result.ok);
+        setClearFailed(!result.ok);
+      });
+    });
+  }
 
   function open(n: AppNotification) {
     if (!isRead(n)) {
@@ -147,7 +176,8 @@ export function NotificationCenter({
     if (active.type === "connection_request") {
       return (
         <ConnectionRequestPanel
-          notification={active}
+          requestId={active.referenceId}
+          notificationId={active.id}
           recipientIsProfessional={recipientIsProfessional}
           onClose={() => {
             setActive(null);
@@ -206,7 +236,7 @@ export function NotificationCenter({
 
   return (
     <>
-      <div className="flex items-start justify-between gap-3">
+      <div className="flex items-center justify-between gap-3">
         <p
           id={titleId}
           className="font-[family-name:var(--font-fraunces)] text-lg tracking-tight"
@@ -217,20 +247,45 @@ export function NotificationCenter({
         >
           Notifications
         </p>
-        <button
-          type="button"
-          onClick={onClose}
-          className="rounded-full px-2 py-0.5 text-lg leading-none transition-opacity hover:opacity-70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--violet)]"
-          style={{ color: "var(--foreground-muted)" }}
-          aria-label="Close notifications"
-        >
-          ×
-        </button>
+        <div className="flex items-center gap-2">
+          {!isEmpty ? (
+            <button
+              type="button"
+              onClick={clearAll}
+              disabled={clearing}
+              className="-my-1.5 inline-flex min-h-9 items-center rounded-full px-3 text-[0.8125rem] font-semibold transition-colors hover:bg-[var(--violet-soft)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--violet)] disabled:opacity-60"
+              style={{ color: "var(--violet)" }}
+            >
+              {clearing ? "Clearing…" : "Clear all"}
+            </button>
+          ) : null}
+          <button
+            type="button"
+            onClick={onClose}
+            className="rounded-full px-2 py-0.5 text-lg leading-none transition-opacity hover:opacity-70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--violet)]"
+            style={{ color: "var(--foreground-muted)" }}
+            aria-label="Close notifications"
+          >
+            ×
+          </button>
+        </div>
       </div>
 
-      {items.length === 0 ? (
+      {clearFailed ? (
         <p
-          className="mt-4 text-sm leading-relaxed"
+          role="alert"
+          className="mt-3 text-sm"
+          style={{ color: "var(--foreground)" }}
+        >
+          Couldn&rsquo;t clear these. Try again.
+        </p>
+      ) : null}
+
+      {isEmpty ? (
+        <p
+          ref={emptyRef}
+          tabIndex={-1}
+          className="mt-4 text-sm leading-relaxed outline-none"
           style={{ color: "var(--foreground-muted)" }}
         >
           You&rsquo;re all caught up. New moments will appear here.

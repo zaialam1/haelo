@@ -26,7 +26,7 @@ export function SessionShell({ planet, children }: SessionShellProps) {
         className="planet-page-haze pointer-events-none absolute inset-0 opacity-80"
         aria-hidden="true"
       />
-      <div className="relative z-10 mx-auto flex w-full max-w-3xl flex-1 flex-col px-5 py-8 sm:px-10 sm:py-12">
+      <div className="page-rise-one relative z-10 mx-auto flex w-full max-w-3xl flex-1 flex-col px-5 py-8 sm:px-10 sm:py-12">
         {children}
       </div>
     </main>

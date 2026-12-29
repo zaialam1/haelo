@@ -68,6 +68,32 @@ export type AnalysisEvidence = {
   endTime?: number;
 };
 
+export type FeedbackSection = {
+  title: string;
+  body: string;
+};
+
+export type SpeakingInsights = {
+  body: string;
+};
+
+/** speaking = practice in a retake. real_life = a small action outside Halo. */
+export type ExperimentKind = "speaking" | "real_life";
+
+export type FeedbackExperiment = {
+  title: string;
+  instruction: string;
+  /** Missing on older stored feedback. Treat as speaking. */
+  kind?: ExperimentKind;
+};
+
+export type FeedbackAttempt = {
+  sections: FeedbackSection[];
+  speakingInsights?: SpeakingInsights | null;
+  experiment?: FeedbackExperiment | null;
+  evidence?: AnalysisEvidence[];
+};
+
 export type SessionAnalysisRow = {
   id: string;
   session_id: string;
@@ -82,7 +108,7 @@ export type SessionAnalysisRow = {
   delivery_description?: string | null;
   analysis_schema_version?: string | null;
   safety_flag?: string | null;
-  evidence: AnalysisEvidence[] | null;
+  evidence: AnalysisEvidence[] | Record<string, unknown> | null;
   experiment_title: string | null;
   experiment_instruction: string | null;
   comparison_observation: string | null;
@@ -119,12 +145,13 @@ export type SessionAnalysis = {
   analysisSchemaVersion?: string | null;
   safetyFlag?: string | null;
   evidence?: AnalysisEvidence[];
-  experiment?: {
-    title: string;
-    instruction: string;
-  };
+  sections?: FeedbackSection[];
+  speakingInsights?: SpeakingInsights | null;
+  priorAttempt?: FeedbackAttempt | null;
+  experiment?: FeedbackExperiment;
   comparisonObservation?: string;
   comparison?: {
+    blurb?: string;
     whatChanged: string;
     whatWorked: string;
     keepPracticing: string;

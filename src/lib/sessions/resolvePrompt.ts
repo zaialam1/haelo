@@ -28,7 +28,7 @@ export type ResolvedSessionPrompt = {
 export async function resolvePlanetSessionPrompt(
   userId: string,
   planet: Planet,
-  excludePromptId?: string,
+  excludePromptId?: string | string[],
 ): Promise<ResolvedSessionPrompt> {
   const supabase = await createClient();
 
@@ -46,11 +46,17 @@ export async function resolvePlanetSessionPrompt(
     console.error("[session] recent prompts fetch failed:", error.message);
   }
 
-  const recentPromptIds = (rows ?? [])
+  const extraExclude = Array.isArray(excludePromptId)
+    ? excludePromptId
+    : excludePromptId
+      ? [excludePromptId]
+      : [];
+  const completedPromptIds = (rows ?? [])
     .map((r) => r.prompt_id as string)
     .filter(Boolean);
+  const recentPromptIds = [...extraExclude, ...completedPromptIds].filter(Boolean);
 
-  const completedSessionCount = recentPromptIds.length;
+  const completedSessionCount = completedPromptIds.length;
   // Exact count may exceed limit; for level unlock use a separate count when needed.
   // For new users this is 0 → Level 1. Cap is fine until they exceed RECENT_PROMPT_LIMIT.
   let exactCount = completedSessionCount;
@@ -83,7 +89,7 @@ export async function resolvePlanetSessionPrompt(
     planetLevel,
     recentPromptIds,
     firstSession,
-    excludePromptId,
+    excludePromptId: extraExclude[0],
   });
 
   if (!prompt) {

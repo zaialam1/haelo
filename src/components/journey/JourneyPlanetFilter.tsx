@@ -21,7 +21,7 @@ export function JourneyPlanetFilterBar({
 }: JourneyPlanetFilterProps) {
   return (
     <div
-      className="flex flex-wrap items-center gap-1"
+      className="flex flex-wrap items-center gap-0.5 sm:gap-1"
       role="group"
       aria-label="Filter journey by planet"
     >
@@ -35,7 +35,7 @@ export function JourneyPlanetFilterBar({
             disabled={disabled}
             onClick={() => onChange(f.id)}
             aria-pressed={active}
-            className="journey-filter-pill rounded-full px-3 py-1.5 text-[0.75rem] font-medium tracking-wide focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--violet)] disabled:opacity-50"
+            className="journey-filter-pill min-h-10 min-w-11 rounded-full px-2 py-1.5 text-[0.9375rem] font-medium sm:px-4 sm:text-base focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--violet)] disabled:opacity-50"
             style={{
               color: active ? "var(--foreground)" : "var(--foreground-muted)",
               background: active

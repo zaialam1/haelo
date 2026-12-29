@@ -9,7 +9,7 @@ import { createClient } from "@/lib/supabase/server";
 export const metadata: Metadata = {
   title: "My Voice | Halo",
   description:
-    "See patterns from your sessions across Connect, Stand, Explore, and Express.",
+    "A reflection across your Halo sessions, with patterns and a useful next step.",
 };
 
 export default async function MyVoicePage() {

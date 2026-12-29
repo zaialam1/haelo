@@ -41,7 +41,9 @@ export function StardustChip({
       >
         ✦
       </span>
-      <span className="tabular-nums">{balance}</span>
+      <span className="tabular-nums" data-balance>
+        {balance}
+      </span>
       <span className="font-medium" style={{ color: "var(--foreground-muted)" }}>
         Stardust
       </span>

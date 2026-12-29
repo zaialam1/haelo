@@ -30,6 +30,7 @@ import {
   type SessionAnalysisInput,
 } from "@/lib/sessions/analysisInput";
 import {
+  ANALYSIS_SCHEMA_VERSION,
   ANALYSIS_SYSTEM_PROMPT,
   buildAnalysisUserPayload,
 } from "@/lib/sessions/analysisPrompt";
@@ -46,7 +47,18 @@ import {
   serializeComparisonFeedback,
   type ComparisonFeedback,
 } from "@/lib/sessions/comparison";
-import type { AnalysisEvidence } from "@/lib/sessions/types";
+import {
+  legacySectionsFromAnalysis,
+  parseExperimentKind,
+  parseFeedbackSections,
+  parseSpeakingInsights,
+} from "@/lib/sessions/feedbackPayload";
+import type {
+  AnalysisEvidence,
+  FeedbackExperiment,
+  FeedbackSection,
+  SpeakingInsights,
+} from "@/lib/sessions/types";
 
 export type AnalysisProviderStatus =
   | { available: false; reason: string }
@@ -82,8 +94,10 @@ export type GenerateAnalysisResult = {
   observation: { title: string; description: string };
   content?: { title: string; description: string };
   delivery?: { title: string; description: string };
+  sections: FeedbackSection[];
+  speakingInsights?: SpeakingInsights | null;
   evidence: AnalysisEvidence[];
-  experiment: { title: string; instruction: string };
+  experiment?: FeedbackExperiment | null;
   comparisonObservation?: string;
   comparison?: ComparisonFeedback;
   analysisSchemaVersion?: string;
@@ -99,10 +113,19 @@ type RawAnalysisJson = {
   observation?: { title?: unknown; description?: unknown } | string;
   content?: { title?: unknown; description?: unknown } | string;
   delivery?: { title?: unknown; description?: unknown } | string;
+  sections?: unknown;
+  speakingInsights?: unknown;
   evidence?: unknown;
   experiment?:
-    | { title?: unknown; instruction?: unknown; description?: unknown }
-    | string;
+    | {
+        title?: unknown;
+        instruction?: unknown;
+        description?: unknown;
+        kind?: unknown;
+        type?: unknown;
+      }
+    | string
+    | null;
   comparisonObservation?: unknown;
   comparison?: unknown;
   journeyMetrics?: unknown;
@@ -117,8 +140,22 @@ function parseComparisonFromModel(
     raw.comparison && typeof raw.comparison === "object"
       ? (raw.comparison as Record<string, unknown>)
       : null;
+  const blurbRaw =
+    source?.blurb ?? source?.summary ?? raw.comparisonObservation;
+  if (typeof blurbRaw === "string" && blurbRaw.trim()) {
+    const blurb = stripUngroundedQuotes(
+      requireNonEmptyString(blurbRaw, "comparison.blurb"),
+      transcript,
+    );
+    return {
+      blurb,
+      whatChanged: blurb,
+      whatWorked: "",
+      keepPracticing: "",
+    };
+  }
   const whatChanged = requireNonEmptyString(
-    source?.whatChanged ?? source?.what_changed ?? raw.comparisonObservation,
+    source?.whatChanged ?? source?.what_changed,
     "comparison.whatChanged",
   );
   const whatWorked = requireNonEmptyString(
@@ -184,6 +221,7 @@ export type ParseAnalysisJsonOptions = {
   planet?: string;
   forceInsufficientJourneyMetrics?: boolean;
   model?: string | null;
+  acousticAvailable?: boolean;
 };
 
 /**
@@ -195,58 +233,115 @@ export function parseAnalysisJson(
   includeComparison: boolean,
   opts?: ParseAnalysisJsonOptions,
 ): GenerateAnalysisResult {
-  const strength = normalizeTitledSection(raw.strength, "What worked");
+  let sections = parseFeedbackSections(raw.sections).map((section) => ({
+    title: tidyGeneratedCopy(section.title),
+    body: stripUngroundedQuotes(tidyGeneratedCopy(section.body), transcript),
+  }));
+
+  const strength = normalizeTitledSection(raw.strength, "What I heard");
   const contentSource = raw.content ?? raw.observation;
   const content = normalizeTitledSection(contentSource, "What you said");
   const delivery = raw.delivery
-    ? normalizeTitledSection(raw.delivery, "How you said it")
+    ? normalizeTitledSection(raw.delivery, "Speaking insights")
     : null;
-  const experimentRaw = normalizeTitledSection(raw.experiment, "Try this", [
-    "instruction",
-    "description",
-  ]);
 
-  const strengthTitle = requireNonEmptyString(strength.title, "strength.title");
-  let strengthDescription = requireNonEmptyString(
-    strength.description,
-    "strength.description",
-  );
-  strengthDescription = stripUngroundedQuotes(strengthDescription, transcript);
-  const observationTitle = requireNonEmptyString(
-    content.title,
-    "content.title",
-  );
-  let observationDescription = requireNonEmptyString(
-    content.description,
-    "content.description",
-  );
-  const experimentTitle = requireNonEmptyString(
-    experimentRaw.title,
-    "experiment.title",
-  );
-  let experimentInstruction = requireNonEmptyString(
-    experimentRaw.description,
-    "experiment.instruction",
-  );
+  if (sections.length === 0) {
+    const legacyStrengthTitle =
+      typeof strength.title === "string" ? strength.title : "What I heard";
+    const legacyStrengthBody =
+      typeof strength.description === "string" ? strength.description : "";
+    const legacyContentTitle =
+      typeof content.title === "string" ? content.title : "What you said";
+    const legacyContentBody =
+      typeof content.description === "string" ? content.description : "";
+    sections = legacySectionsFromAnalysis({
+      strength: legacyStrengthBody
+        ? {
+            title: tidyGeneratedCopy(legacyStrengthTitle),
+            description: stripUngroundedQuotes(
+              tidyGeneratedCopy(legacyStrengthBody),
+              transcript,
+            ),
+          }
+        : null,
+      content: legacyContentBody
+        ? {
+            title: tidyGeneratedCopy(legacyContentTitle),
+            description: stripUngroundedQuotes(
+              tidyGeneratedCopy(legacyContentBody),
+              transcript,
+            ),
+          }
+        : null,
+    });
+  }
 
-  observationDescription = stripUngroundedQuotes(
-    observationDescription,
-    transcript,
-  );
-  experimentInstruction = stripUngroundedQuotes(
-    experimentInstruction,
-    transcript,
-  );
+  if (sections.length === 0) {
+    throw new Error("Analysis response missing sections.");
+  }
+
+  const strengthTitle = sections[0]!.title;
+  const strengthDescription = sections[0]!.body;
+  const observationTitle = sections[1]?.title ?? sections[0]!.title;
+  const observationDescription = sections[1]?.body ?? sections[0]!.body;
+
+  let experiment: FeedbackExperiment | null = null;
+  if (raw.experiment) {
+    const experimentRaw = normalizeTitledSection(raw.experiment, "A little experiment", [
+      "instruction",
+      "description",
+    ]);
+    if (typeof experimentRaw.description === "string" && experimentRaw.description.trim()) {
+      const kind =
+        raw.experiment && typeof raw.experiment === "object"
+          ? parseExperimentKind(
+              (raw.experiment as { kind?: unknown; type?: unknown }).kind ??
+                (raw.experiment as { type?: unknown }).type,
+            )
+          : undefined;
+      experiment = {
+        title: requireNonEmptyString(
+          experimentRaw.title ?? "A little experiment",
+          "experiment.title",
+        ),
+        instruction: stripUngroundedQuotes(
+          requireNonEmptyString(
+            experimentRaw.description,
+            "experiment.instruction",
+          ),
+          transcript,
+        ),
+        ...(kind ? { kind } : {}),
+      };
+    }
+  }
+
+  let speakingInsights: SpeakingInsights | null = null;
+  if (opts?.acousticAvailable !== false) {
+    const parsedInsights = parseSpeakingInsights(raw.speakingInsights);
+    if (parsedInsights?.body) {
+      speakingInsights = {
+        body: stripUngroundedQuotes(
+          tidyGeneratedCopy(parsedInsights.body),
+          transcript,
+        ),
+      };
+    } else if (delivery?.description && typeof delivery.description === "string") {
+      speakingInsights = {
+        body: stripUngroundedQuotes(
+          tidyGeneratedCopy(delivery.description),
+          transcript,
+        ),
+      };
+    }
+  }
 
   let deliverySection: { title: string; description: string } | undefined;
-  if (delivery?.description) {
-    const deliveryTitle = requireNonEmptyString(delivery.title, "delivery.title");
-    let deliveryDescription = requireNonEmptyString(
-      delivery.description,
-      "delivery.description",
-    );
-    deliveryDescription = stripUngroundedQuotes(deliveryDescription, transcript);
-    deliverySection = { title: deliveryTitle, description: deliveryDescription };
+  if (speakingInsights?.body) {
+    deliverySection = {
+      title: "Speaking insights",
+      description: speakingInsights.body,
+    };
   }
 
   const planet = opts?.planet ?? "stand";
@@ -265,17 +360,16 @@ export function parseAnalysisJson(
       description: observationDescription,
     },
     delivery: deliverySection,
+    sections,
+    speakingInsights,
     evidence: collectObservationEvidence(
       raw.evidence,
-      observationDescription,
+      sections.map((section) => section.body).join(" "),
       transcript,
       { maxItems: 2 },
     ),
-    experiment: {
-      title: experimentTitle,
-      instruction: experimentInstruction,
-    },
-    analysisSchemaVersion: "2",
+    experiment,
+    analysisSchemaVersion: ANALYSIS_SCHEMA_VERSION,
     safetyFlag:
       typeof raw.safetyFlag === "string" && raw.safetyFlag.trim()
         ? raw.safetyFlag.trim()
@@ -309,7 +403,7 @@ async function generateWithOpenAI(
     );
   }
   const letterWords = transcript.split(/\s+/).filter((word) => /[A-Za-z]/.test(word));
-  if (letterWords.length < 4) {
+  if (letterWords.length < 1) {
     throw new Error(
       "Feedback isn’t available for this recording yet. Your recording is saved.",
     );
@@ -391,6 +485,7 @@ async function generateWithOpenAI(
     planet: String(input.planet),
     forceInsufficientJourneyMetrics: forceInsufficient,
     model,
+    acousticAvailable: input.acousticMetrics?.available === true,
   };
 
   try {

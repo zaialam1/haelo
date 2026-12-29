@@ -26,7 +26,7 @@ function buildShareText(args: {
       : null;
 
   const body = prompt
-    ? `I just answered this out loud on Halo: “${prompt}” Want to try it?`
+    ? `I just practiced this on Halo: “${prompt}” Want to try it?`
     : `I just did a ${args.achievementLabel} session on Halo. Want to try one?`;
 
   return {
@@ -116,7 +116,7 @@ export function ShareAchievementButton({
         className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full px-6 py-3 text-sm font-semibold transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--violet)] sm:w-auto"
         style={{
           background: "var(--gold)",
-          color: "var(--foreground)",
+          color: "var(--on-warm)",
         }}
       >
         <ShareIcon />

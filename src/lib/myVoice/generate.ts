@@ -14,16 +14,25 @@ import {
   withSafetyIdentifier,
   YOUTH_SAFETY_PROMPT_RULES,
 } from "@/lib/openaiSafety";
-import { parseMyVoiceSummaryJson } from "./parse";
+import {
+  findGuessingOthersMinds,
+  removeGuessingOthersMinds,
+} from "./othersMinds";
+import { parseGeneratedMyVoiceJson } from "./parse";
 import { buildMyVoiceUserPrompt, MY_VOICE_SYSTEM_PROMPT } from "./prompt";
 import { MY_VOICE_PROMPT_VERSION } from "./thresholds";
-import type { MyVoiceSummaryContent, MyVoiceSynthesisInput } from "./types";
+import type {
+  MyVoiceAdaptiveSummaryContent,
+  MyVoicePreviousSummary,
+  MyVoiceSynthesisInput,
+} from "./types";
 
 export async function generateMyVoiceSummaryContent(
   input: MyVoiceSynthesisInput,
   userId?: string | null,
+  previousSummary?: MyVoicePreviousSummary | null,
 ): Promise<{
-  content: MyVoiceSummaryContent;
+  content: MyVoiceAdaptiveSummaryContent;
   modelVersion: string;
   promptVersion: string;
   modelMetadata: Record<string, unknown>;
@@ -42,15 +51,15 @@ export async function generateMyVoiceSummaryContent(
   }
   const model = getOpenAIAnalysisModel();
 
-  // Strip any accidental numeric leakage helpers — trends already qualitative.
-  const safeInput = {
+  const safeInput: MyVoiceSynthesisInput = {
     ...input,
-    metricTrends: input.metricTrends.map((t) => ({
-      metric: t.metric,
-      direction: t.direction,
-      sampleSize: t.sampleSize,
-      note: t.note,
-    })),
+    previousSummary: previousSummary ?? input.previousSummary ?? null,
+    speakingEvidence: {
+      reliable: input.speakingEvidence.reliable,
+      sampleCount: input.speakingEvidence.sampleCount,
+      comparable: input.speakingEvidence.comparable,
+      notes: input.speakingEvidence.notes,
+    },
   };
 
   const userPrompt = buildMyVoiceUserPrompt(JSON.stringify(safeInput, null, 2));
@@ -59,26 +68,85 @@ export async function generateMyVoiceSummaryContent(
     throw new Error("My Voice isn’t available right now.");
   }
 
+  const messages: ChatMessage[] = [
+    {
+      role: "system",
+      content: `${MY_VOICE_SYSTEM_PROMPT}\n\n${YOUTH_SAFETY_PROMPT_RULES}`,
+    },
+    { role: "user", content: userPrompt },
+  ];
+
+  let draft = await requestDraft({ apiKey, model, messages, userId });
+  let guesses = findGuessingOthersMinds(draft.content);
+  if (guesses.length > 0) {
+    draft = await requestDraft({
+      apiKey,
+      model,
+      userId,
+      messages: [
+        ...messages,
+        { role: "assistant", content: draft.contentText },
+        {
+          role: "user",
+          content: `These lines ask them to guess what someone else thinks or feels:\n${guesses
+            .map((line) => `- ${line}`)
+            .join(
+              "\n",
+            )}\n\nReturn the full JSON again. Replace those lines with something they can know, say, or ask directly. Keep the rest.`,
+        },
+      ],
+    });
+    guesses = findGuessingOthersMinds(draft.content);
+  }
+
+  const content =
+    guesses.length > 0
+      ? removeGuessingOthersMinds(draft.content)
+      : draft.content;
+  if (!safeInput.speakingEvidence.reliable) {
+    content.speakingInsights = null;
+  }
+
+  return {
+    content,
+    modelVersion: draft.modelVersion,
+    promptVersion: MY_VOICE_PROMPT_VERSION,
+    modelMetadata: {
+      provider: "openai",
+      model: draft.modelVersion,
+      usage: draft.usage,
+    },
+  };
+}
+
+type ChatMessage = { role: "system" | "user" | "assistant"; content: string };
+
+/** One model call, moderated and parsed. */
+async function requestDraft(opts: {
+  apiKey: string;
+  model: string;
+  messages: ChatMessage[];
+  userId?: string | null;
+}): Promise<{
+  content: MyVoiceAdaptiveSummaryContent;
+  contentText: string;
+  modelVersion: string;
+  usage: unknown;
+}> {
   const response = await fetch("https://api.openai.com/v1/chat/completions", {
     method: "POST",
     headers: {
-      Authorization: `Bearer ${apiKey}`,
+      Authorization: `Bearer ${opts.apiKey}`,
       "Content-Type": "application/json",
     },
     body: JSON.stringify(
       withSafetyIdentifier(
         buildOpenAIChatCompletionBody({
-          model,
+          model: opts.model,
           temperature: 0.45,
-          messages: [
-            {
-              role: "system",
-              content: `${MY_VOICE_SYSTEM_PROMPT}\n\n${YOUTH_SAFETY_PROMPT_RULES}`,
-            },
-            { role: "user", content: userPrompt },
-          ],
+          messages: opts.messages,
         }),
-        userId,
+        opts.userId,
       ),
     ),
   });
@@ -102,21 +170,18 @@ export async function generateMyVoiceSummaryContent(
   }
 
   const outputModeration = await moderateText(contentText);
-  if (!outputModeration.ok || outputModeration.flagged || analysisOutputLooksUnsafe(contentText)) {
+  if (
+    !outputModeration.ok ||
+    outputModeration.flagged ||
+    analysisOutputLooksUnsafe(contentText)
+  ) {
     throw new Error("My Voice isn’t available right now.");
   }
 
-  const content = parseMyVoiceSummaryJson(contentText);
-  const modelVersion = payload.model ?? model;
-
   return {
-    content,
-    modelVersion,
-    promptVersion: MY_VOICE_PROMPT_VERSION,
-    modelMetadata: {
-      provider: "openai",
-      model: modelVersion,
-      usage: payload.usage ?? null,
-    },
+    content: parseGeneratedMyVoiceJson(contentText),
+    contentText,
+    modelVersion: payload.model ?? opts.model,
+    usage: payload.usage ?? null,
   };
 }

@@ -1,0 +1,1229 @@
+/*
+ * Celestial motion and atmosphere.
+ *
+ * Everything here is decorative. The global reduced-motion rule in globals.css
+ * collapses these animations, so each one must rest in its finished state.
+ * Prefer transform and opacity; they stay off the main thread.
+ */
+
+/* ——— Journey ——— */
+
+:root {
+  --journey-stand: #5b4b8a;
+  --journey-dust: #8f80c4;
+}
+.dark {
+  --journey-stand: #a593dc;
+  --journey-dust: #e9e2ff;
+}
+
+.journey-constellation-scroll {
+  background:
+    radial-gradient(ellipse 60% 70% at 38% 38%, color-mix(in srgb, var(--violet) 19%, transparent), transparent 66%),
+    radial-gradient(ellipse 48% 58% at 76% 58%, color-mix(in srgb, var(--rose) 19%, transparent), transparent 62%),
+    radial-gradient(ellipse 40% 42% at 12% 92%, color-mix(in srgb, var(--gold) 13%, transparent), transparent 65%),
+    color-mix(in srgb, var(--surface) 30%, transparent);
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--violet) 32%, transparent) transparent;
+}
+
+.journey-text {
+  font-size: 0.9375rem;
+  font-weight: 500;
+  /* A soft edge keeps words clear where a path passes behind them. */
+  paint-order: stroke;
+  stroke: color-mix(in srgb, var(--lilac-soft) 82%, transparent);
+  stroke-width: 4px;
+  stroke-linejoin: round;
+}
+
+/* Months read like chapter titles, not axis marks. */
+.journey-text.journey-text--month {
+  font-family: var(--font-fraunces);
+  font-size: 1.375rem;
+  font-weight: 550;
+  letter-spacing: -0.01em;
+}
+
+.journey-text.journey-text--date {
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (min-width: 640px) {
+  .journey-text {
+    font-size: 1.0625rem;
+  }
+  .journey-text.journey-text--date {
+    font-size: 0.9375rem;
+  }
+  .journey-text.journey-text--month {
+    font-size: 1.625rem;
+  }
+}
+
+.journey-edge {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+  opacity: 0.72;
+}
+
+.journey-edge--glow {
+  opacity: 0.2;
+}
+
+.journey-node-art {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.journey-node-art[data-lit="true"] {
+  transform: scale(1.14);
+}
+
+/* Hold the entrance until the canvas is measured, so nothing jumps. */
+.journey-map[data-ready="false"] {
+  visibility: hidden;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .journey-map[data-ready="true"] .journey-edge {
+    animation: journey-edge-draw 700ms cubic-bezier(0.4, 0, 0.2, 1) backwards;
+    animation-delay: calc(var(--enter, 0ms) + 120ms);
+  }
+
+  .journey-map[data-ready="true"] .journey-node-art {
+    animation: journey-star-arrive 620ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+    animation-delay: var(--enter, 0ms);
+  }
+
+  .journey-map[data-ready="true"] .journey-text,
+  .journey-map[data-ready="true"] .journey-band {
+    animation: fade-in 700ms ease-out backwards;
+  }
+
+  .journey-starfield {
+    animation: celestial-twinkle 6s ease-in-out infinite;
+  }
+}
+
+@keyframes journey-edge-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+
+@keyframes journey-star-arrive {
+  from {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+}
+
+@keyframes celestial-twinkle {
+  0%,
+  100% {
+    opacity: 0.45;
+  }
+  50% {
+    opacity: 0.8;
+  }
+}
+
+/* ——— Universe atmosphere ——— */
+
+.universe-aurora {
+  position: absolute;
+  border-radius: 50%;
+  translate: calc(var(--drift-x, 0) * 22px) calc(var(--drift-y, 0) * 16px);
+  will-change: transform;
+}
+
+.universe-aurora--violet {
+  left: -12%;
+  top: -18%;
+  width: 72%;
+  height: 78%;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--violet) 17%, transparent), transparent);
+}
+
+.universe-aurora--rose {
+  right: -14%;
+  bottom: -16%;
+  width: 76%;
+  height: 82%;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--rose) 27%, transparent), transparent);
+}
+
+.universe-aurora--gold {
+  left: 24%;
+  top: 20%;
+  width: 52%;
+  height: 62%;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--gold) 17%, transparent), transparent);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .universe-aurora--violet {
+    animation: aurora-wander 34s ease-in-out infinite alternate;
+  }
+  .universe-aurora--rose {
+    animation: aurora-wander 42s ease-in-out -12s infinite alternate-reverse;
+  }
+  .universe-aurora--gold {
+    animation: aurora-breathe 18s ease-in-out infinite alternate;
+  }
+}
+
+@keyframes aurora-wander {
+  from {
+    transform: translate3d(-4%, -3%, 0) scale(1);
+  }
+  to {
+    transform: translate3d(9%, 7%, 0) scale(1.14);
+  }
+}
+
+@keyframes aurora-breathe {
+  from {
+    transform: scale(0.92);
+    opacity: 0.65;
+  }
+  to {
+    transform: scale(1.12);
+    opacity: 1;
+  }
+}
+
+/* ——— Streak constellation ——— */
+
+.streak-sky {
+  --streak-line: color-mix(in srgb, var(--violet) 62%, #ffffff);
+  --streak-star: #f3c544;
+  --streak-edge: color-mix(in srgb, var(--violet) 38%, transparent);
+  translate: calc(var(--drift-x, 0) * 8px) calc(var(--drift-y, 0) * 6px);
+}
+
+html.dark .streak-sky {
+  --streak-line: color-mix(in srgb, var(--gold) 45%, var(--violet));
+  --streak-star: #fbe4a0;
+  --streak-edge: transparent;
+}
+
+.streak-line {
+  stroke: var(--streak-line);
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+  opacity: 0.62;
+}
+
+.streak-star-shape {
+  fill: var(--streak-star);
+  stroke: var(--streak-edge);
+  stroke-width: 0.9;
+  stroke-linejoin: round;
+}
+
+.streak-star-glow {
+  opacity: 0.5;
+}
+
+.streak-new-ring {
+  fill: none;
+  stroke: var(--gold);
+  stroke-width: 1.5;
+  opacity: 0;
+}
+
+.streak-new-spark {
+  fill: var(--streak-star);
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .streak-star {
+    animation: fade-in 700ms ease-out var(--arrive, 0ms) backwards;
+  }
+
+  .streak-line {
+    animation: streak-line-in 900ms ease-out 500ms backwards;
+  }
+
+  .streak-star-glow {
+    animation: streak-twinkle 5s ease-in-out var(--twinkle, 0s) infinite;
+  }
+
+  .streak-star[data-new="true"] {
+    animation: streak-star-born 1300ms cubic-bezier(0.22, 1, 0.36, 1) 800ms backwards;
+  }
+
+  .streak-line[data-new="true"] {
+    animation: streak-line-draw 1500ms cubic-bezier(0.4, 0, 0.2, 1) 1900ms backwards;
+  }
+
+  .streak-new-ring {
+    animation: streak-ring-out 1500ms ease-out 1150ms;
+  }
+
+  .streak-new-spark {
+    animation: streak-spark-out 1100ms ease-out var(--spark, 1150ms);
+  }
+}
+
+@keyframes streak-line-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes streak-twinkle {
+  0%,
+  100% {
+    opacity: 0.36;
+  }
+  50% {
+    opacity: 0.72;
+  }
+}
+
+@keyframes streak-star-born {
+  0% {
+    opacity: 0;
+    transform: scale(0) rotate(-50deg);
+  }
+  45% {
+    opacity: 1;
+    transform: scale(2) rotate(8deg);
+  }
+  100% {
+    transform: scale(1) rotate(0deg);
+  }
+}
+
+@keyframes streak-line-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+
+@keyframes streak-ring-out {
+  0% {
+    opacity: 0.75;
+    transform: scale(0.4);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(3.6);
+  }
+}
+
+@keyframes streak-spark-out {
+  0% {
+    opacity: 0;
+    transform: translateX(4px) scale(0.1);
+  }
+  30% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(var(--reach, 34px)) scale(0.42);
+  }
+}
+
+/* ——— Planets ——— */
+
+.planet-hover-glow {
+  position: absolute;
+  inset: -46%;
+  border-radius: 50%;
+  pointer-events: none;
+  background: radial-gradient(
+    closest-side,
+    color-mix(in srgb, var(--planet) 62%, transparent) 38%,
+    color-mix(in srgb, var(--planet) 24%, transparent) 66%,
+    transparent
+  );
+  opacity: 0;
+  transform: scale(0.84);
+  transition:
+    opacity 420ms ease,
+    transform 520ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.voice-planet:hover .planet-hover-glow,
+.voice-planet:focus-visible .planet-hover-glow {
+  opacity: 0.85;
+  transform: scale(1);
+}
+
+.planet-ambience {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.ambience-petal {
+  fill: color-mix(in srgb, var(--rose) 62%, #fff8f0);
+  opacity: 0;
+}
+
+.ambience-aurora {
+  fill: none;
+  stroke: color-mix(in srgb, var(--rose) 60%, #cfc3f0);
+  stroke-width: 1.4;
+  opacity: 0.4;
+  /* Only the near side crosses in front of the planet. */
+  clip-path: inset(50% -10% -40% -10%);
+}
+
+.ambience-aurora-light {
+  fill: none;
+  stroke: #fff3cf;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-dasharray: 7 93;
+  opacity: 0.85;
+  clip-path: inset(50% -10% -40% -10%);
+}
+
+.ambience-cloud {
+  fill: #ffffff;
+  opacity: 0.78;
+}
+
+.ambience-traveller {
+  fill: none;
+  stroke: #fff3cf;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-dasharray: 0.5 99.5;
+  filter: drop-shadow(0 0 3px var(--gold));
+  clip-path: inset(50% -10% -40% -10%);
+}
+
+.ambience-spark {
+  fill: color-mix(in srgb, var(--gold) 82%, #e9a98a);
+  opacity: 0.75;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .voice-planet .voice-planet-core > * {
+    animation: planet-turn 18s ease-in-out infinite alternate;
+  }
+  .ambience-petal {
+    animation: ambience-petal 8.5s ease-in-out infinite;
+  }
+  .ambience-aurora-light {
+    animation: ambience-travel 9s linear infinite;
+  }
+  .ambience-traveller {
+    animation: ambience-travel 12s linear infinite;
+  }
+  .ambience-cloud {
+    animation: ambience-cloud 16s ease-in-out infinite alternate;
+  }
+  .ambience-cloud--slow {
+    animation-duration: 22s;
+    animation-direction: alternate-reverse;
+  }
+  .ambience-spark {
+    animation: ambience-spark 5.2s ease-in-out infinite;
+  }
+}
+
+@keyframes planet-turn {
+  from {
+    transform: rotate(-5deg) scale(1.03);
+  }
+  to {
+    transform: rotate(5deg) scale(1.03);
+  }
+}
+
+@keyframes ambience-petal {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) rotate(0deg);
+  }
+  25% {
+    opacity: 0.85;
+  }
+  70% {
+    opacity: 0.6;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(9px, -58px) rotate(150deg);
+  }
+}
+
+@keyframes ambience-travel {
+  to {
+    stroke-dashoffset: -100;
+  }
+}
+
+@keyframes ambience-cloud {
+  from {
+    transform: translateX(-6px);
+  }
+  to {
+    transform: translateX(17px);
+  }
+}
+
+@keyframes ambience-spark {
+  0%,
+  100% {
+    opacity: 0.2;
+    transform: scale(0.65);
+  }
+  50% {
+    opacity: 0.95;
+    transform: scale(1.1);
+  }
+}
+
+/* ——— Decorations and companions ——— */
+
+.cosmetic-sprite {
+  overflow: visible;
+}
+
+/* Only animated parts. Everything else relies on plain SVG transforms. */
+.sprite-bob,
+.sprite-sway,
+.sprite-drift,
+.sprite-swing,
+.sprite-blink,
+.sprite-twinkle,
+.sprite-glow {
+  transform-box: fill-box;
+}
+
+.sprite-blink,
+.sprite-twinkle,
+.sprite-glow {
+  transform-origin: center;
+}
+
+.sprite-bob,
+.sprite-sway {
+  transform-origin: 50% 100%;
+}
+
+.sprite-swing {
+  transform-origin: 50% 0;
+}
+
+.sprite-swing--top {
+  transform-origin: 6% 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .sprite-bob {
+    animation: sprite-bob 3.4s ease-in-out infinite;
+  }
+  .sprite-sway {
+    animation: sprite-sway 6s ease-in-out infinite;
+  }
+  .sprite-drift {
+    animation: sprite-drift 7s ease-in-out infinite;
+  }
+  .sprite-swing {
+    animation: sprite-swing 4.4s ease-in-out infinite;
+  }
+  .sprite-blink {
+    animation: sprite-blink 5.2s linear infinite;
+  }
+  .sprite-twinkle {
+    animation: sprite-twinkle 3.6s ease-in-out infinite;
+  }
+  .sprite-glow {
+    animation: sprite-glow 4.2s ease-in-out infinite;
+  }
+  .companion-wander {
+    animation: companion-wander 15s ease-in-out infinite;
+  }
+}
+
+@keyframes sprite-bob {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.025, 0.965);
+  }
+}
+
+@keyframes sprite-sway {
+  0%,
+  100% {
+    transform: rotate(-1.8deg);
+  }
+  50% {
+    transform: rotate(1.8deg);
+  }
+}
+
+@keyframes sprite-drift {
+  0%,
+  100% {
+    transform: translateY(1px);
+  }
+  50% {
+    transform: translateY(-1.5px);
+  }
+}
+
+@keyframes sprite-swing {
+  0%,
+  100% {
+    transform: rotate(-4deg);
+  }
+  50% {
+    transform: rotate(4deg);
+  }
+}
+
+@keyframes sprite-blink {
+  0%,
+  94%,
+  100% {
+    transform: scaleY(1);
+  }
+  97% {
+    transform: scaleY(0.08);
+  }
+}
+
+@keyframes sprite-twinkle {
+  0%,
+  100% {
+    opacity: 0.55;
+    transform: scale(0.82);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.08);
+  }
+}
+
+@keyframes sprite-glow {
+  0%,
+  100% {
+    transform: scale(0.94);
+  }
+  50% {
+    transform: scale(1.06);
+  }
+}
+
+/* A few small hops around home, never far from it. */
+@keyframes companion-wander {
+  0%,
+  46%,
+  100% {
+    transform: translate(0, 0);
+  }
+  50% {
+    transform: translate(-4%, -9%);
+  }
+  54%,
+  72% {
+    transform: translate(-9%, 0);
+  }
+  76% {
+    transform: translate(-4%, -9%);
+  }
+  80% {
+    transform: translate(0, 0);
+  }
+}
+
+/* ——— Page transitions ——— */
+
+.halo-return-disc,
+.halo-return-ring,
+.halo-soft-veil,
+.halo-dive-veil {
+  position: absolute;
+  inset: 0;
+}
+
+/* Planet to Universe: the planet fills the view, then shrinks to its place. */
+.halo-return-disc {
+  background:
+    radial-gradient(circle at calc(var(--warp-x) - 1.4rem) calc(var(--warp-y) - 1.4rem), color-mix(in srgb, var(--warp-accent) 40%, #fff8f0), transparent 9rem),
+    radial-gradient(circle at var(--warp-x) var(--warp-y), var(--warp-accent), color-mix(in srgb, var(--warp-accent) 66%, #1a1524) 100%);
+  opacity: 0;
+}
+
+.halo-return-ring {
+  left: var(--warp-x);
+  top: var(--warp-y);
+  right: auto;
+  bottom: auto;
+  width: 9rem;
+  height: 9rem;
+  margin: -4.5rem 0 0 -4.5rem;
+  border-radius: 999px;
+  border: 1.5px solid color-mix(in srgb, var(--warp-accent) 70%, #fff8f0);
+  opacity: 0;
+}
+
+.halo-page-transition--return.is-leaving .halo-return-disc {
+  animation: return-fill 420ms cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+.halo-page-transition--return.is-entering .halo-return-disc {
+  animation: return-shrink 720ms cubic-bezier(0.5, 0, 0.15, 1) forwards;
+}
+.halo-page-transition--return.is-entering .halo-return-ring {
+  animation: return-settle 360ms ease-out 360ms forwards;
+}
+
+@keyframes return-fill {
+  from { opacity: 0; clip-path: circle(18% at 50% 40%); }
+  55% { opacity: 1; }
+  to { opacity: 1; clip-path: circle(150% at 50% 50%); }
+}
+@keyframes return-shrink {
+  from { opacity: 1; clip-path: circle(150% at var(--warp-x) var(--warp-y)); }
+  78% { opacity: 1; }
+  to { opacity: 0; clip-path: circle(3.4rem at var(--warp-x) var(--warp-y)); }
+}
+@keyframes return-settle {
+  from { opacity: 0.7; transform: scale(0.8); }
+  to { opacity: 0; transform: scale(1.5); }
+}
+
+/* Steps that belong together */
+.halo-soft-veil {
+  background:
+    radial-gradient(ellipse 80% 70% at 50% 40%, color-mix(in srgb, var(--warp-accent) 24%, var(--background)), var(--background) 75%);
+  opacity: 0;
+}
+.is-leaving .halo-soft-veil {
+  animation: halo-fade-out 300ms ease forwards;
+}
+.is-entering .halo-soft-veil {
+  animation: halo-fade-in 440ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* Into a recording */
+.halo-dive-veil {
+  background:
+    radial-gradient(circle at 50% 45%, color-mix(in srgb, var(--warp-accent) 42%, var(--background)), color-mix(in srgb, var(--warp-accent) 12%, var(--background)) 62%, var(--background));
+  opacity: 0;
+}
+.halo-dive-ring {
+  position: absolute;
+  left: 50%;
+  top: 45%;
+  width: 14rem;
+  height: 14rem;
+  margin: -7rem 0 0 -7rem;
+  border-radius: 999px;
+  border: 2px solid color-mix(in srgb, var(--warp-accent) 55%, #fff8f0);
+  opacity: 0;
+}
+.halo-page-transition--dive.is-leaving .halo-dive-veil {
+  animation: dive-open 420ms cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+.halo-page-transition--dive.is-entering .halo-dive-veil {
+  animation: halo-fade-in 620ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+.halo-page-transition--dive.is-entering .halo-dive-ring {
+  animation: dive-pass 620ms cubic-bezier(0.3, 0, 0.3, 1) both;
+}
+.halo-page-transition--dive.is-entering .halo-dive-ring--late {
+  animation-duration: 500ms;
+  animation-delay: 120ms;
+}
+
+@keyframes dive-open {
+  from { opacity: 0; clip-path: circle(4% at var(--warp-x) var(--warp-y)); }
+  40% { opacity: 1; }
+  to { opacity: 1; clip-path: circle(150% at var(--warp-x) var(--warp-y)); }
+}
+@keyframes dive-pass {
+  from { opacity: 0; transform: scale(0.3); }
+  30% { opacity: 0.7; }
+  to { opacity: 0; transform: scale(4.5); }
+}
+
+/* Two attempts meeting */
+.halo-align-light {
+  position: absolute;
+  left: 50%;
+  top: 42%;
+  width: 5rem;
+  height: 5rem;
+  margin: -2.5rem 0 0 -2.5rem;
+  border-radius: 999px;
+  background: radial-gradient(circle, color-mix(in srgb, var(--tone) 85%, #fff8f0), color-mix(in srgb, var(--tone) 40%, transparent) 55%, transparent 72%);
+  opacity: 0;
+}
+.halo-align-light--a { --tone: var(--warp-accent); --side: -1; }
+.halo-align-light--b { --tone: #f6d365; --side: 1; }
+.is-leaving .halo-align-light {
+  animation: align-approach 520ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+.is-entering .halo-align-light {
+  animation: align-meet 620ms cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+@keyframes align-approach {
+  from { opacity: 0; transform: translateX(calc(var(--side) * 9rem)); }
+  to { opacity: 0.9; transform: translateX(calc(var(--side) * 2.4rem)); }
+}
+@keyframes align-meet {
+  from { opacity: 0.9; transform: translateX(calc(var(--side) * 2.4rem)); }
+  45% { opacity: 0.9; transform: translateX(0) scale(1.1); }
+  to { opacity: 0; transform: translateX(0) scale(2.4); }
+}
+
+/* Shown only when the next page is genuinely still on its way. */
+.halo-veil-orbit {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 3rem;
+  height: 3rem;
+  margin: -1.5rem 0 0 -1.5rem;
+  border-radius: 999px;
+  border: 1.5px solid color-mix(in srgb, var(--violet) 26%, transparent);
+  animation: halo-fade-out 260ms ease 650ms backwards;
+}
+.halo-page-transition--return .halo-veil-orbit {
+  border-color: rgba(255, 248, 240, 0.5);
+}
+.halo-veil-orbit span {
+  position: absolute;
+  inset: -0.25rem;
+  animation: halo-orbit 1.8s linear infinite;
+}
+.halo-veil-orbit span::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: 0.5rem;
+  height: 0.5rem;
+  margin-left: -0.25rem;
+  border-radius: 999px;
+  background: var(--gold);
+  box-shadow: 0 0 10px var(--gold);
+}
+
+/* ——— Page entrances ——— */
+
+@media (prefers-reduced-motion: no-preference) {
+  .page-rise > *,
+  .page-rise-one {
+    animation: page-rise 520ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  }
+  .page-rise > :nth-child(2) { animation-delay: 50ms; }
+  .page-rise > :nth-child(3) { animation-delay: 100ms; }
+  .page-rise > :nth-child(4) { animation-delay: 150ms; }
+  .page-rise > :nth-child(n + 5) { animation-delay: 190ms; }
+
+  .celestial-reveal {
+    animation: celestial-reveal 760ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  }
+  .celestial-reveal::before {
+    animation: reveal-line 900ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  }
+}
+
+@keyframes page-rise {
+  from { opacity: 0; transform: translateY(12px); }
+}
+@keyframes celestial-reveal {
+  from { opacity: 0; transform: translateY(18px); }
+}
+@keyframes reveal-line {
+  from { transform: scaleX(0); opacity: 0; }
+}
+
+.celestial-reveal {
+  position: relative;
+}
+.celestial-reveal::before {
+  content: "";
+  display: block;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--gold), var(--rose), transparent);
+}
+
+/* ——— Buttons ——— */
+
+@media (hover: hover) {
+  :is(a, button)[class*="bg-[var(--violet)]"]:hover:not(:disabled),
+  [data-sparkle]:hover:not(:disabled) {
+    box-shadow:
+      0 0 0 4px color-mix(in srgb, var(--rose) 16%, transparent),
+      0 8px 26px color-mix(in srgb, var(--violet) 34%, transparent);
+  }
+}
+:is(a, button)[class*="bg-[var(--violet)]"] {
+  transition:
+    box-shadow 280ms ease,
+    opacity 220ms ease,
+    transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* ——— Planet evolution ——— */
+
+.evolution-scene {
+  position: relative;
+  width: 14rem;
+  height: 14rem;
+  margin: -0.5rem auto 0.75rem;
+}
+.evolution-planet {
+  position: absolute;
+  inset: 3.25rem;
+}
+.evolution-planet--before {
+  opacity: 0;
+}
+.evolution-light {
+  position: absolute;
+  inset: 1rem;
+  border-radius: 999px;
+  background: radial-gradient(circle, color-mix(in srgb, var(--planet) 55%, #fff8f0), transparent 68%);
+  opacity: 0.4;
+}
+.evolution-halo {
+  position: absolute;
+  inset: 2.5rem;
+  border-radius: 999px;
+  border: 2px solid color-mix(in srgb, var(--gold) 80%, #fff8f0);
+  opacity: 0;
+}
+.evolution-orbit {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 0;
+  height: 0;
+  opacity: 0;
+  transform: rotate(var(--angle));
+}
+.evolution-orbit i {
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  margin: -3px;
+  border-radius: 999px;
+  background: #fff1c2;
+  box-shadow: 0 0 8px color-mix(in srgb, var(--gold) 80%, transparent);
+  transform: translateX(var(--radius));
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .evolution-scene:not([data-still]) .evolution-planet--before {
+    animation: evolve-before 1700ms ease-in-out both;
+  }
+  .evolution-scene:not([data-still]) .evolution-planet--after {
+    animation: evolve-after 1300ms cubic-bezier(0.22, 1, 0.36, 1) 1150ms backwards;
+  }
+  .evolution-scene:not([data-still]) .evolution-light {
+    animation: evolve-light 2900ms ease-in-out backwards;
+  }
+  .evolution-scene:not([data-still]) .evolution-halo {
+    animation: evolve-halo 1500ms cubic-bezier(0.22, 1, 0.36, 1) 900ms both;
+  }
+  .evolution-scene:not([data-still]) .evolution-halo--late {
+    animation-delay: 1200ms;
+  }
+  .evolution-scene:not([data-still]) .evolution-orbit {
+    animation: evolve-orbit 2700ms cubic-bezier(0.4, 0, 0.3, 1) var(--late) both;
+  }
+  .evolution-scene:not([data-still]) ~ .evolution-copy {
+    animation: page-rise 620ms cubic-bezier(0.22, 1, 0.36, 1) 1500ms backwards;
+  }
+}
+
+@keyframes evolve-before {
+  0% { opacity: 1; filter: brightness(1); transform: none; }
+  60% { opacity: 1; filter: brightness(1.35); transform: scale(1.05); }
+  100% { opacity: 0; filter: brightness(1.6); transform: scale(1.1); }
+}
+@keyframes evolve-after {
+  from { opacity: 0; filter: brightness(1.6); transform: scale(0.94); }
+}
+@keyframes evolve-light {
+  0% { opacity: 0.15; transform: scale(0.7); }
+  45% { opacity: 0.95; transform: scale(1.12); }
+}
+@keyframes evolve-halo {
+  0% { opacity: 0; transform: scale(0.7); }
+  25% { opacity: 0.85; }
+  100% { opacity: 0; transform: scale(1.75); }
+}
+@keyframes evolve-orbit {
+  0% { opacity: 0; transform: rotate(var(--angle)) scale(0.6); }
+  25% { opacity: 1; }
+  80% { opacity: 0.9; }
+  100% { opacity: 0; transform: rotate(calc(var(--angle) + 210deg)) scale(1.1); }
+}
+
+/* ——— Session rewards ——— */
+
+.session-star-shape {
+  fill: var(--gold);
+}
+.session-star-ring {
+  fill: none;
+  stroke: var(--gold);
+  stroke-width: 1;
+  opacity: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .session-star[data-new="true"] {
+    animation: page-rise 480ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  }
+  .session-star[data-new="true"] .session-star-shape {
+    animation: session-star-born 900ms cubic-bezier(0.22, 1.3, 0.36, 1) 200ms backwards;
+  }
+  .session-star[data-new="true"] .session-star-ring {
+    animation: session-star-ring 900ms ease-out 480ms both;
+  }
+}
+@keyframes session-star-born {
+  from { transform: scale(0) rotate(-90deg); }
+}
+@keyframes session-star-ring {
+  from { opacity: 0.8; transform: scale(0.3); }
+  to { opacity: 0; transform: scale(1.15); }
+}
+
+/* ——— Loading ——— */
+
+.halo-orbit {
+  position: relative;
+  display: inline-block;
+  flex: 0 0 auto;
+  vertical-align: middle;
+}
+.halo-orbit-core {
+  position: absolute;
+  inset: 34%;
+  border-radius: 999px;
+  background: radial-gradient(circle at 35% 30%, #fff8f0, var(--violet));
+  animation: halo-core-pulse 2.4s ease-in-out infinite;
+}
+.halo-orbit-path {
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--violet) 26%, transparent);
+  animation: halo-orbit 2.2s linear infinite;
+}
+.halo-orbit-path--back {
+  inset: 14%;
+  border-color: transparent;
+  animation-duration: 3.4s;
+  animation-direction: reverse;
+}
+.halo-orbit-light {
+  position: absolute;
+  left: 50%;
+  top: -12%;
+  width: 24%;
+  height: 24%;
+  margin-left: -12%;
+  border-radius: 999px;
+  background: var(--gold);
+  box-shadow: 0 0 6px color-mix(in srgb, var(--gold) 70%, transparent);
+}
+.halo-orbit-light--rose {
+  background: var(--rose);
+  box-shadow: none;
+}
+@keyframes halo-core-pulse {
+  50% { transform: scale(1.16); }
+}
+
+.halo-loading-sky line {
+  stroke: color-mix(in srgb, var(--violet) 50%, transparent);
+  stroke-width: 1.2;
+  stroke-dasharray: 1;
+}
+.halo-loading-sky path {
+  fill: var(--gold);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .halo-loading-sky line {
+    animation: loading-line 2.8s ease-in-out infinite both;
+  }
+  .halo-loading-sky path {
+    animation: loading-star 2.8s ease-in-out infinite both;
+  }
+}
+@keyframes loading-line {
+  0% { stroke-dashoffset: 1; opacity: 1; }
+  30%, 75% { stroke-dashoffset: 0; opacity: 1; }
+  100% { stroke-dashoffset: 0; opacity: 0; }
+}
+@keyframes loading-star {
+  0% { opacity: 0.15; transform: scale(0.4); }
+  22%, 75% { opacity: 1; transform: scale(1); }
+  100% { opacity: 0.15; transform: scale(0.6); }
+}
+
+/* ——— My Voice reveal ——— */
+
+.my-voice-reveal-sky {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.my-voice-reveal-halo {
+  position: absolute;
+  left: 50%;
+  top: 5rem;
+  width: 12rem;
+  height: 12rem;
+  margin: -6rem 0 0 -6rem;
+  border-radius: 999px;
+  border: 1.5px solid var(--gold);
+  opacity: 0;
+}
+.my-voice-reveal-sky i {
+  position: absolute;
+  width: 0.8rem;
+  height: 0.8rem;
+  background: var(--gold);
+  clip-path: polygon(50% 0%, 59% 41%, 100% 50%, 59% 59%, 50% 100%, 41% 59%, 0% 50%, 41% 41%);
+  opacity: 0;
+}
+@media (min-width: 640px) {
+  .my-voice-reveal-halo {
+    top: 6rem;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .my-voice-reveal-halo {
+    animation: evolve-halo 1500ms cubic-bezier(0.22, 1, 0.36, 1) 100ms both;
+  }
+  .my-voice-reveal-sky i {
+    animation: reveal-spark 1100ms ease-in-out both;
+  }
+  .my-voice-reveal[data-new="true"] > div > * {
+    animation: page-rise 720ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  }
+  .my-voice-reveal[data-new="true"] > div > :nth-child(2) { animation-delay: 160ms; }
+  .my-voice-reveal[data-new="true"] > div > :nth-child(3) { animation-delay: 260ms; }
+  .my-voice-reveal[data-new="true"] > div > :nth-child(n + 4) { animation-delay: 360ms; }
+}
+@keyframes reveal-spark {
+  0%, 100% { opacity: 0; transform: scale(0.2); }
+  45% { opacity: 1; transform: scale(1); }
+}
+
+/* ——— Store ——— */
+
+.store-card {
+  transition:
+    transform 280ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 280ms ease;
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .store-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 30px color-mix(in srgb, var(--violet) 12%, transparent);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .store-tile[data-new="true"] {
+    animation: tile-pop 560ms cubic-bezier(0.22, 1.4, 0.36, 1);
+  }
+}
+@keyframes tile-pop {
+  40% { transform: scale(1.12); }
+}
+
+/* ——— Planet placement ——— */
+
+/* Below these heights the page scrolls instead of squeezing planets together. */
+.universe-page {
+  min-height: 38.75rem;
+}
+@media (max-width: 1023px) {
+  .universe-page {
+    min-height: 46.5rem;
+  }
+}
+@media (max-width: 639px) {
+  .universe-page {
+    min-height: 40rem;
+  }
+}
+
+/* Planets, rewards, and streak stars all measure from this box. */
+.universe-stage {
+  position: absolute;
+  inset: 8.75rem 0 6rem;
+}
+@media (max-width: 639px) {
+  .universe-stage {
+    inset: 8.85rem 0 6.75rem;
+  }
+}
+
+.voice-planet-map {
+  --orb-size: clamp(5rem, 20vw, var(--orb-max));
+  left: var(--orb-x);
+  top: var(--orb-y);
+}
+
+@media (max-width: 1023px) {
+  .voice-planet-map {
+    --orb-size: clamp(5rem, 14vw, var(--orb-max));
+  }
+}
+@media (max-width: 639px) {
+  .voice-planet-map {
+    --orb-size: clamp(3.75rem, 16vw, 5.25rem);
+    left: var(--orb-mobile-x);
+    top: var(--orb-mobile-y);
+  }
+}
+
+/* ——— Earned decorations ——— */
+
+.celestial-decoration {
+  left: var(--spot-x);
+  top: var(--spot-y);
+  width: 2.5rem;
+  height: 2.5rem;
+  transform: translate(-50%, -50%);
+  filter: drop-shadow(0 2px 5px rgb(74 59 115 / 0.22));
+}
+
+@media (max-width: 1023px) {
+  .celestial-decoration {
+    left: var(--spot-tablet-x);
+    top: var(--spot-tablet-y);
+  }
+}
+@media (max-width: 639px) {
+  .celestial-decoration {
+    left: var(--spot-phone-x);
+    top: var(--spot-phone-y);
+    width: 1.5rem;
+    height: 1.5rem;
+  }
+}

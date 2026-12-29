@@ -5,13 +5,12 @@ import {
   useId,
   useRef,
   useState,
-  useSyncExternalStore,
   type ReactNode,
 } from "react";
 import { TransitionLink } from "@/components/transitions/TransitionLink";
 import { NotificationCenter } from "@/components/notifications/NotificationCenter";
 import { getDailyQuestionForDate } from "@/lib/questions/bank";
-import { DAILY_COMPLETED_KEY } from "@/lib/home/universe";
+import { useDailyCompleted } from "@/lib/home/dailyCompleted";
 import { TODAYS_QUESTION } from "@/lib/home/voicePlanets";
 import {
   fetchStreakStats,
@@ -24,30 +23,6 @@ import { WeeklyConstellationGoal } from "@/components/gamification/WeeklyConstel
 type PanelId = "streak" | "daily" | "notifications";
 
 const WEEK_LABELS = ["M", "T", "W", "T", "F", "S", "S"] as const;
-
-function todayKey() {
-  const d = new Date();
-  return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
-}
-
-function subscribeDailyCompleted(onStoreChange: () => void) {
-  if (typeof window === "undefined") return () => {};
-  const onStorage = (event: StorageEvent) => {
-    if (event.key === DAILY_COMPLETED_KEY || event.key === null) {
-      onStoreChange();
-    }
-  };
-  window.addEventListener("storage", onStorage);
-  return () => window.removeEventListener("storage", onStorage);
-}
-
-function readDailyCompleted(): boolean {
-  try {
-    return localStorage.getItem(DAILY_COMPLETED_KEY) === todayKey();
-  } catch {
-    return false;
-  }
-}
 
 function UtilityButton({
   active,
@@ -106,11 +81,7 @@ export function HomeUtilities({
 }) {
   const [panel, setPanel] = useState<PanelId | null>(null);
   const [stats, setStats] = useState<StreakStats | null>(null);
-  const dailyCompleted = useSyncExternalStore(
-    subscribeDailyCompleted,
-    readDailyCompleted,
-    () => false,
-  );
+  const dailyCompleted = useDailyCompleted();
   const rootRef = useRef<HTMLDivElement>(null);
   const streakPanelId = useId();
   const dailyPanelId = useId();

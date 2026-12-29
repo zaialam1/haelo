@@ -4,7 +4,6 @@ import { PageView } from "@/components/analytics/PageView";
 import { HomeNavWithRole } from "@/components/home/HomeNavWithRole";
 import { HomeBottomNav } from "@/components/home/HomeBottomNav";
 import { HomeUtilities } from "@/components/home/HomeUtilities";
-import { ContinueCue } from "@/components/home/ContinueCue";
 import { ConversationUniverse } from "@/components/home/ConversationUniverse";
 import { LazyGamificationReveal } from "@/components/gamification/LazyGamificationReveal";
 import { LazyProductTour } from "@/components/onboarding/LazyProductTour";
@@ -13,14 +12,12 @@ import {
   countEligibleReflections,
   getCurrentWeeklyVoiceProgress,
   getPendingGamificationReveals,
-  getUserCelestialRewards,
 } from "@/lib/gamification/data";
 import {
   loadStardustBalance,
   loadUniverseDecorationAssignments,
 } from "@/lib/cosmetics/data";
 import { MY_VOICE_MIN_SESSIONS_FOR_SYNTHESIS } from "@/lib/myVoice/thresholds";
-import { computeNextAction } from "@/lib/home/nextAction";
 import { listOwnNotifications } from "@/lib/notifications/data";
 import { getOnboardingSnapshot } from "@/lib/onboarding/data";
 import { getUniversePlanetEvolutionLevels } from "@/lib/planets/data";
@@ -48,7 +45,6 @@ export default async function HomePage() {
     notifications,
     profile,
     weeklyProgress,
-    celestialRewards,
     pendingReveals,
     reflectionCount,
     onboarding,
@@ -59,7 +55,6 @@ export default async function HomePage() {
     user ? listOwnNotifications() : Promise.resolve([]),
     user ? getOwnProfile() : Promise.resolve(null),
     getCurrentWeeklyVoiceProgress(userId),
-    getUserCelestialRewards(userId),
     getPendingGamificationReveals(userId, { priority: "any", limit: 4 }),
     countEligibleReflections(userId),
     userId ? getOnboardingSnapshot(userId) : Promise.resolve(null),
@@ -95,31 +90,20 @@ export default async function HomePage() {
   const revealsToShow =
     immediate.length > 0 ? immediate.slice(0, 2) : deferred.slice(0, 1);
 
-  // Smart next action — skipped during first-visit tour
-  const nextAction =
-    userId && !autoStartProductTour
-      ? await computeNextAction({
-          userId,
-          notifications,
-          weeklyProgress,
-          showWeeklyGoal,
-        })
-      : null;
-
   return (
-    <div className="relative h-dvh overflow-hidden">
+    <div className="universe-page relative h-dvh overflow-hidden">
       <AnalyticsBootstrap userId={userId} />
       <PageView event="universe_opened" />
       <ConversationUniverse
         evolutionLevels={evolutionLevels}
-        celestialRewards={celestialRewards}
         weeklyProgress={weeklyProgress}
         showWeeklyGoal={showWeeklyGoal}
         showMyVoiceCue={showMyVoiceCue}
         cosmeticAssignments={cosmeticAssignments}
         stardustBalance={stardustBalance}
+        userId={userId}
+        waitForReveals={!autoStartProductTour && revealsToShow.length > 0}
       />
-      {nextAction ? <ContinueCue action={nextAction} /> : null}
       <HomeNavWithRole />
       <HomeUtilities
         initialNotifications={notifications}

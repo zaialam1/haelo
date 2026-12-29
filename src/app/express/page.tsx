@@ -5,7 +5,8 @@ export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Express | Halo",
-  description: "Express practice in Halo.",
+  description:
+    "Become more comfortable communicating your thoughts, ideas, and emotions with clarity and confidence.",
 };
 
 export default async function ExpressPage() {

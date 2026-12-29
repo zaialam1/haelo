@@ -86,3 +86,10 @@ export const DISTRESS_SUPPORT_COPY = {
     },
   ],
 } as const;
+
+/** Saved feedback that is the support response, not speaking feedback. */
+export function isSupportResponseTitle(
+  title: string | null | undefined,
+): boolean {
+  return title?.trim() === DISTRESS_SUPPORT_COPY.title;
+}

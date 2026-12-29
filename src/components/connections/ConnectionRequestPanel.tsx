@@ -1,5 +1,6 @@
 "use client";
 
+import { HaloOrbit } from "@/components/ui/HaloOrbit";
 import { useEffect, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import {
@@ -8,13 +9,15 @@ import {
 } from "@/lib/connections/actions";
 import { markNotificationReadAction } from "@/lib/notifications/actions";
 import { formatUsernameDisplay } from "@/lib/profiles/username";
-import type { AppNotification } from "@/lib/connections/types";
 import type { AccountRole } from "@/lib/profiles/types";
 import { ReportModal } from "@/components/safety/ReportModal";
 import { blockUserAction } from "@/lib/safety/actions";
 
 type Props = {
-  notification: AppNotification;
+  /** The pending connection being answered */
+  requestId: string | null;
+  /** Present when opened from a notification, so it can be marked read */
+  notificationId?: string;
   onClose: () => void;
   onResolved: () => void;
   /** When recipient is also a professional */
@@ -22,7 +25,8 @@ type Props = {
 };
 
 export function ConnectionRequestPanel({
-  notification,
+  requestId,
+  notificationId,
   onClose,
   onResolved,
   recipientIsProfessional = false,
@@ -39,21 +43,19 @@ export function ConnectionRequestPanel({
   const [requesterUserId, setRequesterUserId] = useState<string | null>(null);
   const [requesterRole, setRequesterRole] = useState<AccountRole>("user");
   const [connectionId, setConnectionId] = useState<string | null>(
-    notification.referenceId,
+    requestId,
   );
   const [reportOpen, setReportOpen] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
     (async () => {
-      if (!notification.referenceId) {
+      if (!requestId) {
         setLoading(false);
         setError("Connection request not found.");
         return;
       }
-      const result = await getPendingConnectionRequestAction(
-        notification.referenceId,
-      );
+      const result = await getPendingConnectionRequestAction(requestId);
       if (cancelled) return;
       setLoading(false);
       if (!result.ok) {
@@ -64,15 +66,15 @@ export function ConnectionRequestPanel({
       setRequesterUsername(result.connection.requesterUsername);
       setRequesterUserId(result.connection.requesterUserId);
       setRequesterRole(result.connection.requesterAccountRole);
-      void markNotificationReadAction(notification.id);
+      if (notificationId) void markNotificationReadAction(notificationId);
     })();
     return () => {
       cancelled = true;
     };
-  }, [notification.id, notification.referenceId]);
+  }, [notificationId, requestId]);
 
   async function markRead() {
-    await markNotificationReadAction(notification.id);
+    if (notificationId) await markNotificationReadAction(notificationId);
   }
 
   async function respond(decision: "accepted" | "declined") {
@@ -135,7 +137,11 @@ export function ConnectionRequestPanel({
       </div>
 
       {loading ? (
-        <p className="text-sm" style={{ color: "var(--foreground-muted)" }}>
+        <p
+          className="inline-flex items-center gap-2 text-sm"
+          style={{ color: "var(--foreground-muted)" }}
+        >
+          <HaloOrbit size={18} />
           Loading…
         </p>
       ) : done === "accepted" ? (

@@ -1,4 +1,8 @@
 import { parseComparisonFeedback } from "@/lib/sessions/comparison";
+import {
+  parseFeedbackAttempt,
+  parseStoredFeedbackPayload,
+} from "@/lib/sessions/feedbackPayload";
 import type {
   AnalysisEvidence,
   AnalysisStatus,
@@ -13,6 +17,10 @@ import {
 } from "@/lib/journey/metrics";
 
 function parseEvidence(raw: unknown): AnalysisEvidence[] | undefined {
+  if (raw && typeof raw === "object" && !Array.isArray(raw)) {
+    const payload = parseStoredFeedbackPayload(raw);
+    raw = payload?.quotes ?? [];
+  }
   if (!Array.isArray(raw) || raw.length === 0) return undefined;
   const items: AnalysisEvidence[] = [];
   for (const entry of raw) {
@@ -118,14 +126,64 @@ export function mapAnalysisRow(
   analysis.analysisSchemaVersion = row.analysis_schema_version ?? null;
   analysis.safetyFlag = row.safety_flag ?? null;
 
+  const payload = parseStoredFeedbackPayload(row.evidence);
+  if (payload) {
+    analysis.sections = payload.sections;
+    analysis.speakingInsights = payload.speakingInsights;
+    analysis.priorAttempt = payload.priorAttempt;
+    if (payload.experiment) analysis.experiment = payload.experiment;
+  }
+
   const evidence = parseEvidence(row.evidence);
   if (evidence) analysis.evidence = evidence;
 
-  if (row.experiment_title?.trim() && row.experiment_instruction?.trim()) {
+  if (
+    !analysis.experiment &&
+    row.experiment_title?.trim() &&
+    row.experiment_instruction?.trim()
+  ) {
     analysis.experiment = {
       title: row.experiment_title.trim(),
       instruction: row.experiment_instruction.trim(),
     };
+  }
+
+  if (!analysis.sections?.length) {
+    const legacySections = [
+      analysis.strength
+        ? { title: analysis.strength.title, body: analysis.strength.description }
+        : null,
+      analysis.content
+        ? { title: analysis.content.title, body: analysis.content.description }
+        : analysis.observation
+          ? {
+              title: analysis.observation.title,
+              body: analysis.observation.description,
+            }
+          : null,
+    ].filter(
+      (
+        section,
+        index,
+        list,
+      ): section is { title: string; body: string } => {
+        if (!section) return false;
+        return (
+          list.findIndex(
+            (other) =>
+              other &&
+              other.title === section.title &&
+              other.body === section.body,
+          ) === index
+        );
+      },
+    );
+    const legacy = parseFeedbackAttempt({ sections: legacySections });
+    if (legacy) analysis.sections = legacy.sections;
+  }
+
+  if (!analysis.speakingInsights && analysis.delivery?.description) {
+    analysis.speakingInsights = { body: analysis.delivery.description };
   }
 
   if (row.comparison_observation?.trim()) {

@@ -35,7 +35,7 @@ export function StartSpeakingCenter({ nested = false }: StartSpeakingCenterProps
           <path d="M12 18v4" />
           <path d="M8 22h8" />
         </svg>
-        Start Speaking
+        Start a session
       </TransitionLink>
       <p
         className="pointer-events-none relative z-40 mt-3 max-w-[14rem] text-center text-[0.6875rem] leading-snug sm:text-xs"

@@ -6,9 +6,11 @@ import {
   formatMyVoiceUpdatedLabel,
   decideMyVoiceRefresh,
   myVoicePhaseFromSessionCount,
+  summaryMayIncludeFlaggedSession,
 } from "./thresholds";
 import { gatherMyVoiceHistory } from "./evidence";
 import { generateMyVoiceSummaryContent } from "./generate";
+import { previousSummaryFromContent } from "./parse";
 import { getOwnVoiceSummaryRow, upsertOwnVoiceSummary } from "./data";
 import { trackMyVoiceEvent } from "./events";
 import { createMyVoiceUpdatedNotification } from "@/lib/notifications/create";
@@ -59,7 +61,18 @@ export async function openMyVoiceForUser(opts: {
     };
   }
 
-  const cached = await getOwnVoiceSummaryRow(opts.userId);
+  const stored = await getOwnVoiceSummaryRow(opts.userId);
+  const cached =
+    stored &&
+    summaryMayIncludeFlaggedSession(
+      {
+        promptVersion: stored.prompt_version,
+        generatedAt: stored.generated_at,
+      },
+      history.safetyExclusionAt,
+    )
+      ? null
+      : stored;
   const decision = opts.forceRefresh
     ? ({ shouldGenerate: true, reason: "missing" } as const)
     : decideMyVoiceRefresh({
@@ -73,6 +86,7 @@ export async function openMyVoiceForUser(opts: {
                 cached.completed_orbit_count_at_generation,
               latestSessionAtGeneration: cached.latest_session_at_generation,
               status: cached.status,
+              promptVersion: cached.prompt_version,
             }
           : null,
       });
@@ -80,7 +94,7 @@ export async function openMyVoiceForUser(opts: {
   // Force path (retry) — always regenerate when eligible.
   if (opts.forceRefresh) {
     try {
-      const updated = await regenerateAndPersist(opts.userId, history);
+      const updated = await regenerateAndPersist(opts.userId, history, cached);
       if (updated) {
         if (cached?.status === "ready") {
           // Refresh of an existing summary — surface in the notification center.
@@ -98,6 +112,8 @@ export async function openMyVoiceForUser(opts: {
         });
         return readyView(updated, sessionCount);
       }
+      // Nothing new to build from. Keep the stored summary, not "Updating".
+      if (cached?.status === "ready") return readyView(cached, sessionCount);
     } catch (err) {
       console.error("[myVoice] force refresh failed:", err);
       if (cached?.status === "ready") {
@@ -142,7 +158,7 @@ export async function openMyVoiceForUser(opts: {
   }
 
   try {
-    const updated = await regenerateAndPersist(opts.userId, history);
+    const updated = await regenerateAndPersist(opts.userId, history, cached);
     if (!updated) {
       return {
         phase: "error",
@@ -180,11 +196,16 @@ export async function openMyVoiceForUser(opts: {
 async function regenerateAndPersist(
   userId: string,
   history: Awaited<ReturnType<typeof gatherMyVoiceHistory>>,
+  cached: UserVoiceSummaryRow | null,
 ): Promise<UserVoiceSummaryRow | null> {
   if (!history.synthesisInput) return null;
   const generated = await generateMyVoiceSummaryContent(
     history.synthesisInput,
     userId,
+    previousSummaryFromContent(
+      cached?.status === "ready" ? cached.synthesis_json : null,
+      cached?.prompt_version,
+    ),
   );
   return upsertOwnVoiceSummary({
     userId,

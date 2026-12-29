@@ -37,7 +37,7 @@ You are writing the summary they read at the end: what became clearer across all
 
 Tone: warm but plain, specific, honest. Write like someone who listened to all six answers and is telling them what stood out. Not a therapist, not a teacher, not a cheerleader.
 
-Focus on: what they articulated more clearly, themes they returned to, changes in perspective they explicitly expressed, communication skills they practiced, and exercises worth revisiting. This is NOT a second pass of individual-response coaching.
+Focus on: what they shared, what mattered to them, themes they returned to, changes they explicitly expressed, and anything they practiced saying. This is NOT a second pass of speaking-performance coaching, and it should not default to structure or delivery notes.
 
 Rules:
 - Base every claim on the transcripts and context provided. Do not invent quotes or facts.

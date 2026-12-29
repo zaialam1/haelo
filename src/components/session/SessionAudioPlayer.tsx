@@ -1,5 +1,6 @@
 "use client";
 
+import { HaloOrbit } from "@/components/ui/HaloOrbit";
 import {
   useCallback,
   useEffect,
@@ -9,6 +10,7 @@ import {
   type KeyboardEvent,
   type PointerEvent as ReactPointerEvent,
 } from "react";
+import { makeSeekableWavUrl } from "@/lib/audio/encodeWav";
 import { getSessionAudioUrl } from "@/lib/sessions/audio";
 import { baseAudioMimeType } from "@/lib/sessions/audioMime";
 
@@ -34,10 +36,59 @@ function formatTime(seconds: number): string {
   return `${m}:${String(s).padStart(2, "0")}`;
 }
 
+function finitePositive(value: number | null | undefined): number {
+  return typeof value === "number" && Number.isFinite(value) && value > 0
+    ? value
+    : 0;
+}
+
 function usableDuration(audioDuration: number, fallback: number): number {
-  if (Number.isFinite(audioDuration) && audioDuration > 0) return audioDuration;
-  if (Number.isFinite(fallback) && fallback > 0) return fallback;
-  return 0;
+  const media = finitePositive(audioDuration);
+  const hint = finitePositive(fallback);
+  if (media > 0 && hint > 0) {
+    // MediaRecorder WebM often reports a short or incomplete duration.
+    // Prefer the recorded length when the media metadata is clearly off.
+    if (media < hint * 0.6 || media > hint * 1.8) return hint;
+    return media;
+  }
+  return media || hint;
+}
+
+async function probeMediaDuration(audio: HTMLAudioElement): Promise<number> {
+  if (finitePositive(audio.duration) && audio.duration !== Infinity) {
+    return audio.duration;
+  }
+
+  return await new Promise((resolve) => {
+    const finish = (value: number) => {
+      audio.removeEventListener("durationchange", onDuration);
+      audio.removeEventListener("timeupdate", onTime);
+      resolve(finitePositive(value));
+    };
+    const onDuration = () => {
+      if (finitePositive(audio.duration) && audio.duration !== Infinity) {
+        finish(audio.duration);
+      }
+    };
+    const onTime = () => {
+      if (finitePositive(audio.duration) && audio.duration !== Infinity) {
+        try {
+          audio.currentTime = 0;
+        } catch {
+          // ignore
+        }
+        finish(audio.duration);
+      }
+    };
+    audio.addEventListener("durationchange", onDuration);
+    audio.addEventListener("timeupdate", onTime);
+    try {
+      audio.currentTime = 1e101;
+    } catch {
+      finish(0);
+    }
+    window.setTimeout(() => finish(audio.duration), 1200);
+  });
 }
 
 export function SessionAudioPlayer({
@@ -52,6 +103,7 @@ export function SessionAudioPlayer({
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const trackRef = useRef<HTMLDivElement | null>(null);
   const draggingRef = useRef(false);
+  const probingRef = useRef(false);
   const labelId = useId();
   const sliderId = useId();
 
@@ -65,13 +117,32 @@ export function SessionAudioPlayer({
       : 0,
   );
   const [signedSrc, setSignedSrc] = useState<string | null>(null);
+  /** The playable copy, and which recording it was made from. */
+  const [prepared, setPrepared] = useState<{
+    from: string;
+    url: string;
+    decodedDuration: number;
+  } | null>(null);
+  const wavUrlRef = useRef<string | null>(null);
 
   const hint =
     typeof durationHintSeconds === "number" && durationHintSeconds > 0
       ? durationHintSeconds
       : 0;
-  const displayDuration = usableDuration(duration, hint);
   const resolvedSrc = src ?? signedSrc;
+  const ready = prepared && prepared.from === resolvedSrc ? prepared : null;
+  const activeSrc = ready?.url ?? null;
+  const decodedDuration = ready?.decodedDuration ?? 0;
+  const displayDuration =
+    decodedDuration > 0 ? decodedDuration : usableDuration(duration, hint);
+  const busy = loading || Boolean(resolvedSrc && !ready);
+
+  // A different recording starts from the beginning.
+  const [timedSrc, setTimedSrc] = useState(resolvedSrc);
+  if (timedSrc !== resolvedSrc) {
+    setTimedSrc(resolvedSrc);
+    setCurrentTime(0);
+  }
 
   useEffect(() => {
     if (src || !storagePath) return;
@@ -103,28 +174,96 @@ export function SessionAudioPlayer({
     };
   }, [storagePath, src]);
 
-  const playbackType = baseAudioMimeType(mimeType);
+  const playbackType =
+    decodedDuration > 0 ? "audio/wav" : baseAudioMimeType(mimeType);
+
+  useEffect(() => {
+    if (!resolvedSrc) return;
+
+    let cancelled = false;
+    const playOriginal = () =>
+      setPrepared({ from: resolvedSrc, url: resolvedSrc, decodedDuration: 0 });
+
+    void makeSeekableWavUrl(resolvedSrc)
+      .then((wav) => {
+        if (cancelled) {
+          if (wav?.url) URL.revokeObjectURL(wav.url);
+          return;
+        }
+        if (wavUrlRef.current) {
+          URL.revokeObjectURL(wavUrlRef.current);
+          wavUrlRef.current = null;
+        }
+        if (wav) {
+          wavUrlRef.current = wav.url;
+          setPrepared({
+            from: resolvedSrc,
+            url: wav.url,
+            decodedDuration: wav.duration,
+          });
+          setDuration(wav.duration);
+          setError(null);
+        } else {
+          playOriginal();
+        }
+      })
+      .catch(() => {
+        if (!cancelled) playOriginal();
+      });
+
+    return () => {
+      cancelled = true;
+      if (wavUrlRef.current) {
+        URL.revokeObjectURL(wavUrlRef.current);
+        wavUrlRef.current = null;
+        setPrepared(null);
+      }
+    };
+  }, [resolvedSrc]);
 
   useEffect(() => {
     const audio = audioRef.current;
-    if (!audio || !resolvedSrc) return;
+    if (!audio || !activeSrc) return;
+    setCurrentTime(0);
+    probingRef.current = false;
     audio.load();
-  }, [resolvedSrc, playbackType]);
+  }, [activeSrc, playbackType]);
 
   const syncDurationFromAudio = useCallback(() => {
+    if (decodedDuration > 0) {
+      setDuration(decodedDuration);
+      return;
+    }
     const audio = audioRef.current;
     if (!audio) return;
-    if (Number.isFinite(audio.duration) && audio.duration > 0) {
-      setDuration(audio.duration);
+    const next = usableDuration(audio.duration, hint);
+    if (next > 0) setDuration(next);
+
+    if (
+      probingRef.current ||
+      (finitePositive(audio.duration) && audio.duration !== Infinity)
+    ) {
+      return;
     }
-  }, []);
+
+    probingRef.current = true;
+    void probeMediaDuration(audio)
+      .then((probed) => {
+        const resolved = usableDuration(probed, hint);
+        if (resolved > 0) setDuration(resolved);
+      })
+      .finally(() => {
+        probingRef.current = false;
+      });
+  }, [decodedDuration, hint]);
 
   const seekToRatio = useCallback(
     (ratio: number) => {
       const audio = audioRef.current;
       if (!audio) return;
 
-      const total = usableDuration(audio.duration, displayDuration);
+      const total =
+        decodedDuration || displayDuration || usableDuration(audio.duration, hint);
       if (total <= 0) return;
 
       const clamped = Math.min(1, Math.max(0, ratio));
@@ -137,7 +276,7 @@ export function SessionAudioPlayer({
       }
       setCurrentTime(next);
     },
-    [displayDuration],
+    [decodedDuration, displayDuration, hint],
   );
 
   const seekFromClientX = useCallback(
@@ -153,7 +292,7 @@ export function SessionAudioPlayer({
 
   async function togglePlay() {
     const audio = audioRef.current;
-    if (!audio || !resolvedSrc) return;
+    if (!audio || !activeSrc) return;
     setError(null);
 
     if (playing) {
@@ -259,7 +398,6 @@ export function SessionAudioPlayer({
           if (!draggingRef.current) {
             setCurrentTime(e.currentTarget.currentTime);
           }
-          syncDurationFromAudio();
         }}
         onPlay={() => setPlaying(true)}
         onPause={() => setPlaying(false)}
@@ -274,8 +412,8 @@ export function SessionAudioPlayer({
         className="sr-only"
         aria-labelledby={labelId}
       >
-        {resolvedSrc ? (
-          <source src={resolvedSrc} type={playbackType} />
+        {activeSrc ? (
+          <source src={activeSrc} type={playbackType} />
         ) : null}
       </audio>
 
@@ -287,7 +425,7 @@ export function SessionAudioPlayer({
         <button
           type="button"
           onClick={() => void togglePlay()}
-          disabled={loading || !resolvedSrc}
+          disabled={busy || !activeSrc}
           aria-label={playing ? `Pause ${label}` : `Play ${label}`}
           className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-full px-4 text-sm font-semibold transition-opacity hover:opacity-90 disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--violet)]"
           style={{
@@ -304,7 +442,7 @@ export function SessionAudioPlayer({
         <button
           type="button"
           onClick={restart}
-          disabled={!resolvedSrc}
+          disabled={!activeSrc}
           aria-label={`Restart ${label}`}
           className="inline-flex min-h-11 items-center justify-center rounded-full px-3 text-sm font-medium transition-opacity hover:opacity-80 disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--violet)]"
           style={{ color: "var(--foreground-muted)" }}
@@ -313,7 +451,7 @@ export function SessionAudioPlayer({
         </button>
       </div>
 
-      <div className="mt-4 flex items-center gap-3">
+      <div className="mt-4 flex w-full items-center gap-3">
         <span
           className="w-10 shrink-0 font-mono text-xs tabular-nums"
           style={{ color: "var(--foreground-muted)" }}
@@ -337,7 +475,7 @@ export function SessionAudioPlayer({
           onPointerMove={onTrackPointerMove}
           onPointerUp={onTrackPointerUp}
           onPointerCancel={onTrackPointerUp}
-          className="relative h-12 flex-1 cursor-pointer touch-none select-none rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--violet)]"
+          className="relative h-12 min-w-0 flex-1 cursor-pointer touch-none select-none rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--violet)]"
         >
           <div
             className="pointer-events-none absolute inset-y-[1.25rem] left-0 right-0 rounded-full"
@@ -373,11 +511,12 @@ export function SessionAudioPlayer({
         </span>
       </div>
 
-      {loading && !resolvedSrc ? (
+      {busy && !activeSrc ? (
         <p
-          className="mt-2 text-xs"
+          className="mt-2 flex items-center gap-2 text-xs"
           style={{ color: "var(--foreground-muted)" }}
         >
+          <HaloOrbit size={16} />
           Loading audio…
         </p>
       ) : null}

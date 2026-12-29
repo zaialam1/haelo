@@ -3,12 +3,19 @@ import type {
   DisplayLevel,
   HaloPrompt,
   Planet,
+  PromptBankCategory,
   PromptChallenge,
   PromptDepth,
   PromptFormat,
   PromptSkill,
 } from "./types";
-import { PLANETS, PROMPT_FORMATS, PROMPT_SENSITIVITIES, SKILLS_BY_PLANET } from "./types";
+import {
+  PLANETS,
+  PROMPT_BANK_CATEGORIES,
+  PROMPT_FORMATS,
+  PROMPT_SENSITIVITIES,
+  SKILLS_BY_PLANET,
+} from "./types";
 
 const DEPTHS: readonly PromptDepth[] = ["light", "personal", "deep"];
 const CHALLENGES: readonly PromptChallenge[] = [
@@ -135,6 +142,15 @@ export function validatePromptBank(
         planet: prompt.planet,
         message: "Prompt missing category",
       });
+    } else if (
+      !(PROMPT_BANK_CATEGORIES as readonly string[]).includes(prompt.category)
+    ) {
+      issues.push({
+        code: "category",
+        promptId: prompt.id,
+        planet: prompt.planet,
+        message: `Invalid approved-bank category ${String(prompt.category)}`,
+      });
     }
     if (!prompt.prompt || !prompt.prompt.trim()) {
       issues.push({
@@ -242,22 +258,63 @@ export function validatePromptBank(
       opinion: 0,
       light: 0,
     };
+    const categories: Record<PromptBankCategory, number> = {
+      real_life_scenario: 0,
+      introspective: 0,
+    };
     for (const prompt of planetPrompts) {
       if (prompt.format) formats[prompt.format] += 1;
+      if (
+        prompt.category === "real_life_scenario" ||
+        prompt.category === "introspective"
+      ) {
+        categories[prompt.category] += 1;
+      }
     }
-    if (formats.scenario < 45) {
+    if (formats.scenario !== 75) {
       issues.push({
         code: "format_distribution",
         planet,
-        message: `${planet} needs at least 45 scenario prompts, found ${formats.scenario}.`,
+        message: `${planet} needs 75 scenario prompts, found ${formats.scenario}.`,
       });
     }
-    if (formats.reflection < 30) {
+    if (formats.reflection !== 75) {
       issues.push({
         code: "format_distribution",
         planet,
-        message: `${planet} needs at least 30 reflection prompts, found ${formats.reflection}.`,
+        message: `${planet} needs 75 reflection prompts, found ${formats.reflection}.`,
       });
+    }
+    if (categories.real_life_scenario !== 75 || categories.introspective !== 75) {
+      issues.push({
+        code: "category_distribution",
+        planet,
+        message: `${planet} needs 75 real-life scenarios and 75 introspective questions.`,
+      });
+    }
+
+    for (const level of LEVELS) {
+      const levelPrompts = planetPrompts.filter((p) => p.displayLevel === level);
+      if (levelPrompts.length !== 30) {
+        issues.push({
+          code: "level_count",
+          planet,
+          message: `${planet} level ${level} needs 30 prompts, found ${levelPrompts.length}.`,
+        });
+      }
+      const scenarios = levelPrompts.filter(
+        (p) => p.category === "real_life_scenario",
+      ).length;
+      const introspective = levelPrompts.filter(
+        (p) => p.category === "introspective",
+      ).length;
+      if (scenarios !== 15 || introspective !== 15) {
+        issues.push({
+          code: "level_category_count",
+          planet,
+          message: `${planet} level ${level} needs 15 real-life scenarios and 15 introspective questions, found ${scenarios} and ${introspective}.`,
+        });
+      }
     }
   }
 

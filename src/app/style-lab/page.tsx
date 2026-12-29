@@ -286,12 +286,10 @@ function PrimaryButton({
 }
 
 function Card({
-  theme,
   card,
   className = "",
   children,
 }: {
-  theme: Theme;
   card: CardStyle;
   className?: string;
   children: React.ReactNode;
@@ -363,7 +361,7 @@ function ContextCard({
   card: CardStyle;
 }) {
   return (
-    <Card theme={theme} card={card}>
+    <Card card={card}>
       <div className="flex items-start justify-between gap-4">
         <h5
           className={`${pairing.headingClass} text-[1.375rem]`}

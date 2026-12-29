@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState, useTransition } from "react";
+import { useMemo, useRef, useState, useTransition } from "react";
 import { TransitionLink } from "@/components/transitions/TransitionLink";
 import { CosmeticSprite } from "@/components/cosmetics/CosmeticSprite";
 import { StardustChip } from "@/components/cosmetics/StardustChip";
@@ -8,23 +8,63 @@ import { purchaseCosmeticAction } from "@/lib/cosmetics/actions";
 import { COSMETICS_CATALOG } from "@/lib/cosmetics/catalog";
 import type {
   CosmeticDefinition,
-  CosmeticsSlotKey,
   CosmeticsState,
 } from "@/lib/cosmetics/types";
 import { SLOT_LABELS } from "@/lib/cosmetics/types";
 import { trackEvent } from "@/lib/analytics";
+import { burstSparkles, centerOf } from "@/lib/motion/sparkle";
 import { useEffect } from "react";
 
-const FILTERS: Array<{ id: "all" | CosmeticsSlotKey; label: string }> = [
+const NEBULA_SLOTS = ["nebula_haze"] as const;
+const OUTER_SPACE_SLOTS = [
+  "outer_comet",
+  "nebula_haze",
+  "space_north",
+  "space_west",
+  "space_east",
+  "space_south",
+] as const;
+
+const FILTERS: Array<{
+  id: "all" | "creature" | "ground" | "moon" | "ring" | "sky" | "comet" | "outer" | "nebula";
+  label: string;
+}> = [
   { id: "all", label: "All" },
   { id: "creature", label: SLOT_LABELS.creature },
   { id: "ground", label: SLOT_LABELS.ground },
   { id: "moon", label: SLOT_LABELS.moon },
   { id: "ring", label: SLOT_LABELS.ring },
   { id: "sky", label: SLOT_LABELS.sky },
-  { id: "outer_comet", label: "Outer" },
-  { id: "nebula_haze", label: "Nebula" },
+  { id: "comet", label: "Comet" },
+  { id: "outer", label: "Outer Space" },
+  { id: "nebula", label: "Nebula" },
 ];
+
+function itemMatchesFilter(
+  item: CosmeticDefinition,
+  filter: (typeof FILTERS)[number]["id"],
+): boolean {
+  if (filter === "all") return true;
+  if (filter === "comet") {
+    return item.visual.includes("comet") || item.key.includes("comet");
+  }
+  if (filter === "nebula") {
+    return (
+      item.visual.includes("nebula") ||
+      item.visual === "dust_cloud" ||
+      item.visual === "spiral_galaxy" ||
+      item.slotTypes.some((slot) =>
+        (NEBULA_SLOTS as readonly string[]).includes(slot),
+      )
+    );
+  }
+  if (filter === "outer") {
+    return item.slotTypes.some((slot) =>
+      (OUTER_SPACE_SLOTS as readonly string[]).includes(slot),
+    );
+  }
+  return item.slotTypes.includes(filter);
+}
 
 type StoreClientProps = {
   initialState: CosmeticsState;
@@ -36,6 +76,8 @@ export function StoreClient({ initialState }: StoreClientProps) {
   const [message, setMessage] = useState<string | null>(null);
   const [pendingKey, setPendingKey] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
+  const [newest, setNewest] = useState<string | null>(null);
+  const tiles = useRef(new Map<string, HTMLElement>());
 
   useEffect(() => {
     trackEvent("store_opened", {});
@@ -47,10 +89,9 @@ export function StoreClient({ initialState }: StoreClientProps) {
   );
 
   const items = useMemo(() => {
-    const list =
-      filter === "all"
-        ? [...COSMETICS_CATALOG]
-        : COSMETICS_CATALOG.filter((item) => item.slotTypes.includes(filter));
+    const list = COSMETICS_CATALOG.filter((item) =>
+      itemMatchesFilter(item, filter),
+    );
     return list.sort((a, b) => a.price - b.price);
   }, [filter]);
 
@@ -65,12 +106,15 @@ export function StoreClient({ initialState }: StoreClientProps) {
         return;
       }
       setState(result.state);
+      setNewest(item.key);
+      const tile = tiles.current.get(item.key);
+      if (tile) burstSparkles(centerOf(tile), { count: 12, reach: 62 });
       setMessage(result.message ?? "Purchased.");
     });
   }
 
   return (
-    <div className="mx-auto w-full max-w-3xl">
+    <div className="page-rise mx-auto w-full max-w-3xl">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <TransitionLink
@@ -82,7 +126,7 @@ export function StoreClient({ initialState }: StoreClientProps) {
           </TransitionLink>
           <p
             className="mt-3 text-[0.6875rem] font-semibold tracking-[0.14em] uppercase"
-            style={{ color: "var(--gold)" }}
+            style={{ color: "var(--violet)" }}
           >
             Universe store
           </p>
@@ -144,7 +188,7 @@ export function StoreClient({ initialState }: StoreClientProps) {
           return (
             <li
               key={item.key}
-              className="rounded-3xl p-4"
+              className="store-card rounded-3xl p-4"
               style={{
                 background:
                   "color-mix(in srgb, var(--surface) 80%, transparent)",
@@ -154,13 +198,18 @@ export function StoreClient({ initialState }: StoreClientProps) {
             >
               <div className="flex items-start gap-3">
                 <div
-                  className="flex size-14 shrink-0 items-center justify-center rounded-2xl"
+                  ref={(el) => {
+                    if (el) tiles.current.set(item.key, el);
+                    else tiles.current.delete(item.key);
+                  }}
+                  className="store-tile flex size-[5.5rem] shrink-0 items-center justify-center rounded-2xl"
+                  data-new={newest === item.key ? "true" : undefined}
                   style={{
                     background:
-                      "color-mix(in srgb, var(--gold) 16%, var(--background))",
+                      "radial-gradient(circle at 50% 35%, color-mix(in srgb, var(--violet) 20%, var(--surface)), color-mix(in srgb, var(--rose) 16%, var(--surface)))",
                   }}
                 >
-                  <CosmeticSprite visual={item.visual} size={44} />
+                  <CosmeticSprite visual={item.visual} size={74} />
                 </div>
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-baseline justify-between gap-2">
@@ -226,7 +275,7 @@ export function StoreClient({ initialState }: StoreClientProps) {
           className="inline-flex min-h-12 items-center justify-center rounded-full px-6 py-3 text-sm font-semibold"
           style={{
             background: "var(--gold)",
-            color: "var(--foreground)",
+            color: "var(--on-warm)",
           }}
         >
           Decorate Universe

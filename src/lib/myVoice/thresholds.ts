@@ -17,20 +17,30 @@ export const MY_VOICE_BEGINNING_MAX_SESSIONS =
 export const MY_VOICE_NEW_SESSIONS_TO_REFRESH = 4;
 
 /** Prompt / output schema version — bump when synthesis contract changes. */
-export const MY_VOICE_PROMPT_VERSION = "1";
+export const MY_VOICE_PROMPT_VERSION = "3";
 
-/** Soft cap on analysis snippets sent to the model. */
-export const MY_VOICE_MAX_ANALYSIS_SNIPPETS = 14;
+/** Soft cap on response evidence sent to the model. */
+export const MY_VOICE_MAX_ANALYSIS_SNIPPETS = 16;
 
 /** Soft cap on Orbit summative themes (not individual Orbit responses). */
 export const MY_VOICE_MAX_ORBIT_SUMMARIES = 4;
+
+/** Fewer usable answers than this cannot support a cross-session reflection. */
+export const MY_VOICE_MIN_EVIDENCE_RESPONSES = 2;
+
+/** Keep each transcript excerpt short enough for cross-session synthesis. */
+export const MY_VOICE_TRANSCRIPT_CHAR_LIMIT = 700;
 
 export type MyVoiceRefreshDecision =
   | { shouldGenerate: false; reason: "insufficient_history" }
   | { shouldGenerate: false; reason: "cache_fresh" }
   | {
       shouldGenerate: true;
-      reason: "missing" | "new_sessions" | "new_completed_orbit";
+      reason:
+        | "missing"
+        | "new_sessions"
+        | "new_completed_orbit"
+        | "prompt_updated";
     };
 
 /**
@@ -45,6 +55,7 @@ export function decideMyVoiceRefresh(opts: {
     completedOrbitCountAtGeneration: number;
     latestSessionAtGeneration: string | null;
     status: "ready" | "failed";
+    promptVersion?: string | null;
   } | null;
 }): MyVoiceRefreshDecision {
   if (opts.eligibleSessionCount < MY_VOICE_MIN_SESSIONS_FOR_SYNTHESIS) {
@@ -53,6 +64,12 @@ export function decideMyVoiceRefresh(opts: {
 
   if (!opts.cached || opts.cached.status !== "ready") {
     return { shouldGenerate: true, reason: "missing" };
+  }
+
+  if (
+    (opts.cached.promptVersion ?? "1") !== MY_VOICE_PROMPT_VERSION
+  ) {
+    return { shouldGenerate: true, reason: "prompt_updated" };
   }
 
   const newSessions =
@@ -68,6 +85,22 @@ export function decideMyVoiceRefresh(opts: {
   }
 
   return { shouldGenerate: false, reason: "cache_fresh" };
+}
+
+/**
+ * True when a stored summary may still draw on a safety-flagged session:
+ * it was written before exclusion covered everything, or before the flag.
+ */
+export function summaryMayIncludeFlaggedSession(
+  stored: { promptVersion?: string | null; generatedAt: string },
+  safetyExclusionAt: string | null,
+): boolean {
+  if (!safetyExclusionAt) return false;
+  return (
+    stored.promptVersion !== MY_VOICE_PROMPT_VERSION ||
+    new Date(stored.generatedAt).getTime() <=
+      new Date(safetyExclusionAt).getTime()
+  );
 }
 
 export function myVoicePhaseFromSessionCount(

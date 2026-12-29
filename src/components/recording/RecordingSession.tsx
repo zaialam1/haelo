@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
-import { useRouter } from "next/navigation";
+import { useTransitionPush } from "@/components/transitions/useTransitionPush";
 import { RecordingDisclosure } from "@/components/recording/RecordingDisclosure";
 import { RecordingWaveform } from "@/components/recording/RecordingWaveform";
 import { acceptRecordingDisclosureAction } from "@/lib/eligibility/actions";
@@ -106,7 +106,7 @@ export function RecordingSession({
   const voicePlanet = getVoicePlanetById(displayPlanet ?? planet);
   const accent = voicePlanet?.color ?? "var(--violet)";
   const transition = useOptionalPageTransition();
-  const router = useRouter();
+  const push = useTransitionPush();
   const statusId = useId();
   const flow = flowProp ?? planetSessionFlow(planet);
 
@@ -258,7 +258,7 @@ export function RecordingSession({
         )
         .catch(() => {});
       kickoffSessionProcessing(result.sessionId);
-      router.push(flow.reviewHref(result.sessionId));
+      push(flow.reviewHref(result.sessionId));
     } catch (e) {
       setSaveError(
         e instanceof Error
@@ -321,7 +321,7 @@ export function RecordingSession({
           <IntroMoment
             milestone="recording_introduced"
             title="How a session works"
-            body="Read the question, hit record, and answer out loud. When you stop, you get feedback on how it came across. Only you can see it."
+            body="Read the question, hit record, and answer in your own words. When you stop, you get feedback on what you shared. Only you can see it."
           />
         </div>
       ) : null}
@@ -507,7 +507,7 @@ export function RecordingSession({
               }
             }}
             aria-describedby={statusId}
-            className="inline-flex min-h-12 items-center gap-2 rounded-full bg-[var(--violet)] px-6 py-3.5 text-sm font-semibold text-[var(--on-violet)] transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--violet)]"
+            className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-[var(--violet)] px-6 py-3.5 text-sm font-semibold text-[var(--on-violet)] transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--violet)]"
           >
             {phase === "error" ? "Try again" : "Start recording"}
           </button>
@@ -518,7 +518,7 @@ export function RecordingSession({
             type="button"
             onClick={() => recorder.stopRecording()}
             aria-describedby={statusId}
-            className="inline-flex min-h-12 items-center gap-2 rounded-full px-6 py-3.5 text-sm font-semibold transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--violet)]"
+            className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-6 py-3.5 text-sm font-semibold transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--violet)]"
             style={{
               background: "var(--gold)",
               color: "var(--on-warm)",
@@ -534,7 +534,7 @@ export function RecordingSession({
               type="button"
               onClick={handleSave}
               disabled={saving}
-              className="inline-flex min-h-12 items-center gap-2 rounded-full bg-[var(--violet)] px-6 py-3.5 text-sm font-semibold text-[var(--on-violet)] transition-opacity hover:opacity-90 disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--violet)]"
+              className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-[var(--violet)] px-6 py-3.5 text-sm font-semibold text-[var(--on-violet)] transition-opacity hover:opacity-90 disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--violet)]"
             >
               {saveError ? "Try saving again" : "Submit"}
             </button>
@@ -542,7 +542,7 @@ export function RecordingSession({
               type="button"
               onClick={handleRetake}
               disabled={saving}
-              className="inline-flex min-h-12 items-center gap-2 rounded-full px-5 py-3.5 text-sm font-semibold transition-opacity hover:opacity-80 disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--violet)]"
+              className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-5 py-3.5 text-sm font-semibold transition-opacity hover:opacity-80 disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--violet)]"
               style={{
                 background:
                   "color-mix(in srgb, var(--violet) 10%, transparent)",
@@ -558,7 +558,7 @@ export function RecordingSession({
           <button
             type="button"
             onClick={onSkip}
-            className="inline-flex min-h-12 items-center gap-2 rounded-full px-5 py-3.5 text-sm font-semibold transition-opacity hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--violet)]"
+            className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-5 py-3.5 text-sm font-semibold transition-opacity hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--violet)]"
             style={{
               background: "color-mix(in srgb, var(--violet) 10%, transparent)",
               color: "var(--foreground)",
@@ -572,7 +572,7 @@ export function RecordingSession({
           <button
             type="button"
             disabled
-            className="inline-flex min-h-12 items-center gap-2 rounded-full bg-[var(--violet)] px-6 py-3.5 text-sm font-semibold text-[var(--on-violet)] opacity-50"
+            className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-[var(--violet)] px-6 py-3.5 text-sm font-semibold text-[var(--on-violet)] opacity-50"
           >
             Saving…
           </button>

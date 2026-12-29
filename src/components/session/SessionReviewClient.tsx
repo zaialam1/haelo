@@ -1,13 +1,12 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useTransitionPush } from "@/components/transitions/useTransitionPush";
 import { FirstStarMoment } from "@/components/onboarding/FirstStarMoment";
 import { ResponseReview } from "@/components/session/ResponseReview";
 import { AnalysisFeedback } from "@/components/session/AnalysisFeedback";
 import { ComfortCheckIn } from "@/components/session/ComfortCheckIn";
 import { SessionAnalysisPanel } from "@/components/session/SessionAnalysisPanel";
-import { HaloProcessing } from "@/components/ui/HaloProcessing";
 import { useOptionalPageTransition } from "@/components/transitions/PageTransitionProvider";
 import { TransitionLink } from "@/components/transitions/TransitionLink";
 import { trackEvent } from "@/lib/analytics/track";
@@ -23,6 +22,7 @@ import {
   completeSession,
   updateSessionReflection,
 } from "@/lib/sessions/updateSession";
+import { isSpeakingExperiment } from "@/lib/sessions/feedbackPayload";
 import {
   FEELING_OPTIONS,
   SOUNDED_LIKE_YOU_OPTIONS,
@@ -60,7 +60,7 @@ export function SessionReviewClient({
   firstStarMoment = false,
   guestMode = false,
 }: SessionReviewClientProps) {
-  const router = useRouter();
+  const push = useTransitionPush();
   const transition = useOptionalPageTransition();
   const content = getPlanetPageContent(planet);
   const accent = getVoicePlanetById(planet)?.color ?? "var(--violet)";
@@ -100,7 +100,6 @@ export function SessionReviewClient({
   const analysisViewedMarked = useRef(false);
 
   const attempt = session.session_attempts.find((a) => a.attempt_number === 1);
-  const analysisPending = session.analysis_status === "pending";
   const hasSecondAttempt = session.session_attempts.some(
     (a) => a.attempt_number === 2,
   );
@@ -231,7 +230,7 @@ export function SessionReviewClient({
       transition.navigate({ href, variant: "fade" });
       return;
     }
-    router.push(href);
+    push(href);
   }
 
   async function finishSession(nextHref?: string) {
@@ -294,16 +293,16 @@ export function SessionReviewClient({
   }
 
   function handleTryAgain() {
-    router.push(flow.retryHref(sessionId));
+    push(flow.retryHref(sessionId));
   }
 
   function handleTryExperiment() {
     const href = flow.retryHref(sessionId);
     const sep = href.includes("?") ? "&" : "?";
-    router.push(`${href}${sep}intent=experiment`);
+    push(`${href}${sep}intent=experiment`);
   }
 
-  const hasExperiment = Boolean(session.analysis?.experiment);
+  const hasSpeakingExperiment = isSpeakingExperiment(session.analysis?.experiment);
   const feedbackReady =
     session.analysis_status === "ready" && session.analysis?.status === "ready";
 
@@ -387,12 +386,6 @@ export function SessionReviewClient({
           )}
         </div>
       </section>
-
-      {analysisPending && !showAnalysis ? (
-        <div className="mt-8">
-          <HaloProcessing message="Looking at your response…" />
-        </div>
-      ) : null}
 
       <section className="mt-12">
         <p
@@ -507,7 +500,8 @@ export function SessionReviewClient({
           <button
             type="button"
             disabled={busy}
-            onClick={() => void handleSeeAnalysis()}
+            data-sparkle
+                  onClick={() => void handleSeeAnalysis()}
             className="inline-flex min-h-12 items-center justify-center rounded-full bg-[var(--violet)] px-6 py-3.5 text-sm font-semibold text-[var(--on-violet)] transition-opacity hover:opacity-90 disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--violet)]"
           >
             See feedback
@@ -526,9 +520,9 @@ export function SessionReviewClient({
           </button>
         </div>
       ) : (
-        <section className="mt-12">
+        <section className="celestial-reveal mt-12">
           <p
-            className="text-[0.6875rem] font-semibold tracking-[0.1em] uppercase"
+            className="mt-8 text-[0.6875rem] font-semibold tracking-[0.1em] uppercase"
             style={{ color: accent }}
           >
             Feedback
@@ -565,11 +559,12 @@ export function SessionReviewClient({
           <div className="mt-10 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
             {feedbackReady && !hasSecondAttempt ? (
               <>
-                {hasExperiment ? (
+                {hasSpeakingExperiment ? (
                   <button
                     type="button"
                     disabled={busy}
-                    onClick={handleTryExperiment}
+                    data-sparkle
+                  onClick={handleTryExperiment}
                     className="inline-flex min-h-12 items-center justify-center rounded-full px-6 py-3.5 text-sm font-semibold transition-opacity hover:opacity-90 disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--violet)]"
                     style={{
                       background: "var(--gold)",
@@ -582,23 +577,24 @@ export function SessionReviewClient({
                 <button
                   type="button"
                   disabled={busy}
+                  data-sparkle
                   onClick={handleTryAgain}
                   className="inline-flex min-h-12 items-center justify-center rounded-full px-6 py-3.5 text-sm font-semibold transition-opacity hover:opacity-90 disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--violet)]"
                   style={{
-                    background: hasExperiment
+                    background: hasSpeakingExperiment
                       ? "color-mix(in srgb, var(--violet) 10%, transparent)"
                       : "var(--gold)",
-                    color: hasExperiment ? "var(--foreground)" : "var(--on-warm)",
+                    color: hasSpeakingExperiment ? "var(--foreground)" : "var(--on-warm)",
                   }}
                 >
-                  {hasExperiment ? "Record again" : "Try again"}
+                  {hasSpeakingExperiment ? "Record again" : "Try again"}
                 </button>
               </>
             ) : hasSecondAttempt ? (
               <button
                 type="button"
                 disabled={busy}
-                onClick={() => router.push(flow.compareHref(sessionId))}
+                onClick={() => push(flow.compareHref(sessionId))}
                 className="inline-flex min-h-12 items-center justify-center rounded-full px-6 py-3.5 text-sm font-semibold transition-opacity hover:opacity-90 disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--violet)]"
                 style={{
                   background: "var(--gold)",

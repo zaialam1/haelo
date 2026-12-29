@@ -1,7 +1,13 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import {
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
 import { completeProductTourAction } from "@/lib/preferences/actions";
 import { trackEvent } from "@/lib/analytics/track";
 import {
@@ -9,10 +15,13 @@ import {
   PRODUCT_TOUR_STEPS,
   readTourStepIndex,
   startTourSession,
+  subscribeTourStep,
   writeTourStepIndex,
 } from "@/lib/onboarding/productTour";
 
 type SpotlightRect = {
+  /** The highlight this was measured for */
+  target: string;
   top: number;
   left: number;
   width: number;
@@ -26,48 +35,25 @@ type ProductTourProps = {
 
 export function ProductTour({ autoStart = false }: ProductTourProps) {
   const router = useRouter();
-  const [stepIndex, setStepIndex] = useState<number | null>(null);
-  const [spotlight, setSpotlight] = useState<SpotlightRect | null>(null);
+  const stepIndex = useSyncExternalStore(
+    subscribeTourStep,
+    readTourStepIndex,
+    () => null,
+  );
+  const [measured, setMeasured] = useState<SpotlightRect | null>(null);
   const finishing = useRef(false);
   const cardRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const existing = readTourStepIndex();
-    if (existing != null) {
-      setStepIndex(existing);
-      return;
-    }
-    if (autoStart) {
-      startTourSession(0);
-      setStepIndex(0);
-      trackEvent("onboarding_started");
-    }
+    if (!autoStart || readTourStepIndex() != null) return;
+    startTourSession(0);
+    trackEvent("onboarding_started");
   }, [autoStart]);
 
   const step = stepIndex != null ? PRODUCT_TOUR_STEPS[stepIndex] : null;
 
-  const updateSpotlight = useCallback(() => {
-    if (!step?.highlight) {
-      setSpotlight(null);
-      return;
-    }
-    const el = document.querySelector(
-      `[data-tour="${step.highlight}"]`,
-    ) as HTMLElement | null;
-    if (!el) {
-      setSpotlight(null);
-      return;
-    }
-    const rect = el.getBoundingClientRect();
-    const pad = 10;
-    setSpotlight({
-      top: Math.max(8, rect.top - pad),
-      left: Math.max(8, rect.left - pad),
-      width: Math.min(window.innerWidth - 16, rect.width + pad * 2),
-      height: Math.min(window.innerHeight - 16, rect.height + pad * 2),
-    });
-    el.scrollIntoView({ block: "nearest", inline: "nearest", behavior: "smooth" });
-  }, [step]);
+  const spotlight =
+    step?.highlight && measured?.target === step.highlight ? measured : null;
 
   useLayoutEffect(() => {
     if (stepIndex == null || !step) return;
@@ -77,19 +63,50 @@ export function ProductTour({ autoStart = false }: ProductTourProps) {
       router.push(step.route);
       return;
     }
-    updateSpotlight();
     cardRef.current?.focus();
-    const onResize = () => updateSpotlight();
+
+    const target = step.highlight;
+    const el = target
+      ? document.querySelector<HTMLElement>(`[data-tour="${target}"]`)
+      : null;
+    if (!target || !el) return;
+
+    const reveal = () =>
+      el.scrollIntoView({
+        block: "nearest",
+        inline: "nearest",
+        behavior: "smooth",
+      });
+    const measure = () => {
+      const rect = el.getBoundingClientRect();
+      const pad = 10;
+      setMeasured({
+        target,
+        top: Math.max(8, rect.top - pad),
+        left: Math.max(8, rect.left - pad),
+        width: Math.min(window.innerWidth - 16, rect.width + pad * 2),
+        height: Math.min(window.innerHeight - 16, rect.height + pad * 2),
+      });
+    };
+    const onResize = () => {
+      measure();
+      reveal();
+    };
+    // Reports once straight away, before paint, then whenever the target resizes.
+    const observer = new ResizeObserver(measure);
+    observer.observe(el);
+    reveal();
     window.addEventListener("resize", onResize);
-    return () => window.removeEventListener("resize", onResize);
-  }, [stepIndex, step, router, updateSpotlight]);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("resize", onResize);
+    };
+  }, [stepIndex, step, router]);
 
   async function finishTour() {
     if (finishing.current) return;
     finishing.current = true;
     clearTourSession();
-    setStepIndex(null);
-    setSpotlight(null);
     await completeProductTourAction().catch(() => {});
     trackEvent("onboarding_milestone_reached");
     router.refresh();
@@ -102,7 +119,6 @@ export function ProductTour({ autoStart = false }: ProductTourProps) {
       return;
     }
     writeTourStepIndex(nextIndex);
-    setStepIndex(nextIndex);
     const path = window.location.pathname;
     if (path !== next.route && !path.startsWith(`${next.route}/`)) {
       router.push(next.route);

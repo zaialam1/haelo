@@ -183,6 +183,14 @@ export async function saveSessionAttempt(
       await supabase.storage.from(SESSION_AUDIO_BUCKET).remove([storagePath]);
       throw new Error("You can only add recordings to your own sessions.");
     }
+
+    if (attemptNumber === 2) {
+      await supabase
+        .from("sessions")
+        .update({ analysis_status: "pending" })
+        .eq("id", sessionId)
+        .eq("user_id", user.id);
+    }
   }
 
   const liveTranscript = input.transcript?.trim() || null;

@@ -6,7 +6,7 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: "Stand | Halo",
   description:
-    "Practice opinions, boundaries, and asking for what you need.",
+    "Develop the confidence to express your opinions, establish boundaries, and speak up for what matters to you.",
 };
 
 export default async function StandPage() {

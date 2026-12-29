@@ -37,6 +37,7 @@ import type {
 } from "@/lib/gamification/types";
 import { formatLocalDateKey, weekKeyFromDate } from "@/lib/gamification/week";
 import type { VoicePlanetId } from "@/lib/home/voicePlanets";
+import { sessionHasSafetyConcern } from "@/lib/safety/sessionSafety";
 import { getOrbitByKey } from "@/lib/orbits/catalog";
 import { isNotificationCategoryEnabled } from "@/lib/preferences/types";
 import { getPreferencesWith } from "@/lib/preferences/withClient";
@@ -182,7 +183,8 @@ async function loadEligibleSessions(
   );
 }
 
-async function loadMetricSamples(
+/** Scores behind skill-trend milestones. Exported for the isolation test. */
+export async function loadMetricSamples(
   supabase: SupabaseClient,
   userId: string,
   sessionIds: string[],
@@ -190,7 +192,7 @@ async function loadMetricSamples(
   if (sessionIds.length === 0) return [];
   const { data, error } = await supabase
     .from("session_analyses")
-    .select("session_id, journey_metrics, completed_at, created_at")
+    .select("*")
     .in("session_id", sessionIds.slice(0, 120))
     .eq("status", "ready");
 
@@ -200,11 +202,16 @@ async function loadMetricSamples(
   // Planet comes from sessions; caller may pass — we re-query lightly
   const { data: sess } = await supabase
     .from("sessions")
-    .select("id, planet, completed_at")
+    .select("id, planet, completed_at, session_attempts(transcript)")
     .in("id", sessionIds.slice(0, 120));
 
+  // Safety-flagged sessions never count toward a skill trend.
   for (const row of sess ?? []) {
-    sessionPlanet.set(row.id, row.planet as VoicePlanetId);
+    const flagged = sessionHasSafetyConcern({
+      session_attempts: row.session_attempts,
+      session_analyses: data.filter((a) => a.session_id === row.id),
+    });
+    if (!flagged) sessionPlanet.set(row.id, row.planet as VoicePlanetId);
   }
 
   const samples: MetricSample[] = [];

@@ -54,7 +54,7 @@ check("withBrandVoice appends shared writing rules", () => {
 
 check("ANALYSIS_SYSTEM_PROMPT includes brand voice rules", () => {
   assert.match(ANALYSIS_SYSTEM_PROMPT, /Never use em dashes/);
-  assert.match(ANALYSIS_SYSTEM_PROMPT, /Observation before encouragement/);
+  assert.match(ANALYSIS_SYSTEM_PROMPT, /Understand what they said/);
   assert.doesNotMatch(ANALYSIS_SYSTEM_PROMPT, /—/);
 });
 
@@ -215,18 +215,28 @@ check("stripUngroundedQuotes keeps grounded quotes", () => {
 });
 
 // --- Prompt contract ---
-check("system prompt focuses on communication not life advice", () => {
-  assert.match(ANALYSIS_SYSTEM_PROMPT, /how a young person[\s\S]*communicated/i);
+check("system prompt understands the answer before coaching delivery", () => {
+  assert.match(ANALYSIS_SYSTEM_PROMPT, /young person/i);
   assert.match(ANALYSIS_SYSTEM_PROMPT, /not a therapist/i);
   assert.match(ANALYSIS_SYSTEM_PROMPT, /STAND/i);
   assert.match(ANALYSIS_SYSTEM_PROMPT, /CONNECT/i);
   assert.match(ANALYSIS_SYSTEM_PROMPT, /EXPLORE/i);
   assert.match(ANALYSIS_SYSTEM_PROMPT, /EXPRESS/i);
-  assert.match(ANALYSIS_SYSTEM_PROMPT, /Never invent pause timing/i);
+  assert.match(ANALYSIS_SYSTEM_PROMPT, /Never invent vocal observations/i);
   assert.match(ANALYSIS_SYSTEM_PROMPT, /verbatim/i);
-  assert.match(ANALYSIS_SYSTEM_PROMPT, /Almost always include 1 short verbatim/i);
-  assert.match(ANALYSIS_SYSTEM_PROMPT, /evidence array/i);
-  assert.match(ANALYSIS_SYSTEM_PROMPT, /warm/i);
+  assert.match(ANALYSIS_SYSTEM_PROMPT, /Do not automatically tell them to reorder/i);
+  assert.match(ANALYSIS_SYSTEM_PROMPT, /speakingInsights/i);
+  assert.match(ANALYSIS_SYSTEM_PROMPT, /110 to 200 words/);
+  assert.match(ANALYSIS_SYSTEM_PROMPT, /2 or 3 sections/);
+  assert.match(ANALYSIS_SYSTEM_PROMPT, /not a therapist/i);
+  assert.match(ANALYSIS_SYSTEM_PROMPT, /INTROSPECTIVE QUESTIONS/);
+  assert.match(ANALYSIS_SYSTEM_PROMPT, /Do not stop at a summary/);
+  assert.match(ANALYSIS_SYSTEM_PROMPT, /practice scenario|hypothetical/i);
+  assert.match(ANALYSIS_SYSTEM_PROMPT, /experiences, interests, needs, goals/i);
+  assert.match(ANALYSIS_SYSTEM_PROMPT, /Do not invent psychological interpretations/i);
+  assert.match(ANALYSIS_SYSTEM_PROMPT, /real_life/);
+  assert.match(ANALYSIS_SYSTEM_PROMPT, /appearance-related insecurity/i);
+  assert.match(ANALYSIS_SYSTEM_PROMPT, /WHAT THEY SHARED MATTERS MORE THAN HOW THEY SAID IT/);
 });
 
 check("planetLensSummary covers all four planets", () => {
@@ -260,7 +270,7 @@ check("Universe analysis input includes speech metrics, no acoustic audio", () =
     (payload.acousticMetrics as { available: boolean }).available,
     false,
   );
-  assert.match(String(payload.planetLens), /assertiveness/i);
+  assert.match(String(payload.planetLens), /speaking up|boundaries/i);
 });
 
 check("Orbit analysis input includes orbit context without changing primary focus", () => {
@@ -287,7 +297,7 @@ check("Orbit analysis input includes orbit context without changing primary focu
   assert.equal(ctx.orbit?.orbitTitle, "Something feels off");
   assert.match(
     String((payload.notes as { orbitGuidance?: string }).orbitGuidance),
-    /communication/i,
+    /situation/i,
   );
 });
 
@@ -330,8 +340,8 @@ check("Stand scenario: grounded request quote kept; invented empathy quote dropp
     parsed.observation.description,
     /don'?t want them to keep joking/i,
   );
-  assert.match(parsed.experiment.instruction, /boundary|ask|start/i);
-  assert.doesNotMatch(parsed.experiment.instruction, /friend'?s feelings/i);
+  assert.match(parsed.experiment?.instruction ?? "", /boundary|ask|start/i);
+  assert.doesNotMatch(parsed.experiment?.instruction ?? "", /friend'?s feelings/i);
 });
 
 check("observation inline quote becomes evidence when evidence array is empty", () => {
@@ -389,9 +399,9 @@ check("Connect scenario: suggests context for the listener, not empathy homework
     transcript,
     false,
   );
-  assert.match(parsed.experiment.instruction, /example|detail|listener/i);
+  assert.match(parsed.experiment?.instruction ?? "", /example|detail|listener/i);
   assert.doesNotMatch(
-    parsed.experiment.instruction,
+    parsed.experiment?.instruction ?? "",
     /think about how your friend might feel/i,
   );
   assert.ok(parsed.evidence.length >= 1);
@@ -425,7 +435,7 @@ check("Explore scenario: notices recurring idea without forcing a conclusion", (
     parsed.observation.description,
     /returned|recurring|want to do it/i,
   );
-  assert.doesNotMatch(parsed.experiment.instruction, /decide once and for all/i);
+  assert.doesNotMatch(parsed.experiment?.instruction ?? "", /decide once and for all/i);
   assert.ok(parsed.evidence.length >= 1);
 });
 
@@ -584,26 +594,90 @@ check("analysis parser stores a three-section comparison", () => {
   assert.match(parsed.comparisonObservation ?? "", /whatChanged/);
 });
 
-check("analysis parser requires all three comparison sections", () => {
+check("analysis parser keeps experiment kind", () => {
+  const transcript = "I want to try cooking more, but I never start.";
+  const speaking = parseAnalysisJson(
+    {
+      sections: [
+        {
+          title: "The idea you named",
+          body: "You want to cook more, and starting is the hard part.",
+        },
+      ],
+      evidence: [{ text: "I want to try cooking more" }],
+      experiment: {
+        kind: "speaking",
+        title: "Say the first step",
+        instruction: "Name one meal you could actually make this week.",
+      },
+    },
+    transcript,
+    false,
+    { planet: "explore", acousticAvailable: false },
+  );
+  assert.equal(speaking.experiment?.kind, "speaking");
+
+  const realLife = parseAnalysisJson(
+    {
+      sections: [
+        {
+          title: "The idea you named",
+          body: "You want to cook more, and starting is the hard part.",
+        },
+      ],
+      evidence: [{ text: "I want to try cooking more" }],
+      experiment: {
+        kind: "real-life",
+        title: "One small start",
+        instruction: "Pick one simple meal and make it once this week.",
+      },
+    },
+    transcript,
+    false,
+    { planet: "explore", acousticAvailable: false },
+  );
+  assert.equal(realLife.experiment?.kind, "real_life");
+});
+
+check("analysis parser accepts a comparison blurb", () => {
+  const transcript = "I want them to stop joking about it.";
+  const parsed = parseAnalysisJson(
+    {
+      sections: [
+        {
+          title: "What I heard",
+          body: "You said you want them to stop joking about it.",
+        },
+      ],
+      speakingInsights: null,
+      evidence: [{ text: "I want them to stop joking about it." }],
+      experiment: null,
+      comparison: {
+        blurb:
+          "The second take said the request sooner. The first take spent more time on the setup. Both recordings asked for the same thing.",
+      },
+    },
+    transcript,
+    true,
+    { planet: "stand", acousticAvailable: false },
+  );
+  assert.match(parsed.comparison?.blurb ?? "", /second take/i);
+  assert.equal(parsed.experiment, null);
+  assert.equal(parsed.speakingInsights, null);
+});
+
+check("analysis parser still requires a comparison on retakes", () => {
   const transcript = "I want them to stop joking about it.";
   assert.throws(() =>
     parseAnalysisJson(
       {
-        strength: { title: "Clear ask", description: "You said what you wanted." },
-        content: {
-          title: "The ask came first",
-          description: "The request arrived in the first sentence.",
-        },
-        delivery: {
-          title: "Limited evidence",
-          description: "Delivery evidence is limited.",
-        },
+        sections: [
+          {
+            title: "What I heard",
+            body: "You said you want them to stop joking about it.",
+          },
+        ],
         evidence: [{ text: "I want them to stop joking about it." }],
-        experiment: {
-          title: "Keep the opening",
-          instruction: "Start with the request again.",
-        },
-        comparisonObservation: "The second take started with the request.",
       },
       transcript,
       true,

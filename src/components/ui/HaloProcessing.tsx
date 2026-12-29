@@ -1,3 +1,5 @@
+import { HaloOrbit } from "@/components/ui/HaloOrbit";
+
 type HaloProcessingProps = {
   message: string;
   className?: string;
@@ -13,10 +15,7 @@ export function HaloProcessing({ message, className }: HaloProcessingProps) {
       role="status"
       aria-live="polite"
     >
-      <span className="halo-processing-orbit" aria-hidden="true">
-        <span className="halo-processing-ring" />
-        <span className="halo-processing-dot" />
-      </span>
+      <HaloOrbit size={30} />
       <p className="text-[0.9375rem] leading-relaxed" style={{ color: "var(--foreground-muted)" }}>
         {message}
       </p>
