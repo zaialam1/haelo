@@ -61,7 +61,7 @@ function inputClassName(hasError: boolean) {
   ].join(" ");
 }
 
-export function SignupForm() {
+export function SignupForm({ notice }: { notice?: React.ReactNode } = {}) {
   const router = useRouter();
   const transition = useOptionalPageTransition();
   const formId = useId();
@@ -335,6 +335,8 @@ export function SignupForm() {
           Create account
         </h1>
       </div>
+
+      {notice}
 
       {errors.form ? (
         <p

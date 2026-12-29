@@ -13,7 +13,7 @@ import {
   subscribeTour,
   tourCoveredMilestones,
   tourRoute,
-  tourSteps,
+  TOUR_STEPS,
   writeTourState,
   type ProductTourState,
 } from "@/lib/onboarding/productTour";
@@ -41,7 +41,7 @@ export function ProductTour({ autoStart = false }: { autoStart?: boolean }) {
 
   useEffect(() => {
     if (!autoStart || readTourState() || finishing.current) return;
-    startTourSession(false);
+    startTourSession();
     trackEvent("onboarding_started");
   }, [autoStart]);
 
@@ -77,16 +77,17 @@ export function ProductTour({ autoStart = false }: { autoStart?: boolean }) {
     };
   }, [highlight, onRoute, step]);
 
-  function finish(completed: boolean, navigating = false) {
+  function finish(completed: boolean, navigating: boolean | string = false) {
     if (finishing.current || !state) return;
     finishing.current = true;
-    const covered = completed ? tourCoveredMilestones(state.extended) : [];
+    const covered = completed ? tourCoveredMilestones(state.step) : [];
     clearTourSession();
     trackEvent("onboarding_milestone_reached");
     void completeProductTourAction(covered)
       .catch(() => {})
       .finally(() => {
-        if (!navigating) router.refresh();
+        if (typeof navigating === "string") router.push(navigating);
+        else if (!navigating) router.refresh();
       });
   }
 
@@ -108,6 +109,8 @@ export function ProductTour({ autoStart = false }: { autoStart?: boolean }) {
         if (target.closest("[data-tour-start]")) finish(true, true);
       } else if (state.step === "scenarios" && target.closest('a[href^="/orbits/"]')) {
         finish(true, true);
+      } else if (state.step === "journey" && target.closest('a[href="/home"]')) {
+        finish(true, true);
       }
     };
     const onKey = (event: KeyboardEvent) => {
@@ -123,7 +126,7 @@ export function ProductTour({ autoStart = false }: { autoStart?: boolean }) {
 
   if (!state || !onRoute) return null;
 
-  const steps = tourSteps(state.extended);
+  const steps = TOUR_STEPS;
   const index = steps.indexOf(state.step);
   const isLast = index === steps.length - 1;
   const planet = state.planet ? getVoicePlanetById(state.planet) : undefined;
@@ -149,18 +152,18 @@ export function ProductTour({ autoStart = false }: { autoStart?: boolean }) {
         : "Each one is a different kind of confidence practice.",
     },
     practice: {
-      title: "Try one question",
+      title: "Practice questions",
       body: triedNewQuestion
-        ? "You can swap questions any time. Tap Start practice when one looks good."
-        : "Tap New question to see another, or Start practice to answer this one.",
+        ? "You can swap questions any time. Each one stands on its own."
+        : "One question you answer out loud, then you’re done. Tap New question to try another.",
     },
     scenarios: {
       title: "Guided scenarios",
-      body: "Six connected questions about one real-life situation. You can stop and pick up later.",
+      body: "Six connected questions that build on each other around one real-life situation. You can stop and pick up later.",
     },
     journey: {
       title: "Your Journey",
-      body: "Every session you finish shows up here as a star. Tap one to hear it again.",
+      body: "Each question or scenario you finish adds a star here. Over time they show your progress. Tap one to revisit your answer and feedback.",
     },
   }[state.step];
 
@@ -252,18 +255,34 @@ export function ProductTour({ autoStart = false }: { autoStart?: boolean }) {
           ) : (
             <span />
           )}
-          <button
-            type="button"
-            disabled={state.step === "planet" && !planet}
-            onClick={() => go(1)}
-            className={`inline-flex min-h-11 items-center justify-center rounded-full bg-[var(--violet)] px-6 text-sm font-semibold text-[var(--on-violet)] hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40 ${FOCUS}`}
-          >
-            {isLast
-              ? "Done"
-              : state.step === "planet" && planet
-                ? `Go to ${planet.label}`
-                : "Next"}
-          </button>
+          {isLast ? (
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => go(1)}
+                className={`min-h-11 rounded-full px-3 text-sm font-semibold hover:opacity-80 ${FOCUS}`}
+                style={{ color: "var(--violet)" }}
+              >
+                Done
+              </button>
+              <button
+                type="button"
+                onClick={() => finish(true, `/${state.planet ?? "express"}`)}
+                className={`inline-flex min-h-11 items-center justify-center rounded-full bg-[var(--violet)] px-5 text-sm font-semibold text-[var(--on-violet)] hover:opacity-90 ${FOCUS}`}
+              >
+                Go practice
+              </button>
+            </div>
+          ) : (
+            <button
+              type="button"
+              disabled={state.step === "planet" && !planet}
+              onClick={() => go(1)}
+              className={`inline-flex min-h-11 items-center justify-center rounded-full bg-[var(--violet)] px-6 text-sm font-semibold text-[var(--on-violet)] hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40 ${FOCUS}`}
+            >
+              {state.step === "planet" && planet ? `Go to ${planet.label}` : "Next"}
+            </button>
+          )}
         </div>
       </div>
     </div>

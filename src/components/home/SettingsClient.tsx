@@ -79,9 +79,7 @@ export function SettingsClient({
   professionalDisplayName = null,
   verificationStatus = null,
   initialPreferences,
-  extendedTour = false,
 }: {
-  extendedTour?: boolean;
   username?: string | null;
   accountRole?: AccountRole;
   professionalType?: ProfessionalType | null;
@@ -702,7 +700,7 @@ export function SettingsClient({
                 type="button"
                 disabled={busy}
                 onClick={() => {
-                  startTourSession(extendedTour);
+                  startTourSession();
                   router.push("/home");
                 }}
                 className="mt-4 inline-flex min-h-11 w-full items-center justify-center rounded-full border-2 border-[var(--violet)] px-5 py-2.5 text-sm font-semibold text-[var(--violet)] transition-colors hover:bg-[var(--violet-soft)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--violet)] disabled:opacity-50"

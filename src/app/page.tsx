@@ -139,7 +139,7 @@ export default function Home() {
                       .catch(() => {});
                   }}
                 >
-                  Start building confidence
+                  Try Halo
                 </PrimaryCta>
                 <p
                   className="text-center text-sm leading-relaxed"
@@ -414,7 +414,7 @@ export default function Home() {
                 }}
                 className="inline-flex min-h-14 w-full max-w-sm items-center justify-center rounded-full bg-[var(--gold)] px-8 py-4 text-[1.0625rem] font-semibold text-[var(--on-warm)] shadow-[0_14px_36px_rgba(0,0,0,0.22)] transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white sm:text-[1.125rem]"
               >
-                Start building confidence
+                Try Halo
               </TransitionLink>
               <TransitionLink
                 variant="fade"

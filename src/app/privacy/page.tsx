@@ -252,7 +252,7 @@ export default function PrivacyPage() {
         </p>
       </LegalSection>
 
-      <LegalSection title="12. Contact">
+      <LegalSection id="contact" title="12. Contact">
         <p>
           For privacy questions, parental concerns, or requests concerning your
           information, please contact:

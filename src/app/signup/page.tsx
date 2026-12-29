@@ -3,7 +3,9 @@ import { redirect } from "next/navigation";
 import { AuthShell } from "@/components/auth/AuthShell";
 import { SignupForm } from "@/components/auth/SignupForm";
 import { getOwnEligibility } from "@/lib/eligibility/server";
-import { ticketAllowsPractice } from "@/lib/eligibility/ticket";
+import { EarlierRegistration } from "@/components/eligibility/EarlierRegistration";
+import { continuesEarlierCheck } from "@/lib/eligibility/flow";
+import { readTicketCreatedAt, readTicketState } from "@/lib/eligibility/ticket";
 import { createClient } from "@/lib/supabase/server";
 
 export const metadata: Metadata = {
@@ -16,13 +18,21 @@ export default async function SignupPage() {
   const {
     data: { user },
   } = await supabase.auth.getUser();
+  let earlier: ReturnType<typeof continuesEarlierCheck> = null;
   if (user) {
     const eligibility = await getOwnEligibility();
     if (!eligibility?.practiceEligible) {
       redirect("/eligibility?next=/signup");
     }
-  } else if (!(await ticketAllowsPractice())) {
-    redirect("/eligibility?next=/signup");
+  } else {
+    const ticket = await readTicketState();
+    if (ticket.kind !== "active" || !ticket.eligible) {
+      redirect("/eligibility?next=/signup");
+    }
+    earlier = continuesEarlierCheck(
+      ticket,
+      ticket.status === "parent_approved" ? null : await readTicketCreatedAt(),
+    );
   }
 
   return (
@@ -41,7 +51,7 @@ export default async function SignupPage() {
         </>
       }
     >
-      <SignupForm />
+      <SignupForm notice={earlier ? <EarlierRegistration kind={earlier} /> : null} />
     </AuthShell>
   );
 }

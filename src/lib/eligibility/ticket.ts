@@ -51,3 +51,19 @@ export async function ticketAllowsPractice(): Promise<boolean> {
   const state = await readTicketState();
   return state.kind === "active" && state.eligible;
 }
+
+/** When this browser's ticket was created. Only used for display. */
+export async function readTicketCreatedAt(): Promise<string | null> {
+  const cookie = await readEligibilityCookie();
+  if (!cookie?.token) return null;
+  try {
+    const { data } = await createAdminClient()
+      .from("eligibility_tickets")
+      .select("created_at")
+      .eq("token_hash", digestTicketToken(cookie.token))
+      .maybeSingle();
+    return data?.created_at ? String(data.created_at) : null;
+  } catch {
+    return null;
+  }
+}

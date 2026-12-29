@@ -55,6 +55,20 @@ export function keepsTicket(state: TicketState): boolean {
   return state.kind === "blocked" || (state.kind === "active" && state.ageBand === "13_17");
 }
 
+/** How long a fresh adult answer counts as part of the same visit. */
+export const FRESH_CHECK_MS = 10 * 60 * 1000;
+
+/** Whether signup should say it is continuing an earlier registration. */
+export function continuesEarlierCheck(
+  state: TicketState,
+  createdAt: string | null,
+  now = Date.now(),
+): "approved" | "adult" | null {
+  if (state.kind !== "active" || !state.eligible) return null;
+  if (state.status === "parent_approved") return "approved";
+  return createdAt && now - Date.parse(createdAt) > FRESH_CHECK_MS ? "adult" : null;
+}
+
 const pathOf = (next: string) => next.split(/[?#]/)[0];
 
 /** Where an approved, signed-out teen goes next. */

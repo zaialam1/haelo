@@ -123,13 +123,25 @@ async function approve() {
 
 (async () => {
   assert.equal((await visit(SignupPage)).to, "/eligibility?next=/signup");
-  assert.equal((await screen()).status, "awaiting_parent");
+  const first = await screen();
+  assert.equal(first.status, "awaiting_parent");
+  assert.ok(!first.resumed);
+  assert.doesNotMatch(render({ initialStatus: "unverified" }), /earlier registration/);
+  const kept = await screen(1990);
+  assert.deepEqual([kept.status, kept.resumed], ["awaiting_parent", true], "a minor answer can't be replaced");
   tickets[0].expires_at = iso(DAY);
   assert.ok((await actions.requestParentPermissionAction({ parentEmail: "guardian@example.com" })).ok);
   assert.ok(Date.parse(tickets[0].expires_at) > Date.parse(tickets[0].parent_token_expires_at), "ticket outlives the link");
 
   const waiting = (await open("/signup")).props;
   assert.match(render(waiting), /Check approval status/);
+  for (const initialStatus of ["awaiting_parent", "blocked_under_13"]) {
+    const again = render({ initialStatus });
+    assert.match(again, /Continuing an earlier registration/);
+    assert.match(again, /Sharing this device/);
+    assert.doesNotMatch(again, /<select|next=\/signup|different account/);
+  }
+  assert.doesNotMatch(render({ initialStatus: "awaiting_parent", signedIn: true }), /earlier registration/);
   assert.equal((await actions.refreshEligibilityStatusAction()).practiceEligible, false);
   assert.ok((await visit(SignupPage)).to, "signup stays closed before approval");
 
@@ -166,6 +178,11 @@ async function approve() {
   assert.equal((await open("/try")).to, "/signup");
   assert.equal((await open("/login")).to, "/login");
   assert.ok((await visit(SignupPage)).props, "signup opens after approval");
+  const { continuesEarlierCheck } = require("../src/lib/eligibility/flow");
+  const active = (status: string) => ({ kind: "active", status, eligible: true });
+  assert.equal(continuesEarlierCheck(active("parent_approved"), null), "approved");
+  assert.equal(continuesEarlierCheck(active("cleared_18_plus"), iso(0)), null);
+  assert.equal(continuesEarlierCheck(active("cleared_18_plus"), iso(-DAY)), "adult");
   assert.equal((await screen(1990)).status, "parent_approved");
   assert.equal(tickets.length, 1, "answering again can't replace an approval");
 

@@ -2,8 +2,8 @@
  * Interactive product tour. Auto-starts for new users; skippable;
  * replayable from Settings.
  *
- * Before the first session it only covers the basics: pick a planet and
- * start a question. Replays after that add scenarios and Journey.
+ * New users and replays get the same four steps: pick a planet, see a
+ * practice question, see guided scenarios, then visit Journey.
  */
 import type { VoicePlanetId } from "@/lib/home/voicePlanets";
 import type { OnboardingMilestone } from "@/lib/preferences/types";
@@ -15,16 +15,15 @@ export type ProductTourStepId = "planet" | "practice" | "scenarios" | "journey";
 export type ProductTourState = {
   step: ProductTourStepId;
   planet: VoicePlanetId | null;
-  extended: boolean;
 };
 
-const BASICS: readonly ProductTourStepId[] = ["planet", "practice"];
-const EXTRAS: readonly ProductTourStepId[] = ["scenarios", "journey"];
+export const TOUR_STEPS: readonly ProductTourStepId[] = [
+  "planet",
+  "practice",
+  "scenarios",
+  "journey",
+];
 const PLANETS: readonly string[] = ["express", "stand", "connect", "explore"];
-
-export function tourSteps(extended: boolean): readonly ProductTourStepId[] {
-  return extended ? [...BASICS, ...EXTRAS] : BASICS;
-}
 
 export function tourRoute(state: ProductTourState): string {
   if (state.step === "journey") return "/journey";
@@ -34,21 +33,24 @@ export function tourRoute(state: ProductTourState): string {
   return "/home";
 }
 
-/** Intros the finished tour already covered. The rest still appear in context. */
-export function tourCoveredMilestones(extended: boolean): OnboardingMilestone[] {
-  const covered: OnboardingMilestone[] = ["planet_discovered"];
-  return extended ? [...covered, "journey_discovered", "orbits_discovered"] : covered;
+/** Intros covered up to this step. The rest still appear in context. */
+export function tourCoveredMilestones(reached: ProductTourStepId): OnboardingMilestone[] {
+  const index = TOUR_STEPS.indexOf(reached);
+  const covered: OnboardingMilestone[] = [];
+  if (index >= 1) covered.push("planet_discovered");
+  if (index >= 2) covered.push("orbits_discovered");
+  if (index >= 3) covered.push("journey_discovered");
+  return covered;
 }
 
 export function parseTourState(raw: string | null): ProductTourState | null {
   if (!raw) return null;
   try {
     const value = JSON.parse(raw) as Partial<ProductTourState>;
-    const extended = value.extended === true;
-    if (!value.step || !tourSteps(extended).includes(value.step)) return null;
+    if (!value.step || !TOUR_STEPS.includes(value.step)) return null;
     const planet =
       value.planet && PLANETS.includes(value.planet) ? value.planet : null;
-    return { step: value.step, planet, extended };
+    return { step: value.step, planet };
   } catch {
     return null;
   }
@@ -93,6 +95,6 @@ export function clearTourSession(): void {
   announce();
 }
 
-export function startTourSession(extended = false): void {
-  writeTourState({ step: "planet", planet: null, extended });
+export function startTourSession(): void {
+  writeTourState({ step: "planet", planet: null });
 }

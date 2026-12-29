@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { EarlierRegistration } from "@/components/eligibility/EarlierRegistration";
 import { HaloLogo } from "@/components/branding/HaloLogo";
 import { ThemeIconToggle } from "@/components/theme/ThemeIconToggle";
 import { TransitionLink } from "@/components/transitions/TransitionLink";
@@ -52,6 +53,9 @@ export function EligibilityFlow({
   const [busy, setBusy] = useState(false);
   const [request, setRequest] = useState<RequestState>(initialRequest);
   const [notice, setNotice] = useState("");
+  const [resumed, setResumed] = useState(
+    !signedIn && (initialStatus === "awaiting_parent" || initialStatus === "blocked_under_13"),
+  );
 
   const destination = status === "parent_approved" && approvedPath ? approvedPath : nextPath;
 
@@ -62,6 +66,7 @@ export function EligibilityFlow({
       return;
     }
     setStatus(result.status);
+    if (!checking) setResumed(!signedIn && Boolean(result.resumed));
     if (result.request) setRequest(result.request);
     if (result.practiceEligible) {
       // A full navigation always reaches the server with the latest state.
@@ -129,6 +134,12 @@ export function EligibilityFlow({
         <HaloLogo href="/" size="md" />
         <ThemeIconToggle />
       </div>
+
+      {resumed && (status === "awaiting_parent" || status === "blocked_under_13") ? (
+        <div className="mb-6">
+          <EarlierRegistration kind={status === "blocked_under_13" ? "blocked" : "waiting"} />
+        </div>
+      ) : null}
 
       {isPracticeEligibleStatus(status) ? (
         <>

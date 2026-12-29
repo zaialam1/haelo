@@ -28,6 +28,8 @@ export type EligibilityActionResult =
       ageBand?: string;
       practiceEligible: boolean;
       request?: "none" | "sent" | "lapsed";
+      /** True when an earlier answer in this browser was kept. */
+      resumed?: boolean;
     }
   | { ok: false; message: string };
 
@@ -44,6 +46,11 @@ function fromTicket(state: TicketState): EligibilityActionResult {
     default:
       return { ok: true, status: state.kind === "none" ? "unverified" : state.kind, practiceEligible: false };
   }
+}
+
+function resumedTicket(state: TicketState): EligibilityActionResult {
+  const result = fromTicket(state);
+  return result.ok ? { ...result, resumed: true } : result;
 }
 
 function publicClient() {
@@ -82,13 +89,13 @@ export async function submitBirthScreenAction(input: {
     return { ok: false, message: RATE_LIMIT_MESSAGE };
   }
   const existing = await readTicketState();
-  if (existing.kind === "unavailable" || existing.kind === "blocked") return fromTicket(existing);
+  if (existing.kind === "unavailable" || existing.kind === "blocked") return resumedTicket(existing);
   const supabase = await createClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();
   if (keepsTicket(existing)) {
-    if (!user) return fromTicket(existing);
+    if (!user) return resumedTicket(existing);
     // Move the waiting or approved ticket onto this account when allowed.
     const attached = await attachTicketForCurrentUser();
     if (attached.ok) return attached;

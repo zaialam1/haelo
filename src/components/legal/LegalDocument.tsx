@@ -45,14 +45,16 @@ export function LegalDocument({
 }
 
 export function LegalSection({
+  id,
   title,
   children,
 }: {
+  id?: string;
   title: string;
   children: ReactNode;
 }) {
   return (
-    <section className="space-y-3">
+    <section id={id} className="scroll-mt-8 space-y-3">
       <h2
         className="font-[family-name:var(--font-fraunces)] text-xl"
         style={{

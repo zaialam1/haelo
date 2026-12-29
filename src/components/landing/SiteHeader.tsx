@@ -44,10 +44,9 @@ export function SiteHeader() {
                 )
                 .catch(() => {});
             }}
-            aria-label="Start building confidence"
             className="rounded-full bg-[var(--violet)] px-5 py-2.5 text-sm font-semibold text-[var(--on-violet)] shadow-[0_8px_22px_color-mix(in_srgb,var(--violet)_38%,transparent)] transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--violet)] sm:px-6"
           >
-            Start
+            Try Halo
           </TransitionLink>
         </nav>
       </div>
