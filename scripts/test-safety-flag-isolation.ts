@@ -293,7 +293,7 @@ async function main() {
       extra: Record<string, unknown> = {},
     ) {
       must(
-        await user.from("session_analyses").insert({
+        await admin.from("session_analyses").insert({
           session_id: sessionId,
           status: "ready",
           strength_title: "Clear point",
@@ -564,13 +564,13 @@ async function main() {
           .in("session_id", flagged),
       ) as Array<{ session_id: string; safety_flag: unknown; evidence: unknown }>;
       must(
-        await user
+        await admin
           .from("session_analyses")
           .update({ safety_flag: null, evidence: null })
           .in("session_id", flagged),
       );
       must(
-        await user
+        await admin
           .from("session_attempts")
           .update({ transcript: flaggedTranscript })
           .eq("session_id", flagged[3]!),
@@ -595,14 +595,14 @@ async function main() {
 
       for (const row of original) {
         must(
-          await user
+          await admin
             .from("session_analyses")
             .update({ safety_flag: row.safety_flag, evidence: row.evidence })
             .eq("session_id", row.session_id),
         );
       }
       must(
-        await user
+        await admin
           .from("session_attempts")
           .update({ transcript: distressTranscript })
           .eq("session_id", flagged[3]!),
@@ -767,7 +767,7 @@ async function main() {
         await reprocess(id, cleanResult);
         // A run can also start from a row left failed or pending.
         must(
-          await user
+          await admin
             .from("session_analyses")
             .update({ status: "failed" })
             .eq("session_id", id),

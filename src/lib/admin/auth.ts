@@ -25,7 +25,8 @@ export async function requireHaloAdmin(): Promise<
     data: { user },
   } = await supabase.auth.getUser();
   const email = user?.email?.trim().toLowerCase() ?? "";
-  if (!user || !email || !allowed.includes(email)) {
+  const confirmed = Boolean(user?.email_confirmed_at || user?.confirmed_at);
+  if (!user || !email || !confirmed || !allowed.includes(email)) {
     return { ok: false, message: "Not allowed." };
   }
   return { ok: true, email, userId: user.id };

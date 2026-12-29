@@ -111,15 +111,17 @@ export async function searchOrbitsAction(
     data: { user },
   } = await supabase.auth.getUser();
 
-  if (user) {
-    const eligibility = await requirePracticeEligible();
-    if (!eligibility.ok) {
-      return { matches: [], usedFallback: false, emptyReason: "no_match" };
-    }
+  if (!user) {
+    return { matches: [], usedFallback: false, emptyReason: "no_match" };
   }
 
-  const items = await buildOrbitList({ userId: user?.id ?? null });
-  const result = await searchOrbits(query, items, user?.id ?? null);
+  const eligibility = await requirePracticeEligible();
+  if (!eligibility.ok) {
+    return { matches: [], usedFallback: false, emptyReason: "no_match" };
+  }
+
+  const items = await buildOrbitList({ userId: user.id });
+  const result = await searchOrbits(query.slice(0, 400), items, user.id);
 
   if (user && query.trim()) {
     const regionKeys = Array.from(

@@ -49,8 +49,9 @@ export async function GET(request: Request, context: RouteContext) {
       text: resolved.prompt.prompt,
     });
   } catch (error) {
-    const message =
-      error instanceof Error ? error.message : "Could not load another question.";
-    return NextResponse.json({ error: message }, { status: 500 });
+    return NextResponse.json(
+      { error: "Could not load another question." },
+      { status: 500 },
+    );
   }
 }

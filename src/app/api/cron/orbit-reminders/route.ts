@@ -1,6 +1,7 @@
 import { createClient } from "@supabase/supabase-js";
 import { NextResponse } from "next/server";
 import { isMaintenanceMode } from "@/lib/maintenance";
+import { bearerMatchesSecret } from "@/lib/security/secrets";
 
 /**
  * Cron endpoint for one-time Orbit recommendation reminders.
@@ -25,8 +26,7 @@ async function runReminders(request: Request) {
     );
   }
 
-  const auth = request.headers.get("authorization");
-  if (auth !== `Bearer ${secret}`) {
+  if (!bearerMatchesSecret(request.headers.get("authorization"), secret)) {
     return NextResponse.json({ ok: false, error: "unauthorized" }, { status: 401 });
   }
 
@@ -50,7 +50,7 @@ async function runReminders(request: Request) {
 
   if (error) {
     return NextResponse.json(
-      { ok: false, error: error.message },
+      { ok: false, error: "reminders_failed" },
       { status: 500 },
     );
   }

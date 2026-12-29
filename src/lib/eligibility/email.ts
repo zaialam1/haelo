@@ -1,16 +1,8 @@
 import { sendTransactionalEmail } from "@/lib/email/resend";
+import { resolveTrustedOrigin } from "@/lib/auth/publicOrigin";
 
 export function resolvePublicOrigin(clientOrigin?: string | null): string {
-  const configured = process.env.NEXT_PUBLIC_SITE_URL?.trim().replace(/\/$/, "");
-  if (configured) return configured;
-  if (clientOrigin) {
-    try {
-      return new URL(clientOrigin).origin;
-    } catch {
-      // fall through
-    }
-  }
-  return "https://www.halo-speak.com";
+  return resolveTrustedOrigin(clientOrigin);
 }
 
 export async function sendParentApprovalEmail(input: {

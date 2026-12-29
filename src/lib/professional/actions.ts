@@ -82,7 +82,9 @@ export async function completeProfessionalSignupAction(
           ? "That Halo name isn’t available."
           : code === "invalid" || code === "username_invalid"
             ? "Choose a valid Halo name."
-            : "Couldn’t finish professional signup.";
+            : code === "not_adult"
+              ? "Professional accounts are for adults 18 and older."
+              : "Couldn’t finish professional signup.";
     return { ok: false, message, code };
   }
 

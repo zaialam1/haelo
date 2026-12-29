@@ -31,6 +31,7 @@ import {
   getTranscriptionProviderStatus,
   transcribeAudio,
 } from "@/lib/sessions/transcription";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import type {
   AnalysisEvidence,
@@ -88,8 +89,8 @@ async function markAttemptTranscript(
   status: "pending" | "ready" | "failed" | "unavailable",
   transcript: string | null,
 ) {
-  const supabase = await createClient();
-  await supabase
+  const admin = createAdminClient();
+  await admin
     .from("session_attempts")
     .update({
       transcript_status: status,
@@ -99,53 +100,53 @@ async function markAttemptTranscript(
 }
 
 async function upsertAnalysisPending(sessionId: string) {
-  const supabase = await createClient();
-  const { data: existing } = await supabase
+  const admin = createAdminClient();
+  const { data: existing } = await admin
     .from("session_analyses")
     .select("id")
     .eq("session_id", sessionId)
     .maybeSingle();
 
   if (existing) {
-    await supabase
+    await admin
       .from("session_analyses")
       .update({ status: "pending", completed_at: null })
       .eq("session_id", sessionId);
   } else {
-    await supabase.from("session_analyses").insert({
+    await admin.from("session_analyses").insert({
       session_id: sessionId,
       status: "pending",
     });
   }
 
-  await supabase
+  await admin
     .from("sessions")
     .update({ analysis_status: "pending" })
     .eq("id", sessionId);
 }
 
 async function markAnalysisFailed(sessionId: string) {
-  const supabase = await createClient();
+  const admin = createAdminClient();
   const now = new Date().toISOString();
 
-  await supabase
+  await admin
     .from("sessions")
     .update({ analysis_status: "failed" })
     .eq("id", sessionId);
 
-  const { data: existing } = await supabase
+  const { data: existing } = await admin
     .from("session_analyses")
     .select("id")
     .eq("session_id", sessionId)
     .maybeSingle();
 
   if (existing) {
-    await supabase
+    await admin
       .from("session_analyses")
       .update({ status: "failed", completed_at: now })
       .eq("session_id", sessionId);
   } else {
-    await supabase.from("session_analyses").insert({
+    await admin.from("session_analyses").insert({
       session_id: sessionId,
       status: "failed",
       completed_at: now,
@@ -181,7 +182,7 @@ async function saveReadyAnalysis(
     model?: string | null;
   },
 ) {
-  const supabase = await createClient();
+  const admin = createAdminClient();
   const now = new Date().toISOString();
   const coachingRow = {
     status: "ready" as const,
@@ -230,7 +231,7 @@ async function saveReadyAnalysis(
     journey_metrics_scored_at: now,
   };
 
-  const { data: existing, error: existingError } = await supabase
+  const { data: existing, error: existingError } = await admin
     .from("session_analyses")
     .select("id")
     .eq("session_id", sessionId)
@@ -244,12 +245,12 @@ async function saveReadyAnalysis(
 
   async function upsert(row: Record<string, unknown>) {
     if (existing) {
-      return supabase
+      return admin
         .from("session_analyses")
         .update(row)
         .eq("session_id", sessionId);
     }
-    return supabase.from("session_analyses").insert({
+    return admin.from("session_analyses").insert({
       session_id: sessionId,
       ...row,
     });
@@ -284,7 +285,7 @@ async function saveReadyAnalysis(
     throw new Error(`Could not save analysis: ${error.message}`);
   }
 
-  const { error: sessionError } = await supabase
+  const { error: sessionError } = await admin
     .from("sessions")
     .update({ analysis_status: "ready" })
     .eq("id", sessionId);

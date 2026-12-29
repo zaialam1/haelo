@@ -1,7 +1,9 @@
 "use server";
 
+import { randomBytes } from "node:crypto";
 import { cookies } from "next/headers";
 import { createClient as createAnonClient } from "@supabase/supabase-js";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import {
   encodeEligibilityCookie,
@@ -117,79 +119,139 @@ export async function submitBirthScreenAction(input: {
   };
 }
 
+const PARENT_EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+async function hashEligibilityToken(token: string): Promise<string | null> {
+  const admin = createAdminClient();
+  const { data, error } = await admin.rpc("hash_eligibility_token", { token });
+  if (error || typeof data !== "string" || !data) return null;
+  return data;
+}
+
+function newParentToken(): string {
+  return randomBytes(32).toString("hex");
+}
+
+async function issueParentConsentToken(input: {
+  parentEmail: string;
+  userId?: string;
+  ticketToken?: string;
+}): Promise<
+  | { ok: true; parentToken: string; parentEmail: string }
+  | { ok: false; message: string }
+> {
+  const email = input.parentEmail.trim().toLowerCase();
+  if (!PARENT_EMAIL_RE.test(email)) {
+    return { ok: false, message: "Enter a valid parent or guardian email." };
+  }
+
+  const parentToken = newParentToken();
+  let digest: string | null = null;
+  try {
+    digest = await hashEligibilityToken(parentToken);
+  } catch {
+    return { ok: false, message: "Could not send the permission email." };
+  }
+  if (!digest) {
+    return { ok: false, message: "Could not send the permission email." };
+  }
+
+  const admin = createAdminClient();
+  const expiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString();
+
+  if (input.userId) {
+    const { data: profile } = await admin
+      .from("profiles")
+      .select("eligibility_status")
+      .eq("id", input.userId)
+      .maybeSingle();
+    const status = profile?.eligibility_status as string | undefined;
+    if (status !== "awaiting_parent") {
+      return { ok: false, message: "Could not send the permission email." };
+    }
+
+    await admin
+      .from("parental_consent_requests")
+      .delete()
+      .eq("user_id", input.userId)
+      .is("approved_at", null);
+
+    const { error } = await admin.from("parental_consent_requests").insert({
+      user_id: input.userId,
+      parent_email: email,
+      token_hash: digest,
+      expires_at: expiresAt,
+    });
+    if (error) {
+      return { ok: false, message: "Could not send the permission email." };
+    }
+    return { ok: true, parentToken, parentEmail: email };
+  }
+
+  if (!input.ticketToken) {
+    return { ok: false, message: "Start the age check again." };
+  }
+
+  const ticketDigest = await hashEligibilityToken(input.ticketToken);
+  if (!ticketDigest) {
+    return { ok: false, message: "Could not send the permission email." };
+  }
+
+  const { data: ticket } = await admin
+    .from("eligibility_tickets")
+    .select("id, status, expires_at")
+    .eq("token_hash", ticketDigest)
+    .maybeSingle();
+
+  if (
+    !ticket ||
+    ticket.status !== "awaiting_parent" ||
+    !ticket.expires_at ||
+    Date.parse(String(ticket.expires_at)) <= Date.now()
+  ) {
+    return { ok: false, message: "Start the age check again." };
+  }
+
+  const { error } = await admin
+    .from("eligibility_tickets")
+    .update({
+      parent_email: email,
+      parent_token_hash: digest,
+      parent_token_expires_at: expiresAt,
+    })
+    .eq("id", ticket.id);
+  if (error) {
+    return { ok: false, message: "Could not send the permission email." };
+  }
+
+  return { ok: true, parentToken, parentEmail: email };
+}
+
 export async function requestParentPermissionAction(input: {
   parentEmail: string;
   origin?: string | null;
 }): Promise<{ ok: true } | { ok: false; message: string }> {
-  const email = input.parentEmail.trim().toLowerCase();
   const origin = resolvePublicOrigin(input.origin ?? null);
   const supabase = await createClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();
 
-  let parentToken: string | null = null;
-  let parentEmail = email;
+  const issued = user
+    ? await issueParentConsentToken({
+        parentEmail: input.parentEmail,
+        userId: user.id,
+      })
+    : await issueParentConsentToken({
+        parentEmail: input.parentEmail,
+        ticketToken: (await readEligibilityCookie())?.token,
+      });
 
-  if (user) {
-    const { data, error } = await supabase.rpc("request_own_parental_consent", {
-      p_parent_email: email,
-    });
-    if (error) {
-      return { ok: false, message: "Could not send the permission email." };
-    }
-    const payload = data as {
-      ok?: boolean;
-      token?: string;
-      parent_email?: string;
-      error?: string;
-    } | null;
-    if (!payload?.ok || !payload.token) {
-      return {
-        ok: false,
-        message:
-          payload?.error === "invalid_email"
-            ? "Enter a valid parent or guardian email."
-            : "Could not send the permission email.",
-      };
-    }
-    parentToken = payload.token;
-    parentEmail = payload.parent_email ?? email;
-  } else {
-    const ticket = await readEligibilityCookie();
-    if (!ticket?.token) {
-      return { ok: false, message: "Start the age check again." };
-    }
-    const anon = publicClient();
-    const { data, error } = await anon.rpc("request_ticket_parental_consent", {
-      p_token: ticket.token,
-      p_parent_email: email,
-    });
-    if (error) {
-      return { ok: false, message: "Could not send the permission email." };
-    }
-    const payload = data as {
-      ok?: boolean;
-      parent_token?: string;
-      parent_email?: string;
-      error?: string;
-    } | null;
-    if (!payload?.ok || !payload.parent_token) {
-      return {
-        ok: false,
-        message:
-          payload?.error === "invalid_email"
-            ? "Enter a valid parent or guardian email."
-            : "Could not send the permission email.",
-      };
-    }
-    parentToken = payload.parent_token;
-    parentEmail = payload.parent_email ?? email;
-  }
+  if (!issued.ok) return issued;
 
-  const approveUrl = `${origin}/eligibility/approve?token=${encodeURIComponent(parentToken)}`;
+  const approveUrl = `${origin}/eligibility/approve?token=${encodeURIComponent(issued.parentToken)}`;
   const sent = await sendParentApprovalEmail({
-    parentEmail,
+    parentEmail: issued.parentEmail,
     approveUrl,
   });
   if (!sent.ok) {

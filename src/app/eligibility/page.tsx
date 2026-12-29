@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { EligibilityFlow } from "@/components/eligibility/EligibilityFlow";
 import { attachEligibilityTicketAction } from "@/lib/eligibility/actions";
 import { getOwnEligibility, readEligibilityCookie } from "@/lib/eligibility/server";
+import { safeNextPath } from "@/lib/auth/paths";
 import { createClient } from "@/lib/supabase/server";
 import { redirect } from "next/navigation";
 
@@ -14,8 +15,7 @@ type PageProps = {
 };
 
 function safeNext(path: string | undefined): string {
-  if (path && path.startsWith("/") && !path.startsWith("//")) return path;
-  return "/home";
+  return safeNextPath(path, "/home");
 }
 
 export default async function EligibilityPage({ searchParams }: PageProps) {

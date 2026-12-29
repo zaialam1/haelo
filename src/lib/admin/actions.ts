@@ -19,7 +19,7 @@ export async function listPendingProfessionalsAction() {
     .limit(100);
 
   if (error) {
-    return { ok: false as const, message: error.message, rows: [] };
+    return { ok: false as const, message: "Could not load pending reviews.", rows: [] };
   }
   return { ok: true as const, rows: data ?? [] };
 }
@@ -32,6 +32,20 @@ export async function setProfessionalVerificationAction(input: {
   if (!gate.ok) return { ok: false, message: gate.message };
 
   const admin = createAdminClient();
+  if (input.status === "verified") {
+    const { data: profile } = await admin
+      .from("profiles")
+      .select("age_band, eligibility_status")
+      .eq("id", input.userId)
+      .maybeSingle();
+    if (profile?.age_band !== "18_plus") {
+      return {
+        ok: false,
+        message: "Professional accounts are for adults 18 and older.",
+      };
+    }
+  }
+
   const { error } = await admin
     .from("professional_profiles")
     .update({
@@ -40,7 +54,7 @@ export async function setProfessionalVerificationAction(input: {
     })
     .eq("user_id", input.userId);
 
-  if (error) return { ok: false, message: error.message };
+  if (error) return { ok: false, message: "Could not update this review." };
   revalidatePath("/admin");
   return { ok: true };
 }
@@ -60,7 +74,7 @@ export async function listOpenReportsAction() {
     .limit(100);
 
   if (error) {
-    return { ok: false as const, message: error.message, rows: [] };
+    return { ok: false as const, message: "Could not load reports.", rows: [] };
   }
   return { ok: true as const, rows: data ?? [] };
 }
@@ -83,7 +97,7 @@ export async function updateReportStatusAction(input: {
     })
     .eq("id", input.reportId);
 
-  if (error) return { ok: false, message: error.message };
+  if (error) return { ok: false, message: "Could not update this report." };
   revalidatePath("/admin");
   return { ok: true };
 }

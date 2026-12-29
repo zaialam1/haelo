@@ -214,7 +214,7 @@ export async function searchOrbits(
   items: OrbitListItem[],
   userId?: string | null,
 ): Promise<OrbitSearchResult> {
-  const trimmed = query.trim();
+  const trimmed = query.trim().slice(0, 400);
   if (!trimmed) {
     return { matches: [], usedFallback: false, emptyReason: "empty_query" };
   }
@@ -224,7 +224,7 @@ export async function searchOrbits(
     rankOrbitsLocally(trimmed, items, 4).map((match) => match.orbitKey),
   );
   const status = getAnalysisProviderStatus();
-  if (status.available && status.provider === "openai") {
+  if (userId && status.available && status.provider === "openai") {
     try {
       const aiMatches = await rankWithOpenAI(trimmed, userId);
       const relevantAi = aiMatches.filter((match) =>

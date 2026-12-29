@@ -122,6 +122,12 @@ console.log("password-reset tests…");
     resolvePasswordResetOrigin("https://evil.example"),
     "https://www.halo-speak.com",
   );
+  assert.equal(
+    resolvePasswordResetOrigin("https://evil.vercel.app"),
+    "https://www.halo-speak.com",
+  );
+  assert.equal(safeNextPath("/\\evil.example", "/home"), "/home");
+  assert.equal(safeNextPath("/home?ok=1", "/login"), "/home?ok=1");
   process.env.NEXT_PUBLIC_SITE_URL = "https://www.halo-speak.com/";
   assert.equal(
     resolvePasswordResetOrigin("http://localhost:3000"),

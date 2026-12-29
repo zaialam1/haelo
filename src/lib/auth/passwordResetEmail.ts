@@ -1,5 +1,6 @@
 import { createAdminClient } from "@/lib/supabase/admin";
 import { sendTransactionalEmail } from "@/lib/email/resend";
+import { resolveTrustedOrigin } from "@/lib/auth/publicOrigin";
 import {
   PASSWORD_UPDATE_PATH,
   buildPasswordResetConfirmPath,
@@ -11,24 +12,7 @@ import {
  * Prefer NEXT_PUBLIC_SITE_URL in deployed environments.
  */
 export function resolvePasswordResetOrigin(clientOrigin: string | null): string {
-  const configured = process.env.NEXT_PUBLIC_SITE_URL?.trim().replace(/\/$/, "");
-  if (configured) return configured;
-
-  if (clientOrigin) {
-    try {
-      const url = new URL(clientOrigin);
-      const host = url.hostname;
-      if (host === "localhost" || host === "127.0.0.1") return url.origin;
-      if (host === "halo-speak.com" || host === "www.halo-speak.com") {
-        return url.origin;
-      }
-      if (host.endsWith(".vercel.app")) return url.origin;
-    } catch {
-      // fall through
-    }
-  }
-
-  return "https://www.halo-speak.com";
+  return resolveTrustedOrigin(clientOrigin);
 }
 
 function buildRecoveryEmail(resetUrl: string): { subject: string; html: string; text: string } {

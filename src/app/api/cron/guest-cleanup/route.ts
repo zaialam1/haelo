@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { GUEST_RETENTION_HOURS } from "@/lib/guest/config";
 import { isMaintenanceMode } from "@/lib/maintenance";
+import { bearerMatchesSecret } from "@/lib/security/secrets";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { deleteAnalyticsPerson } from "@/lib/analytics/deletion";
 import { removeUserAudioFolder } from "@/lib/storage/cleanup";
@@ -27,8 +28,7 @@ async function runCleanup(request: Request) {
     );
   }
 
-  const auth = request.headers.get("authorization");
-  if (auth !== `Bearer ${secret}`) {
+  if (!bearerMatchesSecret(request.headers.get("authorization"), secret)) {
     return NextResponse.json({ ok: false, error: "unauthorized" }, { status: 401 });
   }
 
@@ -56,7 +56,7 @@ async function runCleanup(request: Request) {
     });
     if (error) {
       return NextResponse.json(
-        { ok: false, error: error.message, deleted, scanned, failed },
+        { ok: false, error: "cleanup_failed", deleted, scanned, failed },
         { status: 500 },
       );
     }
