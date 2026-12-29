@@ -42,8 +42,10 @@ export async function markOnboardingMilestoneAction(
   return { ok: !error };
 }
 
-/** Mark all milestones the product tour covers (complete or skip). */
-export async function completeProductTourAction(): Promise<{ ok: boolean }> {
+/** Record that the tour ended, plus any intros it covered. */
+export async function completeProductTourAction(
+  covered: OnboardingMilestone[] = [],
+): Promise<{ ok: boolean }> {
   const supabase = await createClient();
   const {
     data: { user },
@@ -53,7 +55,8 @@ export async function completeProductTourAction(): Promise<{ ok: boolean }> {
   const prefs = await getPreferencesWith(supabase, user.id);
   const now = new Date().toISOString();
   const onboarding = { ...prefs.onboarding };
-  for (const milestone of PRODUCT_TOUR_COVERED_MILESTONES) {
+  const extra = Array.isArray(covered) ? covered.filter(isOnboardingMilestone) : [];
+  for (const milestone of [...PRODUCT_TOUR_COVERED_MILESTONES, ...extra]) {
     if (!onboarding[milestone]) onboarding[milestone] = now;
   }
 

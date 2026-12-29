@@ -6,10 +6,8 @@ import { validateUsername } from "@/lib/profiles/username";
 import { attachSignupEligibilityTicketAction } from "@/lib/eligibility/actions";
 import {
   bindSignupEligibilityTicket,
-  signupTicketIsEligible,
 } from "@/lib/eligibility/carryForward";
-import { cookieAllowsPractice, readEligibilityCookie } from "@/lib/eligibility/server";
-import { isPracticeEligibleStatus } from "@/lib/eligibility/age";
+import { ticketAllowsPractice } from "@/lib/eligibility/ticket";
 import { assertAuthAttemptAllowed } from "@/lib/auth/authGate";
 import { RATE_LIMIT_MESSAGE } from "@/lib/security/rateLimit";
 import type { SignUpInput, SignUpResult } from "./types";
@@ -162,15 +160,7 @@ function siteOrigin(): string | undefined {
 }
 
 async function requireSignupEligibility(): Promise<SignUpResult | { ok: true }> {
-  const ticket = await readEligibilityCookie();
-  if (!ticket || !isPracticeEligibleStatus(ticket.status) || !(await cookieAllowsPractice())) {
-    return {
-      ok: false,
-      code: "unknown",
-      message: "Finish the age check before creating an account.",
-    };
-  }
-  if (!(await signupTicketIsEligible())) {
+  if (!(await ticketAllowsPractice())) {
     return {
       ok: false,
       code: "unknown",

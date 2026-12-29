@@ -15,7 +15,6 @@ import { deleteAccountAction } from "@/lib/auth/actions";
 import { submitProductFeedbackAction } from "@/lib/feedback/actions";
 import { startTourSession } from "@/lib/onboarding/productTour";
 import {
-  resetProductTourAction,
   setNotificationPrefAction,
 } from "@/lib/preferences/actions";
 import {
@@ -80,7 +79,9 @@ export function SettingsClient({
   professionalDisplayName = null,
   verificationStatus = null,
   initialPreferences,
+  extendedTour = false,
 }: {
+  extendedTour?: boolean;
   username?: string | null;
   accountRole?: AccountRole;
   professionalType?: ProfessionalType | null;
@@ -700,22 +701,13 @@ export function SettingsClient({
               <button
                 type="button"
                 disabled={busy}
-                onClick={async () => {
-                  setBusy(true);
-                  setError(null);
-                  const result = await resetProductTourAction();
-                  setBusy(false);
-                  if (!result.ok) {
-                    setError("Couldn’t restart the tour. Try again.");
-                    return;
-                  }
-                  startTourSession(0);
+                onClick={() => {
+                  startTourSession(extendedTour);
                   router.push("/home");
-                  router.refresh();
                 }}
                 className="mt-4 inline-flex min-h-11 w-full items-center justify-center rounded-full border-2 border-[var(--violet)] px-5 py-2.5 text-sm font-semibold text-[var(--violet)] transition-colors hover:bg-[var(--violet-soft)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--violet)] disabled:opacity-50"
               >
-                Replay product tour
+                Replay tour
               </button>
               {feedbackDone ? (
                 <p

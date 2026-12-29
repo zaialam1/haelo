@@ -19,17 +19,21 @@ export function PlanetScenarioCards({
       className="mt-12 sm:mt-14"
       aria-labelledby="planet-scenarios-heading"
     >
+      <div data-tour="planet-scenarios-heading" className="w-fit scroll-mt-24">
       <h2
         id="planet-scenarios-heading"
-        data-tour="planet-scenarios-heading"
         className="font-[family-name:var(--font-fraunces)] text-2xl tracking-tight sm:text-[1.75rem]"
         style={{
           color: "var(--foreground)",
           fontVariationSettings: '"opsz" 72, "SOFT" 40, "WONK" 0, "wght" 550',
         }}
       >
-        Practice real-life scenarios
+        Guided scenarios
       </h2>
+      <p className="mt-2 text-sm leading-relaxed" style={{ color: "var(--foreground-muted)" }}>
+        Six connected questions about one real-life situation.
+      </p>
+      </div>
 
       <ul className="mt-6 grid gap-4 sm:grid-cols-2">
         {items.map((item) => {
@@ -59,6 +63,17 @@ export function PlanetScenarioCards({
                   />
                   <div className="min-w-0 flex-1">
                     <p
+                      className="mb-1.5 flex items-center gap-2 text-xs font-semibold"
+                      style={{ color: "var(--foreground-muted)" }}
+                    >
+                      <span className="flex gap-0.5" aria-hidden="true">
+                        {Array.from({ length: item.definition.questionCount }, (_, i) => (
+                          <span key={i} className="size-1.5 rounded-full" style={{ background: planet.color }} />
+                        ))}
+                      </span>
+                      {item.definition.questionCount} questions
+                    </p>
+                    <p
                       className="font-[family-name:var(--font-fraunces)] text-lg leading-snug"
                       style={{
                         color: "var(--foreground)",
@@ -86,9 +101,9 @@ export function PlanetScenarioCards({
                   </span>
                   <span
                     className="text-sm font-semibold"
-                    style={{ color: planet.color }}
+                    style={{ color: "var(--violet)" }}
                   >
-                    {orbitCtaLabel(status)}
+                    {status === "not_started" ? "Start scenario" : orbitCtaLabel(status)}
                   </span>
                 </div>
               </TransitionLink>

@@ -21,7 +21,7 @@ export default async function EligibilityApprovePage({ searchParams }: PageProps
     return (
       <ApproveShell
         title="Permission saved"
-        body="You can close this page. The young person can tap Check again on their device."
+        body="You can close this page. The young person can tap Check approval status in the browser where they started."
       />
     );
   }
@@ -66,7 +66,7 @@ export default async function EligibilityApprovePage({ searchParams }: PageProps
     return (
       <ApproveShell
         title="Permission saved"
-        body="You can close this page. The young person can tap Check again on their device."
+        body="You can close this page. The young person can tap Check approval status in the browser where they started."
       />
     );
   }
@@ -86,8 +86,22 @@ export default async function EligibilityApprovePage({ searchParams }: PageProps
         className="mt-4 text-[1.0625rem] leading-relaxed"
         style={{ color: "var(--foreground-muted)" }}
       >
-        A young person asked for permission to use Halo. If you are their parent
-        or guardian and you agree, confirm below.
+        A young person asked for permission to use Halo, a free platform that
+        helps teens and young adults build confidence and self-expression. They
+        answer questions out loud and get feedback on what they said.
+      </p>
+      <p
+        className="mt-4 text-[1.0625rem] leading-relaxed"
+        style={{ color: "var(--foreground-muted)" }}
+      >
+        Halo needs a parent or guardian’s permission for anyone aged 13 to 17.
+        If you are their parent or guardian and you agree, confirm below.
+      </p>
+      <p className="mt-4 text-sm leading-relaxed" style={{ color: "var(--foreground-muted)" }}>
+        Halo is not therapy, diagnosis, or emergency care.{" "}
+        <a href="/privacy" className="font-semibold text-[var(--violet)] underline">Privacy Policy</a>
+        {" · "}
+        <a href="/terms" className="font-semibold text-[var(--violet)] underline">Terms</a>
       </p>
       <form action={confirmParentPermission} className="mt-8">
         <input type="hidden" name="token" value={trimmed} />

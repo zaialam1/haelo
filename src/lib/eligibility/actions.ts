@@ -12,6 +12,9 @@ import {
 } from "./cookie";
 import { sendParentApprovalEmail, resolvePublicOrigin } from "./email";
 import { readEligibilityCookie } from "./server";
+import { carryForwardSignupEligibility } from "./carryForward";
+import { keepsTicket, PERMISSION_LINK_MS, ticketExpiryAfterRequest, type TicketState } from "./flow";
+import { readTicketBirth, readTicketState } from "./ticket";
 import {
   clientIp,
   consumeRateLimit,
@@ -24,8 +27,24 @@ export type EligibilityActionResult =
       status: string;
       ageBand?: string;
       practiceEligible: boolean;
+      request?: "none" | "sent" | "lapsed";
     }
   | { ok: false; message: string };
+
+const UNAVAILABLE = "Couldn’t check your status. Try again in a moment.";
+
+function fromTicket(state: TicketState): EligibilityActionResult {
+  switch (state.kind) {
+    case "unavailable":
+      return { ok: false, message: UNAVAILABLE };
+    case "blocked":
+      return { ok: true, status: "blocked_under_13", ageBand: "under_13", practiceEligible: false };
+    case "active":
+      return { ok: true, status: state.status, ageBand: state.ageBand, practiceEligible: state.eligible, request: state.request };
+    default:
+      return { ok: true, status: state.kind === "none" ? "unverified" : state.kind, practiceEligible: false };
+  }
+}
 
 function publicClient() {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -51,8 +70,8 @@ export async function submitBirthScreenAction(input: {
   birthMonth: number;
   birthYear: number;
 }): Promise<EligibilityActionResult> {
-  const month = Number(input.birthMonth);
-  const year = Number(input.birthYear);
+  let month = Number(input.birthMonth);
+  let year = Number(input.birthYear);
   const screenAllowed = await consumeRateLimit({
     bucket: "eligibility_screen",
     subject: await clientIp(),
@@ -62,22 +81,22 @@ export async function submitBirthScreenAction(input: {
   if (!screenAllowed) {
     return { ok: false, message: RATE_LIMIT_MESSAGE };
   }
-  const existingTicket = await readEligibilityCookie();
-  if (
-    existingTicket?.status === "blocked_under_13" ||
-    existingTicket?.status === "awaiting_parent"
-  ) {
-    return {
-      ok: true,
-      status: existingTicket.status,
-      ageBand: existingTicket.ageBand,
-      practiceEligible: false,
-    };
-  }
+  const existing = await readTicketState();
+  if (existing.kind === "unavailable" || existing.kind === "blocked") return fromTicket(existing);
   const supabase = await createClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();
+  if (keepsTicket(existing)) {
+    if (!user) return fromTicket(existing);
+    // Move the waiting or approved ticket onto this account when allowed.
+    const attached = await attachTicketForCurrentUser();
+    if (attached.ok) return attached;
+    // Otherwise screen this account with the age already given.
+    const recorded = await readTicketBirth();
+    if (!recorded) return { ok: false, message: UNAVAILABLE };
+    ({ month, year } = recorded);
+  }
 
   if (user) {
     const { data, error } = await supabase.rpc("screen_own_eligibility", {
@@ -171,7 +190,8 @@ async function issueParentConsentToken(input: {
   }
 
   const admin = createAdminClient();
-  const expiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString();
+  const now = Date.now();
+  const expiresAt = new Date(now + PERMISSION_LINK_MS).toISOString();
 
   if (input.userId) {
     const { data: profile } = await admin
@@ -232,11 +252,16 @@ async function issueParentConsentToken(input: {
       parent_email: email,
       parent_token_hash: digest,
       parent_token_expires_at: expiresAt,
+      // Keep the ticket alive past the link so an approval can still be used.
+      expires_at: ticketExpiryAfterRequest(String(ticket.expires_at), now),
     })
-    .eq("id", ticket.id);
+    .eq("id", ticket.id)
+    .eq("status", "awaiting_parent");
   if (error) {
     return { ok: false, message: "Could not send the permission email." };
   }
+  // Renew the cookie so it lasts as long as the extended ticket.
+  await setTicketCookie(input.ticketToken, "awaiting_parent", "13_17").catch(() => {});
 
   return { ok: true, parentToken, parentEmail: email };
 }
@@ -244,7 +269,7 @@ async function issueParentConsentToken(input: {
 export async function requestParentPermissionAction(input: {
   parentEmail: string;
   origin?: string | null;
-}): Promise<{ ok: true } | { ok: false; message: string }> {
+}): Promise<{ ok: true; alreadyApproved?: boolean } | { ok: false; message: string }> {
   const origin = resolvePublicOrigin(input.origin ?? null);
   const supabase = await createClient();
   const {
@@ -258,6 +283,15 @@ export async function requestParentPermissionAction(input: {
   });
   if (!parentAllowed) {
     return { ok: false, message: RATE_LIMIT_MESSAGE };
+  }
+
+  // The guardian may have approved since this page loaded.
+  if (user) {
+    const { data } = await supabase.rpc("get_own_eligibility");
+    if ((data as { practice_eligible?: boolean } | null)?.practice_eligible) return { ok: true, alreadyApproved: true };
+  } else {
+    const state = await readTicketState();
+    if (state.kind === "active" && state.eligible) return { ok: true, alreadyApproved: true };
   }
 
   const issued = user
@@ -290,52 +324,31 @@ export async function refreshEligibilityStatusAction(): Promise<EligibilityActio
   } = await supabase.auth.getUser();
 
   if (user) {
-    const { data } = await supabase.rpc("get_own_eligibility");
+    let { data } = await supabase.rpc("get_own_eligibility");
+    if ((data as { status?: string } | null)?.status === "unverified") {
+      await (user.is_anonymous ? attachTicketForCurrentUser() : carryForwardSignupEligibility());
+      ({ data } = await supabase.rpc("get_own_eligibility"));
+    }
     const payload = data as {
       ok?: boolean;
       status?: string;
       age_band?: string;
       practice_eligible?: boolean;
+      pending_parent_email?: string | null;
     } | null;
     if (!payload?.ok) {
-      return { ok: false, message: "Could not check eligibility." };
+      return { ok: false, message: UNAVAILABLE };
     }
     return {
       ok: true,
       status: payload.status ?? "unverified",
       ageBand: payload.age_band,
       practiceEligible: Boolean(payload.practice_eligible),
+      request: payload.pending_parent_email ? "sent" : "none",
     };
   }
 
-  const ticket = await readEligibilityCookie();
-  if (!ticket?.token) {
-    return {
-      ok: true,
-      status: "unverified",
-      practiceEligible: false,
-    };
-  }
-  const anon = publicClient();
-  const { data } = await anon.rpc("get_eligibility_ticket", {
-    p_token: ticket.token,
-  });
-  const payload = data as {
-    ok?: boolean;
-    status?: string;
-    age_band?: string;
-    practice_eligible?: boolean;
-  } | null;
-  if (!payload?.ok || !payload.status || !payload.age_band) {
-    return { ok: false, message: "Start the age check again." };
-  }
-  await setTicketCookie(ticket.token, payload.status, payload.age_band);
-  return {
-    ok: true,
-    status: payload.status,
-    ageBand: payload.age_band,
-    practiceEligible: Boolean(payload.practice_eligible),
-  };
+  return fromTicket(await readTicketState());
 }
 
 export async function inspectParentTokenAction(

@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { GuestTryClient } from "@/components/try/GuestTryClient";
-import { cookieAllowsPractice, getOwnEligibility } from "@/lib/eligibility/server";
+import { getOwnEligibility } from "@/lib/eligibility/server";
+import { ticketAllowsPractice } from "@/lib/eligibility/ticket";
 import { createClient } from "@/lib/supabase/server";
 
 export const metadata: Metadata = {
@@ -26,7 +27,7 @@ export default async function TryPage({ searchParams }: TryPageProps) {
   }
 
   if (!user) {
-    const cookieOk = await cookieAllowsPractice();
+    const cookieOk = await ticketAllowsPractice();
     if (!cookieOk) {
       redirect("/eligibility?next=/try");
     }

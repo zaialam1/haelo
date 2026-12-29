@@ -1,7 +1,7 @@
 "use server";
 
 import { createClient } from "@/lib/supabase/server";
-import { cookieAllowsPractice } from "@/lib/eligibility/server";
+import { ticketAllowsPractice } from "@/lib/eligibility/ticket";
 import { assertAuthAttemptAllowed } from "@/lib/auth/authGate";
 
 export async function ensureGuestSessionAction(
@@ -19,7 +19,7 @@ export async function ensureGuestSessionAction(
     return { ok: true, userId: user.id };
   }
 
-  if (!(await cookieAllowsPractice())) {
+  if (!(await ticketAllowsPractice())) {
     return { ok: false, message: "Finish the age check before trying Halo." };
   }
 

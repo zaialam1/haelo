@@ -1,95 +1,98 @@
 /**
- * Guided first-run product tour. Auto-starts for new users; skippable;
+ * Interactive product tour. Auto-starts for new users; skippable;
  * replayable from Settings.
  *
- * Kept to five steps: what Halo is, the four planets, how to start,
- * Journey, and real-life scenarios.
+ * Before the first session it only covers the basics: pick a planet and
+ * start a question. Replays after that add scenarios and Journey.
  */
+import type { VoicePlanetId } from "@/lib/home/voicePlanets";
+import type { OnboardingMilestone } from "@/lib/preferences/types";
 
-export const PRODUCT_TOUR_STORAGE_KEY = "halo_product_tour_step";
-export const PRODUCT_TOUR_ACTIVE_KEY = "halo_product_tour_active";
+export const PRODUCT_TOUR_KEY = "halo_product_tour_v2";
 
-export type ProductTourStep = {
-  id: string;
-  /** Path where this step should be shown */
-  route: string;
-  title: string;
-  body: string;
-  /** Optional `data-tour` attribute value to spotlight */
-  highlight?: string;
+export type ProductTourStepId = "planet" | "practice" | "scenarios" | "journey";
+
+export type ProductTourState = {
+  step: ProductTourStepId;
+  planet: VoicePlanetId | null;
+  extended: boolean;
 };
 
-export const PRODUCT_TOUR_STEPS: readonly ProductTourStep[] = [
-  {
-    id: "universe",
-    route: "/home",
-    title: "This is your Universe",
-    body: "Halo helps you practice confidence and self-expression. No feed. No leaderboard.",
-    highlight: "universe",
-  },
-  {
-    id: "planets",
-    route: "/home",
-    title: "Four planets",
-    body: "Express, Stand, Connect, and Explore. Each one works on a different part of confidence.",
-    highlight: "universe",
-  },
-  {
-    id: "practice",
-    route: "/home",
-    title: "Start a session",
-    body: "Answer a question or a realistic scenario out loud. You get useful feedback when you're done.",
-    highlight: "planet-express",
-  },
-  {
-    id: "journey",
-    route: "/journey",
-    title: "Journey",
-    body: "Finished sessions show up here as stars. Tap one to hear it again.",
-    highlight: "nav-journey",
-  },
-  {
-    id: "scenarios",
-    route: "/express",
-    title: "Real-life scenarios",
-    body: "Each planet also has scenarios for real situations. Six short questions, a few minutes at a time. Connections can recommend one, but they never hear your recordings.",
-    highlight: "planet-scenarios-heading",
-  },
-] as const;
+const BASICS: readonly ProductTourStepId[] = ["planet", "practice"];
+const EXTRAS: readonly ProductTourStepId[] = ["scenarios", "journey"];
+const PLANETS: readonly string[] = ["express", "stand", "connect", "explore"];
 
-export function readTourStepIndex(): number | null {
+export function tourSteps(extended: boolean): readonly ProductTourStepId[] {
+  return extended ? [...BASICS, ...EXTRAS] : BASICS;
+}
+
+export function tourRoute(state: ProductTourState): string {
+  if (state.step === "journey") return "/journey";
+  if (state.step === "practice" || state.step === "scenarios") {
+    return `/${state.planet ?? "express"}`;
+  }
+  return "/home";
+}
+
+/** Intros the finished tour already covered. The rest still appear in context. */
+export function tourCoveredMilestones(extended: boolean): OnboardingMilestone[] {
+  const covered: OnboardingMilestone[] = ["planet_discovered"];
+  return extended ? [...covered, "journey_discovered", "orbits_discovered"] : covered;
+}
+
+export function parseTourState(raw: string | null): ProductTourState | null {
+  if (!raw) return null;
+  try {
+    const value = JSON.parse(raw) as Partial<ProductTourState>;
+    const extended = value.extended === true;
+    if (!value.step || !tourSteps(extended).includes(value.step)) return null;
+    const planet =
+      value.planet && PLANETS.includes(value.planet) ? value.planet : null;
+    return { step: value.step, planet, extended };
+  } catch {
+    return null;
+  }
+}
+
+export function readTourSnapshot(): string | null {
   if (typeof window === "undefined") return null;
-  if (sessionStorage.getItem(PRODUCT_TOUR_ACTIVE_KEY) !== "1") return null;
-  const raw = sessionStorage.getItem(PRODUCT_TOUR_STORAGE_KEY);
-  if (raw == null) return 0;
-  const n = Number.parseInt(raw, 10);
-  if (!Number.isFinite(n) || n < 0 || n >= PRODUCT_TOUR_STEPS.length) return 0;
-  return n;
+  try {
+    return sessionStorage.getItem(PRODUCT_TOUR_KEY);
+  } catch {
+    return null;
+  }
+}
+
+export function readTourState(): ProductTourState | null {
+  return parseTourState(readTourSnapshot());
 }
 
 const listeners = new Set<() => void>();
 const announce = () => listeners.forEach((listener) => listener());
 
-/** Follow the current step. Pairs with readTourStepIndex. */
-export function subscribeTourStep(listener: () => void): () => void {
+export function subscribeTour(listener: () => void): () => void {
   listeners.add(listener);
-  return () => listeners.delete(listener);
+  return () => {
+    listeners.delete(listener);
+  };
 }
 
-export function writeTourStepIndex(index: number): void {
-  if (typeof window === "undefined") return;
-  sessionStorage.setItem(PRODUCT_TOUR_ACTIVE_KEY, "1");
-  sessionStorage.setItem(PRODUCT_TOUR_STORAGE_KEY, String(index));
+export function writeTourState(state: ProductTourState): void {
+  try {
+    sessionStorage.setItem(PRODUCT_TOUR_KEY, JSON.stringify(state));
+  } catch {
+    // Without storage the tour can't follow the user between pages.
+  }
   announce();
 }
 
 export function clearTourSession(): void {
-  if (typeof window === "undefined") return;
-  sessionStorage.removeItem(PRODUCT_TOUR_ACTIVE_KEY);
-  sessionStorage.removeItem(PRODUCT_TOUR_STORAGE_KEY);
+  try {
+    sessionStorage.removeItem(PRODUCT_TOUR_KEY);
+  } catch {}
   announce();
 }
 
-export function startTourSession(index = 0): void {
-  writeTourStepIndex(index);
+export function startTourSession(extended = false): void {
+  writeTourState({ step: "planet", planet: null, extended });
 }

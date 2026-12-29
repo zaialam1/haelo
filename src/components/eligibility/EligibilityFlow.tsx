@@ -1,29 +1,43 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { useRouter } from "next/navigation";
 import { HaloLogo } from "@/components/branding/HaloLogo";
 import { ThemeIconToggle } from "@/components/theme/ThemeIconToggle";
 import { TransitionLink } from "@/components/transitions/TransitionLink";
 import {
   BIRTH_MONTHS,
+  isPracticeEligibleStatus,
 } from "@/lib/eligibility/age";
 import {
   refreshEligibilityStatusAction,
   requestParentPermissionAction,
   submitBirthScreenAction,
+  type EligibilityActionResult,
 } from "@/lib/eligibility/actions";
+
+type RequestState = "none" | "sent" | "lapsed";
 
 type EligibilityFlowProps = {
   nextPath?: string;
+  approvedPath?: string;
+  signedIn?: boolean;
   initialStatus?: string | null;
+  initialRequest?: RequestState;
 };
+
+const PRIMARY =
+  "inline-flex min-h-12 items-center justify-center rounded-full bg-[var(--violet)] px-6 py-3 text-sm font-semibold text-[var(--on-violet)] disabled:opacity-70";
+const HEADING = "font-[family-name:var(--font-fraunces)] text-[1.85rem] leading-tight";
+const HEADING_STYLE = { fontVariationSettings: '"opsz" 72, "SOFT" 50, "WONK" 1, "wght" 550' };
+const FAILED = "Something went wrong. Check your connection and try again.";
 
 export function EligibilityFlow({
   nextPath = "/home",
+  approvedPath,
+  signedIn = false,
   initialStatus = null,
+  initialRequest = "none",
 }: EligibilityFlowProps) {
-  const router = useRouter();
   const currentYear = new Date().getFullYear();
   const years = useMemo(
     () => Array.from({ length: 90 }, (_, i) => currentYear - i),
@@ -36,58 +50,74 @@ export function EligibilityFlow({
   const [status, setStatus] = useState(initialStatus ?? "unverified");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  const [emailSent, setEmailSent] = useState(false);
+  const [request, setRequest] = useState<RequestState>(initialRequest);
+  const [notice, setNotice] = useState("");
 
-  async function onScreen(event: React.FormEvent) {
-    event.preventDefault();
-    setBusy(true);
-    setError(null);
-    const result = await submitBirthScreenAction({
-      birthMonth: Number(month),
-      birthYear: Number(year),
-    });
-    setBusy(false);
+  const destination = status === "parent_approved" && approvedPath ? approvedPath : nextPath;
+
+  function apply(result: EligibilityActionResult, checking: boolean) {
     if (!result.ok) {
       setError(result.message);
+      setBusy(false);
       return;
     }
     setStatus(result.status);
+    if (result.request) setRequest(result.request);
     if (result.practiceEligible) {
-      router.replace(nextPath);
-      router.refresh();
+      // A full navigation always reaches the server with the latest state.
+      window.location.replace(
+        result.status === "parent_approved" && approvedPath ? approvedPath : nextPath,
+      );
+      return;
+    }
+    if (checking && result.status === "awaiting_parent" && result.request === "sent") {
+      setNotice("No approval yet. Try again after they confirm.");
+    }
+    setBusy(false);
+  }
+
+  async function run(task: () => Promise<void>) {
+    setBusy(true);
+    setError(null);
+    setNotice("");
+    try {
+      await task();
+    } catch {
+      setError(FAILED);
+      setBusy(false);
     }
   }
 
-  async function onParent(event: React.FormEvent) {
+  function onScreen(event: React.FormEvent) {
     event.preventDefault();
-    setBusy(true);
-    setError(null);
-    const result = await requestParentPermissionAction({
-      parentEmail,
-      origin: window.location.origin,
+    void run(async () => {
+      apply(await submitBirthScreenAction({ birthMonth: Number(month), birthYear: Number(year) }), false);
     });
-    setBusy(false);
-    if (!result.ok) {
-      setError(result.message);
-      return;
-    }
-    setEmailSent(true);
   }
 
-  async function onRefresh() {
-    setBusy(true);
-    setError(null);
-    const result = await refreshEligibilityStatusAction();
-    setBusy(false);
-    if (!result.ok) {
-      setError(result.message);
-      return;
-    }
-    setStatus(result.status);
-    if (result.practiceEligible) {
-      router.replace(nextPath);
-      router.refresh();
-    }
+  function onParent(event: React.FormEvent) {
+    event.preventDefault();
+    void run(async () => {
+      const result = await requestParentPermissionAction({
+        parentEmail,
+        origin: window.location.origin,
+      });
+      if (!result.ok) {
+        setError(result.message);
+        setBusy(false);
+        return;
+      }
+      if (result.alreadyApproved) {
+        apply(await refreshEligibilityStatusAction(), true);
+        return;
+      }
+      setRequest("sent");
+      setBusy(false);
+    });
+  }
+
+  function onRefresh() {
+    void run(async () => apply(await refreshEligibilityStatusAction(), true));
   }
 
   return (
@@ -100,7 +130,35 @@ export function EligibilityFlow({
         <ThemeIconToggle />
       </div>
 
-      {status === "blocked_under_13" ? (
+      {isPracticeEligibleStatus(status) ? (
+        <>
+          <h1 className={HEADING} style={HEADING_STYLE}>
+            {status === "parent_approved" ? "You’re approved" : "You’re all set"}
+          </h1>
+          <p role="status" className="mt-4 text-[1.0625rem] leading-relaxed" style={{ color: "var(--foreground-muted)" }}>
+            Taking you to the next step…
+          </p>
+          <a href={destination} className={`${PRIMARY} mt-6 self-start`}>Continue</a>
+        </>
+      ) : status === "used" ? (
+        <>
+          <h1 className={HEADING} style={HEADING_STYLE}>You already started an account</h1>
+          <p className="mt-4 text-[1.0625rem] leading-relaxed" style={{ color: "var(--foreground-muted)" }}>
+            Open the confirmation link we emailed you, or log in if you’ve already confirmed.
+          </p>
+          <a href="/login" className={`${PRIMARY} mt-6 self-start`}>Log in</a>
+          <button type="button" onClick={() => setStatus("unverified")} className="mt-4 min-h-11 self-start text-sm font-semibold text-[var(--violet)]">
+            Start a different account
+          </button>
+        </>
+      ) : status === "unavailable" ? (
+        <>
+          <h1 className={HEADING} style={HEADING_STYLE}>Couldn’t check your status</h1>
+          <button type="button" onClick={onRefresh} disabled={busy} className={`${PRIMARY} mt-6 self-start`}>
+            {busy ? "Checking…" : "Try again"}
+          </button>
+        </>
+      ) : status === "blocked_under_13" ? (
         <>
           <h1
             className="font-[family-name:var(--font-fraunces)] text-[1.85rem] leading-tight"
@@ -134,13 +192,32 @@ export function EligibilityFlow({
             If you’re under 18, a parent or guardian needs to give permission
             before you can practice.
           </p>
-          {emailSent ? (
-            <p className="mt-6 text-sm leading-relaxed">
-              Check that inbox for a permission link. After they approve, tap
-              Check again.
-            </p>
+          {request === "sent" ? (
+            <>
+              <p className="mt-6 text-sm leading-relaxed">
+                We sent a permission link. After they approve, check your status here.
+                {signedIn ? "" : " Use this same browser."}
+              </p>
+              <button type="button" onClick={onRefresh} disabled={busy} className={`${PRIMARY} mt-4`}>
+                {busy ? "Checking…" : "Check approval status"}
+              </button>
+              <p role="status" className="mt-3 text-sm empty:hidden">{notice}</p>
+              <button
+                type="button"
+                onClick={() => { setRequest("none"); setNotice(""); setError(null); }}
+                disabled={busy}
+                className="mt-3 min-h-11 text-sm font-semibold text-[var(--violet)]"
+              >
+                Send a new link
+              </button>
+            </>
           ) : (
             <form className="mt-6 flex flex-col gap-4" onSubmit={onParent}>
+              {request === "lapsed" ? (
+                <p role="status" className="text-sm leading-relaxed">
+                  Your last permission link isn’t active anymore. Send a new one to continue.
+                </p>
+              ) : null}
               <label className="flex flex-col gap-1.5 text-sm font-semibold">
                 Parent or guardian email
                 <input
@@ -161,14 +238,16 @@ export function EligibilityFlow({
               </button>
             </form>
           )}
-          <button
-            type="button"
-            onClick={() => void onRefresh()}
-            disabled={busy}
-            className="mt-4 text-sm font-semibold text-[var(--violet)]"
-          >
-            Check again
-          </button>
+          {request === "sent" ? null : (
+            <button
+              type="button"
+              onClick={onRefresh}
+              disabled={busy}
+              className="mt-4 min-h-11 text-sm font-semibold text-[var(--violet)]"
+            >
+              Check approval status
+            </button>
+          )}
         </>
       ) : (
         <>
@@ -184,6 +263,7 @@ export function EligibilityFlow({
             className="mt-4 text-[1.0625rem] leading-relaxed"
             style={{ color: "var(--foreground-muted)" }}
           >
+            {status === "expired" ? "Your last age check expired. Enter it again to continue. " : ""}
             Halo uses your birth month and year to check eligibility. Day of
             birth is not collected.
           </p>

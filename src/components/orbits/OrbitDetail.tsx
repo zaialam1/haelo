@@ -67,7 +67,7 @@ export function OrbitDetail({
             className="text-[0.75rem] font-medium uppercase tracking-[0.14em]"
             style={{ color: "var(--foreground-muted)" }}
           >
-            {planetLabel} scenario
+            Guided scenario · {planetLabel}
           </p>
           <h1
             className="mt-1.5 font-[family-name:var(--font-display)] text-3xl font-semibold tracking-tight sm:text-5xl"
@@ -81,6 +81,11 @@ export function OrbitDetail({
           >
             {orbit.shortDescription}
           </p>
+          {status === "not_started" ? (
+            <p className="mt-2 text-[0.8125rem] font-medium" style={{ color: "var(--foreground)" }}>
+              {questions.length} connected questions
+            </p>
+          ) : null}
           {status === "completed" ? (
             <p
               className="mt-2 text-[0.6875rem] font-medium uppercase tracking-[0.12em]"

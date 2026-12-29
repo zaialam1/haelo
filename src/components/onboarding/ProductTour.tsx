@@ -1,256 +1,269 @@
 "use client";
 
-import { useRouter } from "next/navigation";
-import {
-  useEffect,
-  useLayoutEffect,
-  useRef,
-  useState,
-  useSyncExternalStore,
-} from "react";
-import { completeProductTourAction } from "@/lib/preferences/actions";
+import { usePathname, useRouter } from "next/navigation";
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { trackEvent } from "@/lib/analytics/track";
+import { getVoicePlanetById, VOICE_PLANETS } from "@/lib/home/voicePlanets";
 import {
   clearTourSession,
-  PRODUCT_TOUR_STEPS,
-  readTourStepIndex,
+  parseTourState,
+  readTourSnapshot,
+  readTourState,
   startTourSession,
-  subscribeTourStep,
-  writeTourStepIndex,
+  subscribeTour,
+  tourCoveredMilestones,
+  tourRoute,
+  tourSteps,
+  writeTourState,
+  type ProductTourState,
 } from "@/lib/onboarding/productTour";
+import { completeProductTourAction } from "@/lib/preferences/actions";
 
-type SpotlightRect = {
-  /** The highlight this was measured for */
-  target: string;
-  top: number;
-  left: number;
-  width: number;
-  height: number;
-};
+const FOCUS =
+  "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--violet)]";
 
-type ProductTourProps = {
-  /** Server says this user should auto-start (new account, never finished tour). */
-  autoStart?: boolean;
-};
+function highlightFor(state: ProductTourState): string | null {
+  if (state.step === "planet") return state.planet ? `planet-${state.planet}` : null;
+  if (state.step === "practice") return "planet-question";
+  if (state.step === "scenarios") return "planet-scenarios-heading";
+  if (state.step === "journey") return "nav-journey";
+  return null;
+}
 
-export function ProductTour({ autoStart = false }: ProductTourProps) {
+export function ProductTour({ autoStart = false }: { autoStart?: boolean }) {
   const router = useRouter();
-  const stepIndex = useSyncExternalStore(
-    subscribeTourStep,
-    readTourStepIndex,
-    () => null,
-  );
-  const [measured, setMeasured] = useState<SpotlightRect | null>(null);
+  const pathname = usePathname();
+  const raw = useSyncExternalStore(subscribeTour, readTourSnapshot, () => null);
+  const state = useMemo(() => parseTourState(raw), [raw]);
+  const [triedNewQuestion, setTriedNewQuestion] = useState(false);
   const finishing = useRef(false);
   const cardRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (!autoStart || readTourStepIndex() != null) return;
-    startTourSession(0);
+    if (!autoStart || readTourState() || finishing.current) return;
+    startTourSession(false);
     trackEvent("onboarding_started");
   }, [autoStart]);
 
-  const step = stepIndex != null ? PRODUCT_TOUR_STEPS[stepIndex] : null;
+  const route = state ? tourRoute(state) : null;
+  const onRoute = route === pathname;
+  const step = state?.step;
+  const highlight = state ? highlightFor(state) : null;
 
-  const spotlight =
-    step?.highlight && measured?.target === step.highlight ? measured : null;
+  useEffect(() => {
+    if (route && !onRoute) router.push(route);
+  }, [route, onRoute, router]);
 
-  useLayoutEffect(() => {
-    if (stepIndex == null || !step) return;
-    // Ensure we're on the right route for this step
-    const path = window.location.pathname;
-    if (path !== step.route && !path.startsWith(`${step.route}/`)) {
-      router.push(step.route);
-      return;
-    }
-    cardRef.current?.focus();
-
-    const target = step.highlight;
-    const el = target
-      ? document.querySelector<HTMLElement>(`[data-tour="${target}"]`)
-      : null;
-    if (!target || !el) return;
-
-    const reveal = () =>
-      el.scrollIntoView({
-        block: "nearest",
-        inline: "nearest",
-        behavior: "smooth",
-      });
-    const measure = () => {
-      const rect = el.getBoundingClientRect();
-      const pad = 10;
-      setMeasured({
-        target,
-        top: Math.max(8, rect.top - pad),
-        left: Math.max(8, rect.left - pad),
-        width: Math.min(window.innerWidth - 16, rect.width + pad * 2),
-        height: Math.min(window.innerHeight - 16, rect.height + pad * 2),
-      });
-    };
-    const onResize = () => {
-      measure();
-      reveal();
-    };
-    // Reports once straight away, before paint, then whenever the target resizes.
-    const observer = new ResizeObserver(measure);
-    observer.observe(el);
-    reveal();
-    window.addEventListener("resize", onResize);
+  useEffect(() => {
+    if (!step || !onRoute) return;
+    cardRef.current?.focus({ preventScroll: true });
+    document.body.dataset.tourStep = step;
     return () => {
-      observer.disconnect();
-      window.removeEventListener("resize", onResize);
+      delete document.body.dataset.tourStep;
     };
-  }, [stepIndex, step, router]);
+  }, [step, onRoute]);
 
-  async function finishTour() {
-    if (finishing.current) return;
+  useEffect(() => {
+    if (!highlight || !onRoute) return;
+    const el = document.querySelector<HTMLElement>(`[data-tour="${highlight}"]`);
+    if (!el) return;
+    el.dataset.tourActive = "true";
+    if (step === "practice" || step === "scenarios") {
+      const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      el.scrollIntoView({ block: "start", behavior: reduce ? "auto" : "smooth" });
+    }
+    return () => {
+      delete el.dataset.tourActive;
+    };
+  }, [highlight, onRoute, step]);
+
+  function finish(completed: boolean, navigating = false) {
+    if (finishing.current || !state) return;
     finishing.current = true;
+    const covered = completed ? tourCoveredMilestones(state.extended) : [];
     clearTourSession();
-    await completeProductTourAction().catch(() => {});
     trackEvent("onboarding_milestone_reached");
-    router.refresh();
+    void completeProductTourAction(covered)
+      .catch(() => {})
+      .finally(() => {
+        if (!navigating) router.refresh();
+      });
   }
 
-  function goToStep(nextIndex: number) {
-    const next = PRODUCT_TOUR_STEPS[nextIndex];
+  // Let people use the real controls on the page while the tour is open.
+  useEffect(() => {
+    if (!state || !onRoute) return;
+    const onClick = (event: MouseEvent) => {
+      const target = event.target instanceof Element ? event.target : null;
+      if (!target) return;
+      if (state.step === "planet") {
+        const orb = target.closest<HTMLElement>('[data-tour^="planet-"]');
+        const planet = getVoicePlanetById(orb?.dataset.tour?.slice(7) ?? "");
+        if (!planet) return;
+        event.preventDefault();
+        event.stopPropagation();
+        writeTourState({ ...state, planet: planet.id });
+      } else if (state.step === "practice") {
+        if (target.closest("[data-tour-refresh]")) setTriedNewQuestion(true);
+        if (target.closest("[data-tour-start]")) finish(true, true);
+      } else if (state.step === "scenarios" && target.closest('a[href^="/orbits/"]')) {
+        finish(true, true);
+      }
+    };
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") finish(false);
+    };
+    document.addEventListener("click", onClick, true);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("click", onClick, true);
+      document.removeEventListener("keydown", onKey);
+    };
+  });
+
+  if (!state || !onRoute) return null;
+
+  const steps = tourSteps(state.extended);
+  const index = steps.indexOf(state.step);
+  const isLast = index === steps.length - 1;
+  const planet = state.planet ? getVoicePlanetById(state.planet) : undefined;
+
+  function go(offset: number) {
+    if (!state) return;
+    const next = steps[index + offset];
     if (!next) {
-      void finishTour();
+      finish(true);
       return;
     }
-    writeTourStepIndex(nextIndex);
-    const path = window.location.pathname;
-    if (path !== next.route && !path.startsWith(`${next.route}/`)) {
-      router.push(next.route);
-    }
+    const nextState = { ...state, step: next };
+    writeTourState(nextState);
+    const nextRoute = tourRoute(nextState);
+    if (nextRoute !== pathname) router.push(nextRoute);
   }
 
-  function onSkip() {
-    void finishTour();
-  }
-
-  function onNext() {
-    if (stepIndex == null) return;
-    if (stepIndex >= PRODUCT_TOUR_STEPS.length - 1) {
-      void finishTour();
-      return;
-    }
-    goToStep(stepIndex + 1);
-  }
-
-  function onBack() {
-    if (stepIndex == null || stepIndex <= 0) return;
-    goToStep(stepIndex - 1);
-  }
-
-  if (stepIndex == null || !step) return null;
-
-  const isLast = stepIndex >= PRODUCT_TOUR_STEPS.length - 1;
-  const progress = `${stepIndex + 1} / ${PRODUCT_TOUR_STEPS.length}`;
+  const copy = {
+    planet: {
+      title: "Pick a planet",
+      body: planet
+        ? `${planet.label}: ${planet.tagline}`
+        : "Each one is a different kind of confidence practice.",
+    },
+    practice: {
+      title: "Try one question",
+      body: triedNewQuestion
+        ? "You can swap questions any time. Tap Start practice when one looks good."
+        : "Tap New question to see another, or Start practice to answer this one.",
+    },
+    scenarios: {
+      title: "Guided scenarios",
+      body: "Six connected questions about one real-life situation. You can stop and pick up later.",
+    },
+    journey: {
+      title: "Your Journey",
+      body: "Every session you finish shows up here as a star. Tap one to hear it again.",
+    },
+  }[state.step];
 
   return (
     <div
-      className="fixed inset-0 z-[80]"
+      ref={cardRef}
+      tabIndex={-1}
       role="dialog"
-      aria-modal="true"
+      aria-modal="false"
       aria-labelledby="product-tour-title"
+      aria-describedby="product-tour-body"
+      className={`fixed inset-x-0 z-[80] mx-auto w-full max-w-md px-3 outline-none ${
+        state.step === "journey"
+          ? "bottom-24"
+          : "bottom-[max(0.75rem,env(safe-area-inset-bottom))] sm:bottom-6"
+      }`}
     >
-      {/* Dim layer with optional spotlight hole via box-shadow */}
-      <div className="absolute inset-0 pointer-events-none" aria-hidden="true">
-        {spotlight ? (
-          <div
-            className="absolute rounded-3xl transition-[top,left,width,height] duration-300 ease-out"
-            style={{
-              top: spotlight.top,
-              left: spotlight.left,
-              width: spotlight.width,
-              height: spotlight.height,
-              boxShadow: "0 0 0 9999px color-mix(in srgb, var(--charcoal) 45%, transparent)",
-              outline: "2px solid color-mix(in srgb, var(--gold) 70%, transparent)",
-            }}
-          />
-        ) : (
-          <div
-            className="absolute inset-0"
-            style={{
-              background:
-                "color-mix(in srgb, var(--charcoal) 40%, transparent)",
-            }}
-          />
-        )}
-      </div>
-
-      {/* Block clicks on the page while tour is open */}
-      <button
-        type="button"
-        className="absolute inset-0 cursor-default"
-        aria-label="Tour overlay"
-        tabIndex={-1}
-      />
-
       <div
-        ref={cardRef}
-        tabIndex={-1}
-        className="pointer-events-auto absolute inset-x-0 bottom-0 z-10 mx-auto w-full max-w-lg px-4 pb-[max(1.25rem,env(safe-area-inset-bottom))] outline-none sm:bottom-6 sm:px-5"
+        className="rounded-3xl border px-5 py-4 shadow-[var(--shadow-soft)]"
+        style={{ background: "var(--surface)", borderColor: "var(--surface-border)" }}
       >
-        <div
-          className="overflow-hidden rounded-xl px-5 py-5 shadow-[var(--shadow-soft)] sm:px-6 sm:py-6"
-          style={{
-            background: "var(--surface)",
-            border: "1px solid var(--surface-border)",
-          }}
-        >
-          <div className="flex items-center justify-between gap-3">
-            <p
-              className="text-[0.6875rem] font-semibold tracking-[0.14em] uppercase"
-              style={{ color: "var(--violet)" }}
-            >
-              Tour · {progress}
-            </p>
-            <button
-              type="button"
-              onClick={onSkip}
-              className="min-h-10 rounded-full px-3 text-sm font-medium transition-opacity hover:opacity-70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--violet)]"
-              style={{ color: "var(--foreground-muted)" }}
-            >
-              Skip
-            </button>
-          </div>
-
-          <h2
-            id="product-tour-title"
-            className="mt-3 font-[family-name:var(--font-fraunces)] text-xl leading-snug sm:text-2xl"
-            style={{
-              fontVariationSettings: '"opsz" 72, "SOFT" 50, "WONK" 1, "wght" 550',
-            }}
-          >
-            {step.title}
-          </h2>
-          <p
-            className="mt-2 text-[0.9375rem] leading-relaxed"
+        <div className="flex items-center justify-between gap-3">
+          <p className="text-xs font-semibold" style={{ color: "var(--violet)" }}>
+            Step {index + 1} of {steps.length}
+          </p>
+          <button
+            type="button"
+            onClick={() => finish(false)}
+            className={`-mr-2 min-h-11 rounded-full px-3 text-sm font-medium hover:opacity-70 ${FOCUS}`}
             style={{ color: "var(--foreground-muted)" }}
           >
-            {step.body}
-          </p>
+            Skip tour
+          </button>
+        </div>
 
-          <div className="mt-6 flex items-center justify-between gap-3">
+        <h2
+          id="product-tour-title"
+          className="font-[family-name:var(--font-fraunces)] text-xl leading-snug"
+          style={{ fontVariationSettings: '"opsz" 72, "SOFT" 50, "WONK" 1, "wght" 550' }}
+        >
+          {copy.title}
+        </h2>
+        <p
+          id="product-tour-body"
+          aria-live="polite"
+          className="mt-1 text-sm leading-relaxed"
+          style={{ color: "var(--foreground-muted)" }}
+        >
+          {copy.body}
+        </p>
+
+        {state.step === "planet" ? (
+          <div role="group" aria-label="Planets" className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
+            {VOICE_PLANETS.map((option) => {
+              const selected = option.id === state.planet;
+              return (
+                <button
+                  key={option.id}
+                  type="button"
+                  aria-pressed={selected}
+                  onClick={() => writeTourState({ ...state, planet: option.id })}
+                  className={`inline-flex min-h-11 items-center justify-center gap-1.5 rounded-full border-2 px-2 text-sm font-semibold ${FOCUS}`}
+                  style={{
+                    borderColor: selected ? "var(--violet)" : "var(--surface-border)",
+                    background: selected
+                      ? "color-mix(in srgb, var(--violet) 14%, var(--surface))"
+                      : "transparent",
+                    color: "var(--foreground)",
+                  }}
+                >
+                  <span className="size-2.5 rounded-full" style={{ background: option.color }} aria-hidden="true" />
+                  {option.label}
+                </button>
+              );
+            })}
+          </div>
+        ) : null}
+
+        <div className="mt-4 flex items-center justify-between gap-3">
+          {index > 0 ? (
             <button
               type="button"
-              onClick={onBack}
-              disabled={stepIndex === 0}
-              className="min-h-11 rounded-full px-4 text-sm font-semibold transition-opacity hover:opacity-80 disabled:cursor-not-allowed disabled:opacity-30 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--violet)]"
+              onClick={() => go(-1)}
+              className={`-ml-3 min-h-11 rounded-full px-3 text-sm font-semibold hover:opacity-80 ${FOCUS}`}
               style={{ color: "var(--violet)" }}
             >
               Back
             </button>
-            <button
-              type="button"
-              onClick={onNext}
-              className="inline-flex min-h-11 min-w-[7.5rem] items-center justify-center rounded-full bg-[var(--violet)] px-6 py-2.5 text-sm font-semibold text-[var(--on-violet)] transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--violet)]"
-            >
-              {isLast ? "Done" : "Next"}
-            </button>
-          </div>
+          ) : (
+            <span />
+          )}
+          <button
+            type="button"
+            disabled={state.step === "planet" && !planet}
+            onClick={() => go(1)}
+            className={`inline-flex min-h-11 items-center justify-center rounded-full bg-[var(--violet)] px-6 text-sm font-semibold text-[var(--on-violet)] hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40 ${FOCUS}`}
+          >
+            {isLast
+              ? "Done"
+              : state.step === "planet" && planet
+                ? `Go to ${planet.label}`
+                : "Next"}
+          </button>
         </div>
       </div>
     </div>

@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { AuthShell } from "@/components/auth/AuthShell";
 import { ProfessionalSignupForm } from "@/components/auth/ProfessionalSignupForm";
-import { getOwnEligibility, readEligibilityCookie } from "@/lib/eligibility/server";
+import { getOwnEligibility } from "@/lib/eligibility/server";
+import { readTicketState } from "@/lib/eligibility/ticket";
 import { createClient } from "@/lib/supabase/server";
 
 export const metadata: Metadata = {
@@ -22,8 +23,8 @@ export default async function ProfessionalSignupPage() {
       redirect("/eligibility?next=/signup/professional");
     }
   } else {
-    const ticket = await readEligibilityCookie();
-    if (!ticket || ticket.ageBand !== "18_plus") {
+    const ticket = await readTicketState();
+    if (ticket.kind !== "active" || !ticket.eligible || ticket.ageBand !== "18_plus") {
       redirect("/eligibility?next=/signup/professional");
     }
   }

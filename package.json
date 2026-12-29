@@ -32,7 +32,8 @@
     "test:notification-clear": "node scripts/verify-notification-clear.mjs",
     "test:celestial": "tsx scripts/test-celestial.ts",
     "test:safety-flag-isolation": "npx tsx scripts/test-safety-flag-isolation.ts",
-    "test:youth-safety": "npx tsx scripts/test-youth-safety.ts"
+    "test:youth-safety": "npx tsx scripts/test-youth-safety.ts",
+    "test:parental-approval": "node --import tsx scripts/test-parental-approval.ts"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.4",

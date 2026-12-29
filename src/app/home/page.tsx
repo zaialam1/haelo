@@ -102,6 +102,7 @@ export default async function HomePage() {
         cosmeticAssignments={cosmeticAssignments}
         stardustBalance={stardustBalance}
         userId={userId}
+        hideExtras={onboarding?.completedSessionCount === 0 && !cosmeticAssignments.some((a) => a.cosmeticKey)}
         waitForReveals={!autoStartProductTour && revealsToShow.length > 0}
       />
       <HomeNavWithRole />

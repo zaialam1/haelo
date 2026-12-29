@@ -39,14 +39,10 @@ export const ONBOARDING_MILESTONES: readonly OnboardingMilestone[] = [
   "professional_discovered",
 ];
 
-/** Milestones covered by the full product tour so one-shot intros don’t double-teach. */
+/** Always recorded when the tour ends. Other intros appear in context later. */
 export const PRODUCT_TOUR_COVERED_MILESTONES: readonly OnboardingMilestone[] = [
   "product_tour_completed",
   "universe_seen",
-  "journey_discovered",
-  "orbits_discovered",
-  "my_voice_introduced",
-  "planet_discovered",
 ];
 
 export type NotificationCategory =

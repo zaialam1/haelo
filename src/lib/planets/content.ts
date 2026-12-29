@@ -51,7 +51,7 @@ export const PLANET_PAGES: Record<VoicePlanetId, PlanetPageContent> = {
       "Become more comfortable communicating your thoughts, ideas, and emotions with clarity and confidence.",
     tryThis:
       "A friend asks what made you smile today. Tell them about one small moment and why it stood out.",
-    sessionCta: "Start Express session",
+    sessionCta: "Start practice",
     sessionHref: "/session/express",
     growth: [],
     growthEmpty:
@@ -69,7 +69,7 @@ export const PLANET_PAGES: Record<VoicePlanetId, PlanetPageContent> = {
       "Develop the confidence to express your opinions, establish boundaries, and speak up for what matters to you.",
     tryThis:
       "A friend borrows your pencil and forgets to return it. What would you say to get it back?",
-    sessionCta: "Start Stand session",
+    sessionCta: "Start practice",
     sessionHref: "/session/stand",
     growth: [],
     growthEmpty:
@@ -87,7 +87,7 @@ export const PLANET_PAGES: Record<VoicePlanetId, PlanetPageContent> = {
       "Build social confidence by exploring how you start conversations, form relationships, and navigate everyday interactions.",
     tryThis:
       "You arrive at a club meeting where you don't know anyone. What might you say to start a conversation with someone nearby?",
-    sessionCta: "Start Connect session",
+    sessionCta: "Start practice",
     sessionHref: "/session/connect",
     growth: [],
     growthEmpty:
@@ -105,7 +105,7 @@ export const PLANET_PAGES: Record<VoicePlanetId, PlanetPageContent> = {
       "Build self-awareness by reflecting on your values, experiences, identity, and aspirations.",
     tryThis:
       "You have an unexpected afternoon free from schoolwork and activities. How would you decide what to do with it?",
-    sessionCta: "Start Explore session",
+    sessionCta: "Start practice",
     sessionHref: "/session/explore",
     growth: [],
     growthEmpty:

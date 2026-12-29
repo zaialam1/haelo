@@ -1,7 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
-import { createPortal } from "react-dom";
+import { useMemo, useState } from "react";
 import { TransitionLink } from "@/components/transitions/TransitionLink";
 import { HaloOrbit } from "@/components/ui/HaloOrbit";
 
@@ -56,41 +55,11 @@ export function PlanetQuestionCard({
   const [text, setText] = useState(initialText);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [mobileCtaSlot, setMobileCtaSlot] = useState<HTMLElement | null>(null);
-
-  useEffect(() => {
-    const media = window.matchMedia("(max-width: 1023px)");
-    const syncSlot = () => {
-      setMobileCtaSlot(
-        media.matches ? document.getElementById("planet-session-cta-slot") : null,
-      );
-    };
-    syncSlot();
-    media.addEventListener("change", syncSlot);
-    return () => media.removeEventListener("change", syncSlot);
-  }, []);
 
   const sessionHref = useMemo(() => {
     if (!promptId) return sessionBaseHref;
     return `${sessionBaseHref}?prompt=${encodeURIComponent(promptId)}`;
   }, [promptId, sessionBaseHref]);
-
-  const sessionButton = (
-    <TransitionLink
-      href={sessionHref}
-      variant="fade"
-      accent={accent}
-      data-sparkle=""
-      className="inline-flex min-h-12 items-center justify-center rounded-full px-8 py-3 text-sm font-semibold tracking-wide transition-transform hover:scale-[1.03] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--gold)] sm:text-base"
-      style={{
-        background: "var(--violet)",
-        color: "var(--on-violet)",
-        boxShadow: `0 8px 28px color-mix(in srgb, var(--violet) 28%, transparent)`,
-      }}
-    >
-      {sessionCta}
-    </TransitionLink>
-  );
 
   async function refreshQuestion() {
     if (busy) return;
@@ -122,82 +91,97 @@ export function PlanetQuestionCard({
 
   return (
     <section
-      className="flex scroll-mt-24 scroll-mb-28 flex-col items-center text-center lg:items-start lg:text-left"
+      data-tour="planet-question"
+      className="mx-auto flex w-full max-w-xl scroll-mt-24 scroll-mb-28 flex-col rounded-[1.75rem] border-2 px-5 py-5 text-left sm:px-7 sm:py-7"
+      style={{
+        borderColor: `color-mix(in srgb, ${accent} 55%, var(--surface-border))`,
+        background: "var(--surface)",
+        boxShadow: `0 14px 40px color-mix(in srgb, ${accent} 20%, transparent)`,
+      }}
       aria-labelledby="try-this-heading"
     >
-      <p
-        className="text-[0.6875rem] font-semibold tracking-[0.16em] uppercase"
-        style={{ color: "var(--violet)" }}
-      >
-        Next question
-      </p>
-      <h2 id="try-this-heading" className="sr-only">
-        Next {planetLabel} question
-      </h2>
-      <div className="mt-4 flex max-w-lg items-start gap-2">
-        <p
-          className="min-w-0 flex-1 font-[family-name:var(--font-fraunces)] text-xl leading-snug sm:text-2xl lg:text-[1.65rem]"
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h2
+          id="try-this-heading"
+          className="inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-xs font-semibold"
           style={{
+            background: `color-mix(in srgb, ${accent} 22%, var(--surface))`,
             color: "var(--foreground)",
-            fontVariationSettings: '"opsz" 72, "SOFT" 35, "WONK" 0, "wght" 500',
           }}
         >
-          &ldquo;{text}&rdquo;
-        </p>
-        <button
-          type="button"
-          onClick={() => void refreshQuestion()}
-          disabled={busy}
-          aria-label="Show another question"
-          className="mt-0.5 inline-flex size-11 shrink-0 items-center justify-center rounded-full transition-opacity hover:opacity-80 disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--violet)]"
-          style={{ color: "var(--foreground-muted)" }}
-        >
-          <svg
-            width="16"
-            height="16"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.8"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            aria-hidden="true"
-          >
-            <path d="M21 12a9 9 0 1 1-2.6-6.3" />
-            <path d="M21 3v6h-6" />
-          </svg>
-        </button>
+          <span className="size-2 rounded-full" style={{ background: accent }} aria-hidden="true" />
+          Practice question
+          <span className="sr-only"> for {planetLabel}</span>
+        </h2>
+        <span className="text-xs font-medium" style={{ color: "var(--foreground-muted)" }}>
+          1 question
+        </span>
       </div>
 
-      {busy ? (
-        <p
-          className="mt-2 inline-flex items-center gap-2 text-sm"
-          style={{ color: "var(--foreground-muted)" }}
-        >
-          <HaloOrbit size={18} />
-          Finding another…
-        </p>
-      ) : null}
+      <p
+        id="try-this-question"
+        aria-live="polite"
+        className={`mt-4 font-[family-name:var(--font-fraunces)] text-xl leading-snug transition-opacity sm:text-2xl ${busy ? "opacity-50" : ""}`}
+        style={{
+          color: "var(--foreground)",
+          fontVariationSettings: '"opsz" 72, "SOFT" 35, "WONK" 0, "wght" 500',
+        }}
+      >
+        &ldquo;{text}&rdquo;
+      </p>
 
       {error ? (
-        <p className="mt-2 text-sm" style={{ color: "var(--rose-deep, #D478A0)" }} role="alert">
+        <p className="mt-3 text-sm font-medium" role="alert">
           {error}
         </p>
       ) : null}
 
-      {mobileCtaSlot ? null : (
-        <div className="planet-session-cta mt-8 flex w-full justify-center lg:justify-start sm:mt-9">
-          {sessionButton}
-        </div>
-      )}
-      {mobileCtaSlot
-        ? createPortal(
-            <div className="planet-session-cta flex w-full justify-center">
-              {sessionButton}
-            </div>,
-            mobileCtaSlot,
-          )
-        : null}
+      <div
+        className="planet-session-cta mt-5 flex flex-col gap-2.5 border-t pt-5 sm:flex-row sm:items-center sm:gap-3"
+        style={{ borderColor: "var(--hairline)" }}
+      >
+        <TransitionLink
+          href={sessionHref}
+          variant="fade"
+          accent={accent}
+          data-sparkle=""
+          data-tour-start=""
+          aria-describedby="try-this-question"
+          className="inline-flex min-h-12 items-center justify-center rounded-full px-8 py-3 text-base font-semibold transition-transform hover:scale-[1.02] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--violet)]"
+          style={{ background: "var(--violet)", color: "var(--on-violet)" }}
+        >
+          {sessionCta}
+        </TransitionLink>
+        <button
+          type="button"
+          data-tour-refresh=""
+          onClick={() => void refreshQuestion()}
+          disabled={busy}
+          aria-busy={busy}
+          className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full border px-5 py-3 text-sm font-semibold transition-opacity hover:opacity-80 disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--violet)]"
+          style={{ color: "var(--foreground)", borderColor: "var(--surface-border)" }}
+        >
+          {busy ? (
+            <HaloOrbit size={16} />
+          ) : (
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.8"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M21 12a9 9 0 1 1-2.6-6.3" />
+              <path d="M21 3v6h-6" />
+            </svg>
+          )}
+          New question
+        </button>
+      </div>
     </section>
   );
 }

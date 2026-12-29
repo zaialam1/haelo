@@ -1168,36 +1168,15 @@ html.dark .journey-orbit-panel[data-open="true"] {
   --planet-page-bg: var(--universe-map);
 }
 
-/* Keep the start button above the bottom nav while the planet layout is stacked. */
-@media (max-width: 1023px) {
-  .planet-page {
-    display: flex;
-    height: 100dvh;
-    min-height: 100dvh;
-    flex-direction: column;
-    overflow: hidden;
+/* Keep the question and its button together in view on stacked layouts. */
+@media (min-width: 640px) and (max-width: 1023px) {
+  .planet-hero-visual {
+    width: 9rem !important;
+    height: 9rem !important;
   }
 
-  .planet-page-main {
-    position: relative;
-    z-index: 1;
-    flex: 1 1 auto;
-    min-height: 0;
-    overflow-x: hidden;
-    overflow-y: auto;
-    padding-bottom: 1.25rem;
-  }
-
-  .planet-session-cta-slot {
-    position: relative;
-    z-index: 2;
-    flex: none;
-    padding: 0.55rem 1.25rem calc(5.15rem + env(safe-area-inset-bottom, 0px));
-    background: var(--planet-page-bg, var(--universe-map));
-  }
-
-  .planet-session-cta {
-    margin-top: 0;
+  .planet-page-title {
+    margin-top: 1rem;
   }
 }
 
@@ -1211,8 +1190,8 @@ html.dark .journey-orbit-panel[data-open="true"] {
   }
 
   .planet-hero-visual {
-    width: clamp(7.25rem, 30vw, 10rem) !important;
-    height: clamp(7.25rem, 30vw, 10rem) !important;
+    width: clamp(5.5rem, 24vw, 7rem) !important;
+    height: clamp(5.5rem, 24vw, 7rem) !important;
   }
 
   .planet-page-title {
@@ -1230,15 +1209,12 @@ html.dark .journey-orbit-panel[data-open="true"] {
     margin-top: 0.7rem;
   }
 
-  .planet-session-cta-slot {
-    padding-bottom: calc(4.7rem + env(safe-area-inset-bottom, 0px));
-  }
 }
 
 @media (max-width: 639px) and (max-height: 700px) {
   .planet-hero-visual {
-    width: clamp(5.5rem, 22vw, 7rem) !important;
-    height: clamp(5.5rem, 22vw, 7rem) !important;
+    width: clamp(4.5rem, 18vw, 5.5rem) !important;
+    height: clamp(4.5rem, 18vw, 5.5rem) !important;
   }
 
   .planet-page-title {
@@ -2415,4 +2391,29 @@ button:active:not(:disabled):not([aria-disabled="true"]) {
   .halo-skeleton {
     animation: none;
   }
+}
+
+/* Interactive tour: the page stays usable around the tour card. */
+[data-tour-active="true"] {
+  outline: 3px solid var(--gold);
+  outline-offset: 6px;
+  border-radius: 1.75rem;
+}
+body[data-tour-step] .universe-stage {
+  bottom: 19rem;
+}
+body[data-tour-step] .voice-planet-map {
+  --orb-size: min(var(--orb-max), 12dvh, 18vw);
+}
+body[data-tour-step] .voice-planet-tagline {
+  display: none;
+}
+body[data-tour-step] .planet-page-main {
+  padding-bottom: 20rem;
+}
+body[data-tour-step] .home-bottom-nav {
+  visibility: hidden;
+}
+body[data-tour-step="journey"] .home-bottom-nav {
+  visibility: visible;
 }

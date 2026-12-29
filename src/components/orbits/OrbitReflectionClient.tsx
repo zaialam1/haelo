@@ -38,7 +38,7 @@ export function OrbitReflectionClient({
       displayPlanet={orbit.homePlanet}
       prompt={{ id: question.questionKey, text: question.prompt }}
       explanation={question.explanation}
-      eyebrowLabel={PLANET_LABEL[orbit.homePlanet]}
+      eyebrowLabel={`Guided scenario · ${PLANET_LABEL[orbit.homePlanet]}`}
       flow={flow}
       showIntro={showIntro}
       headerSlot={

@@ -1,5 +1,7 @@
 "use client";
 
+import { useSyncExternalStore } from "react";
+import { readTourSnapshot, subscribeTour } from "@/lib/onboarding/productTour";
 import { useEffect, useRef, useState } from "react";
 import { markOnboardingMilestoneAction } from "@/lib/preferences/actions";
 import type { OnboardingMilestone } from "@/lib/preferences/types";
@@ -18,15 +20,16 @@ export function IntroMoment({
   body: string;
 }) {
   const [visible, setVisible] = useState(true);
+  const touring = useSyncExternalStore(subscribeTour, () => readTourSnapshot() != null, () => false);
   const marked = useRef(false);
 
   useEffect(() => {
-    if (marked.current) return;
+    if (marked.current || readTourSnapshot() != null) return;
     marked.current = true;
     void markOnboardingMilestoneAction(milestone).catch(() => {});
-  }, [milestone]);
+  }, [milestone, touring]);
 
-  if (!visible) return null;
+  if (!visible || touring) return null;
 
   return (
     <div

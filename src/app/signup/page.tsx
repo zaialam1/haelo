@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { AuthShell } from "@/components/auth/AuthShell";
 import { SignupForm } from "@/components/auth/SignupForm";
-import { cookieAllowsPractice, getOwnEligibility } from "@/lib/eligibility/server";
+import { getOwnEligibility } from "@/lib/eligibility/server";
+import { ticketAllowsPractice } from "@/lib/eligibility/ticket";
 import { createClient } from "@/lib/supabase/server";
 
 export const metadata: Metadata = {
@@ -20,7 +21,7 @@ export default async function SignupPage() {
     if (!eligibility?.practiceEligible) {
       redirect("/eligibility?next=/signup");
     }
-  } else if (!(await cookieAllowsPractice())) {
+  } else if (!(await ticketAllowsPractice())) {
     redirect("/eligibility?next=/signup");
   }
 

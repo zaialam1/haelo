@@ -1,9 +1,6 @@
 import { cookies } from "next/headers";
 import { createClient } from "@/lib/supabase/server";
-import {
-  isPracticeEligibleStatus,
-  type EligibilityStatus,
-} from "./age";
+import type { EligibilityStatus } from "./age";
 import {
   decodeEligibilityCookie,
   ELIGIBILITY_COOKIE,
@@ -82,9 +79,4 @@ export async function requireRecordingAllowed(): Promise<
 export async function readEligibilityCookie() {
   const store = await cookies();
   return decodeEligibilityCookie(store.get(ELIGIBILITY_COOKIE)?.value);
-}
-
-export async function cookieAllowsPractice(): Promise<boolean> {
-  const payload = await readEligibilityCookie();
-  return Boolean(payload && isPracticeEligibleStatus(payload.status));
 }

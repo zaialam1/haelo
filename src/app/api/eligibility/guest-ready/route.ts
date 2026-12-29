@@ -1,15 +1,8 @@
 import { NextResponse } from "next/server";
-import { cookies } from "next/headers";
-import { isPracticeEligibleStatus } from "@/lib/eligibility/age";
-import {
-  decodeEligibilityCookie,
-  ELIGIBILITY_COOKIE,
-} from "@/lib/eligibility/cookie";
+import { ticketAllowsPractice } from "@/lib/eligibility/ticket";
 
 export async function GET() {
-  const store = await cookies();
-  const payload = decodeEligibilityCookie(store.get(ELIGIBILITY_COOKIE)?.value);
-  if (!payload || !isPracticeEligibleStatus(payload.status)) {
+  if (!(await ticketAllowsPractice())) {
     return NextResponse.json({ ok: false }, { status: 403 });
   }
   return NextResponse.json({ ok: true });

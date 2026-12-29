@@ -36,6 +36,8 @@ type ConversationUniverseProps = {
   userId?: string | null;
   /** A reveal is about to open over the Universe */
   waitForReveals?: boolean;
+  /** Rewards and decorations wait until the first session is done. */
+  hideExtras?: boolean;
 };
 
 export function ConversationUniverse({
@@ -47,6 +49,7 @@ export function ConversationUniverse({
   stardustBalance = 0,
   userId = null,
   waitForReveals = false,
+  hideExtras = false,
 }: ConversationUniverseProps = {}) {
   return (
     <section
@@ -70,6 +73,7 @@ export function ConversationUniverse({
         What would you like to work on today?
       </p>
 
+      {hideExtras ? null : (
       <div className="pointer-events-auto absolute right-3 top-[3.85rem] z-30 flex flex-col items-end gap-1.5 sm:right-6 sm:top-[5.25rem] sm:gap-2">
         <StardustChip balance={stardustBalance} compact />
         <div className="flex gap-1.5 sm:gap-2">
@@ -99,6 +103,7 @@ export function ConversationUniverse({
           </TransitionLink>
         </div>
       </div>
+      )}
 
       {showWeeklyGoal ? (
         <div className="pointer-events-none absolute inset-x-0 bottom-[5.75rem] z-20 flex justify-center sm:bottom-[6.25rem]">

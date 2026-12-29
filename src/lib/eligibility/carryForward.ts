@@ -1,42 +1,6 @@
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
-import { isPracticeEligibleStatus } from "@/lib/eligibility/age";
 import { readEligibilityCookie } from "@/lib/eligibility/server";
-
-type TicketRow = {
-  status: string;
-  expires_at: string;
-  attached_user_id: string | null;
-};
-
-async function loadSignupTicket(): Promise<TicketRow | null> {
-  const ticket = await readEligibilityCookie();
-  if (!ticket?.token) return null;
-
-  const admin = createAdminClient();
-  const { data: digest, error: hashError } = await admin.rpc(
-    "hash_eligibility_token",
-    { token: ticket.token },
-  );
-  if (hashError || typeof digest !== "string" || !digest) return null;
-
-  const { data } = await admin
-    .from("eligibility_tickets")
-    .select("status, expires_at, attached_user_id")
-    .eq("token_hash", digest)
-    .maybeSingle();
-
-  return (data as TicketRow | null) ?? null;
-}
-
-/** Recheck the signup ticket in the database. Cookie status alone is not enough. */
-export async function signupTicketIsEligible(): Promise<boolean> {
-  const row = await loadSignupTicket();
-  if (!row) return false;
-  if (!row.expires_at || Date.parse(row.expires_at) <= Date.now()) return false;
-  if (row.attached_user_id) return false;
-  return isPracticeEligibleStatus(row.status);
-}
 
 export async function bindSignupEligibilityTicket(
   userId: string,

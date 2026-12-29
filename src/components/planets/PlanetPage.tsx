@@ -70,6 +70,9 @@ export async function PlanetPage({ planetId }: PlanetPageProps) {
       !hasSeenMilestone(onboarding.preferences, "planet_discovered"),
   );
 
+  // Keep the first visit about one question. Advanced features come later.
+  const beforeFirstSession = onboarding?.completedSessionCount === 0;
+
   const { planetEvolutionTeaser } = await import("@/lib/gamification/planetGrowth");
   const teaser = planetEvolutionTeaser(planetId, completedCount);
 
@@ -117,12 +120,12 @@ export async function PlanetPage({ planetId }: PlanetPageProps) {
           <IntroMoment
             milestone="planet_discovered"
             title="How planets work"
-            body="Each planet is a different kind of practice. Read the question, then start a session to answer it out loud. It takes a few minutes."
+            body="Each planet is a different kind of practice. Tap Start practice and answer out loud. It takes a few minutes."
           />
         ) : null}
 
         {/* Hero + practice — side by side on desktop */}
-        <div className="grid items-center gap-10 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] lg:gap-14 xl:gap-20">
+        <div className="grid items-center gap-5 sm:gap-8 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] lg:gap-14 xl:gap-20">
           <header className="flex flex-col items-center text-center lg:items-start lg:text-left">
             <PlanetHeroVisual
               planet={planet}
@@ -146,7 +149,7 @@ export async function PlanetPage({ planetId }: PlanetPageProps) {
               {content.shortLine}
             </p>
 
-            {teaser.hint && teaser.remainingToNext != null ? (
+            {!beforeFirstSession && teaser.hint && teaser.remainingToNext != null ? (
               <div
                 className="planet-page-progress mt-5 w-full max-w-[12rem] lg:max-w-[14rem]"
                 aria-live="polite"
@@ -210,6 +213,8 @@ export async function PlanetPage({ planetId }: PlanetPageProps) {
 
         <PlanetScenarioCards planet={planet} items={scenarios} />
 
+        {beforeFirstSession && !hasSessions ? null : (
+        <>
         <div
           className="mx-auto my-12 h-px w-24 sm:my-14 lg:mx-0 lg:w-32"
           style={{
@@ -300,12 +305,9 @@ export async function PlanetPage({ planetId }: PlanetPageProps) {
             </TransitionLink>
           </section>
         </div>
+        </>
+        )}
       </main>
-
-      <div
-        id="planet-session-cta-slot"
-        className="planet-session-cta-slot lg:hidden"
-      />
 
       <HomeBottomNav />
       <LazyProductTour />

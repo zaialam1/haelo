@@ -1,5 +1,6 @@
 "use client";
 
+import { getVoicePlanetById } from "@/lib/home/voicePlanets";
 import { useTransitionPush } from "@/components/transitions/useTransitionPush";
 import {
   RecordingSession,
@@ -25,6 +26,7 @@ export function PlanetRecordingSession({
   return (
     <RecordingSession
       planet={planet}
+      eyebrowLabel={`Practice question · ${getVoicePlanetById(planet)?.label ?? ""}`}
       prompt={prompt}
       firstSession={firstSession}
       showIntro={showIntro}
