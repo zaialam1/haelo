@@ -2,6 +2,7 @@
  * Persist / load My Voice summaries (owner-scoped via RLS).
  */
 
+import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import { parseStoredMyVoiceContent } from "./parse";
 import { MY_VOICE_PROMPT_VERSION } from "./thresholds";
@@ -59,7 +60,7 @@ export async function upsertOwnVoiceSummary(opts: {
   modelVersion: string | null;
   promptVersion?: string;
 }): Promise<UserVoiceSummaryRow | null> {
-  const supabase = await createClient();
+  const supabase = createAdminClient();
   const generatedAt = nowIso();
   const payload = {
     user_id: opts.userId,

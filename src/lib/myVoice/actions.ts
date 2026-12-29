@@ -5,6 +5,7 @@ import { createClient } from "@/lib/supabase/server";
 import { openMyVoiceForUser, regenerateMyVoiceForUser } from "./ensure";
 import { trackMyVoiceEvent } from "./events";
 import type { OpenMyVoiceResult } from "./types";
+import { consumeRateLimit, RATE_LIMIT_MESSAGE } from "@/lib/security/rateLimit";
 
 /**
  * Open My Voice for the current authenticated user only.
@@ -33,6 +34,16 @@ export async function openMyVoiceAction(): Promise<OpenMyVoiceResult> {
     };
   }
 
+  const openAllowed = await consumeRateLimit({
+    bucket: "my_voice",
+    subject: user.id,
+    limit: 20,
+    windowSeconds: 60 * 60,
+  });
+  if (!openAllowed) {
+    return { ok: false, error: "not_eligible", message: RATE_LIMIT_MESSAGE };
+  }
+
   const view = await openMyVoiceForUser({ userId: user.id });
   return { ok: true, view };
 }
@@ -58,6 +69,16 @@ export async function retryMyVoiceAction(): Promise<OpenMyVoiceResult> {
       error: "not_eligible",
       message: eligibility.message,
     };
+  }
+
+  const retryAllowed = await consumeRateLimit({
+    bucket: "my_voice_retry",
+    subject: user.id,
+    limit: 8,
+    windowSeconds: 60 * 60,
+  });
+  if (!retryAllowed) {
+    return { ok: false, error: "not_eligible", message: RATE_LIMIT_MESSAGE };
   }
 
   const view = await regenerateMyVoiceForUser(user.id);

@@ -1,5 +1,6 @@
 import { createClient } from "@/lib/supabase/client";
 import { runGamificationEventAction } from "@/lib/gamification/actions";
+import { ensurePendingOrbitAnalysisAction } from "@/lib/orbits/analysisActions";
 import type {
   AuthenticityChoice,
   SessionReflectionUpdate,
@@ -231,29 +232,7 @@ async function advanceOrbitProgressAfterQuestion(opts: {
     .single();
 
   if (allRequiredDone && updated && !updated.summative_analysis_id) {
-    const { data: analysis } = await opts.supabase
-      .from("orbit_summative_analyses")
-      .insert({
-        user_id: opts.userId,
-        orbit_key: progress.orbit_key,
-        user_orbit_progress_id: opts.progressId,
-        status: "pending",
-        analysis_json: null,
-        practice_prompt: null,
-        version: 1,
-      })
-      .select("id")
-      .single();
-
-    if (analysis) {
-      await opts.supabase
-        .from("user_orbit_progress")
-        .update({
-          summative_analysis_id: analysis.id,
-          updated_at: now,
-        })
-        .eq("id", opts.progressId);
-    }
+    await ensurePendingOrbitAnalysisAction(opts.progressId);
   }
 
   return { justCompleted: Boolean(allRequiredDone) };

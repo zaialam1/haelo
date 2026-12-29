@@ -1,6 +1,7 @@
 import { createClient } from "@/lib/supabase/client";
 import { validateUsername } from "@/lib/profiles/username";
 import { attachSignupEligibilityTicketAction } from "@/lib/eligibility/actions";
+import { assertSignupAllowedAction } from "@/lib/security/signupGate";
 import type { SignUpInput, SignUpResult } from "./types";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -144,6 +145,15 @@ export async function signUp(input: SignUpInput): Promise<SignUpResult> {
       ok: false,
       code: "weak_password",
       message: "Use at least 8 characters.",
+    };
+  }
+
+  const signupAllowed = await assertSignupAllowedAction();
+  if (!signupAllowed) {
+    return {
+      ok: false,
+      code: "unknown",
+      message: "Too many tries. Wait a bit and try again.",
     };
   }
 

@@ -6,6 +6,7 @@ import { processSessionAnalysis } from "@/lib/sessions/processAnalysis";
 import { withSessionProcessLock } from "@/lib/sessions/processLock";
 import { requireRecordingAllowed } from "@/lib/eligibility/server";
 import { createClient } from "@/lib/supabase/server";
+import { consumeRateLimit } from "@/lib/security/rateLimit";
 
 export const maxDuration = 120;
 
@@ -35,6 +36,19 @@ export async function POST(_request: Request, context: RouteContext) {
 
   if (!user) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
+  const processAllowed = await consumeRateLimit({
+    bucket: "session_process",
+    subject: user.id,
+    limit: 30,
+    windowSeconds: 60 * 60,
+  });
+  if (!processAllowed) {
+    return NextResponse.json(
+      { error: "Too many tries. Wait a bit and try again." },
+      { status: 429 },
+    );
   }
 
   const eligibility = await requireRecordingAllowed();

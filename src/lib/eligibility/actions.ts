@@ -12,6 +12,11 @@ import {
 } from "./cookie";
 import { sendParentApprovalEmail, resolvePublicOrigin } from "./email";
 import { readEligibilityCookie } from "./server";
+import {
+  clientIp,
+  consumeRateLimit,
+  RATE_LIMIT_MESSAGE,
+} from "@/lib/security/rateLimit";
 
 export type EligibilityActionResult =
   | {
@@ -48,6 +53,15 @@ export async function submitBirthScreenAction(input: {
 }): Promise<EligibilityActionResult> {
   const month = Number(input.birthMonth);
   const year = Number(input.birthYear);
+  const screenAllowed = await consumeRateLimit({
+    bucket: "eligibility_screen",
+    subject: await clientIp(),
+    limit: 20,
+    windowSeconds: 60 * 60,
+  });
+  if (!screenAllowed) {
+    return { ok: false, message: RATE_LIMIT_MESSAGE };
+  }
   const existingTicket = await readEligibilityCookie();
   if (
     existingTicket?.status === "blocked_under_13" ||
@@ -236,6 +250,15 @@ export async function requestParentPermissionAction(input: {
   const {
     data: { user },
   } = await supabase.auth.getUser();
+  const parentAllowed = await consumeRateLimit({
+    bucket: "parent_email",
+    subject: user?.id || (await clientIp()),
+    limit: 5,
+    windowSeconds: 60 * 60,
+  });
+  if (!parentAllowed) {
+    return { ok: false, message: RATE_LIMIT_MESSAGE };
+  }
 
   const issued = user
     ? await issueParentConsentToken({

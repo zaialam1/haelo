@@ -12,6 +12,7 @@ import { createClient } from "@/lib/supabase/server";
 import { GamificationRevealOverlay } from "@/components/gamification/GamificationRevealOverlay";
 import { getPendingGamificationReveals } from "@/lib/gamification/data";
 import { processGamificationEvent } from "@/lib/gamification/process";
+import { createAdminClient } from "@/lib/supabase/admin";
 
 type PageProps = {
   params: Promise<{ orbitKey: string }>;
@@ -87,7 +88,7 @@ export default async function OrbitCompletePage({ params }: PageProps) {
   }
 
   // Ensure orbit completion reward is unlocked (idempotent).
-  const gamification = await processGamificationEvent(supabase, user.id, {
+  const gamification = await processGamificationEvent(createAdminClient(), user.id, {
     type: "orbit_completed",
     orbitProgressId: progress.id,
   });

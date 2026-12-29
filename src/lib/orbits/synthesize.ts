@@ -1,3 +1,4 @@
+import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import { getOrbitByKey } from "./catalog";
 import { getCanonicalOrbitSessions } from "./runtime";
@@ -48,6 +49,7 @@ export async function ensureOrbitSummativeAnalysis(opts: {
   }
 
   const supabase = await createClient();
+  const admin = createAdminClient();
 
   let analysisId = opts.progress.summative_analysis_id;
   let analysisRow: OrbitSummativeAnalysisRow | null = null;
@@ -74,16 +76,17 @@ export async function ensureOrbitSummativeAnalysis(opts: {
       analysisRow = existing as OrbitSummativeAnalysisRow;
       analysisId = analysisRow.id;
       if (!opts.progress.summative_analysis_id) {
-        await supabase
+        await admin
           .from("user_orbit_progress")
           .update({
             summative_analysis_id: analysisRow.id,
             updated_at: nowIso(),
           })
-          .eq("id", opts.progress.id);
+          .eq("id", opts.progress.id)
+          .eq("user_id", opts.userId);
       }
     } else {
-      const { data: created, error: createError } = await supabase
+      const { data: created, error: createError } = await admin
         .from("orbit_summative_analyses")
         .insert({
           user_id: opts.userId,
@@ -106,13 +109,14 @@ export async function ensureOrbitSummativeAnalysis(opts: {
       }
       analysisRow = created as OrbitSummativeAnalysisRow;
       analysisId = analysisRow.id;
-      await supabase
+      await admin
         .from("user_orbit_progress")
         .update({
           summative_analysis_id: analysisRow.id,
           updated_at: nowIso(),
         })
-        .eq("id", opts.progress.id);
+        .eq("id", opts.progress.id)
+        .eq("user_id", opts.userId);
     }
   }
 
@@ -129,7 +133,7 @@ export async function ensureOrbitSummativeAnalysis(opts: {
   }
 
   // Mark pending before generation (idempotent refresh-safe).
-  await supabase
+  await admin
     .from("orbit_summative_analyses")
     .update({
       status: "pending",
@@ -148,14 +152,15 @@ export async function ensureOrbitSummativeAnalysis(opts: {
     if (canonical.length < 6) {
       const message =
         "All six scenario answers need to be saved before the final analysis.";
-      await supabase
+      await admin
         .from("orbit_summative_analyses")
         .update({
           status: "failed",
           model_metadata: { error: message },
           completed_at: nowIso(),
         })
-        .eq("id", analysisRow.id);
+        .eq("id", analysisRow.id)
+        .eq("user_id", opts.userId);
 
       return {
         status: "failed",
@@ -176,7 +181,7 @@ export async function ensureOrbitSummativeAnalysis(opts: {
       })),
     });
 
-    const { data: updated, error: updateError } = await supabase
+    const { data: updated, error: updateError } = await admin
       .from("orbit_summative_analyses")
       .update({
         status: "ready",
@@ -205,7 +210,7 @@ export async function ensureOrbitSummativeAnalysis(opts: {
         ? e.message
         : "We're having trouble creating your final reflection.";
 
-    await supabase
+    await admin
       .from("orbit_summative_analyses")
       .update({
         status: "failed",

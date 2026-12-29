@@ -7,6 +7,11 @@ import {
 } from "@/lib/auth/passwordResetEmail";
 import { buildPasswordResetRedirectTo } from "@/lib/auth/passwordReset";
 import { createClient } from "@supabase/supabase-js";
+import {
+  clientIp,
+  consumeRateLimit,
+  RATE_LIMIT_MESSAGE,
+} from "@/lib/security/rateLimit";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -22,6 +27,16 @@ export async function requestPasswordResetAction(
   const normalized = email.trim().toLowerCase();
   if (!normalized || !EMAIL_RE.test(normalized)) {
     return { ok: false, message: "Enter a valid email." };
+  }
+
+  const resetAllowed = await consumeRateLimit({
+    bucket: "password_reset",
+    subject: `${await clientIp()}:${normalized}`,
+    limit: 5,
+    windowSeconds: 60 * 60,
+  });
+  if (!resetAllowed) {
+    return { ok: false, message: RATE_LIMIT_MESSAGE };
   }
 
   try {

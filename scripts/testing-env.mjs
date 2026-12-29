@@ -205,4 +205,5 @@ export const TESTING_MIGRATION_ORDER = [
   "20261230_clear_notifications.sql",
   "20261231_universe_customization.sql",
   "20270101_security_hardening.sql",
+  "20270102_abuse_and_reward_locks.sql",
 ];

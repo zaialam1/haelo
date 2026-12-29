@@ -328,7 +328,7 @@ async function main() {
           })
           .eq("id", sessionId),
       );
-      return processGamificationEvent(user, userId, {
+      return processGamificationEvent(admin, userId, {
         type: "session_completed",
         sessionId,
       });
@@ -391,7 +391,7 @@ async function main() {
       cleanIds.push(id);
     }
     for (const sessionId of cleanIds) {
-      await processGamificationEvent(user, userId, {
+      await processGamificationEvent(admin, userId, {
         type: "session_completed",
         sessionId,
       });
@@ -490,7 +490,7 @@ async function main() {
     flagged.push(flaggedScenarioId);
 
     for (const sessionId of flagged) {
-      await processGamificationEvent(user, userId, {
+      await processGamificationEvent(admin, userId, {
         type: "session_completed",
         sessionId,
       });
@@ -575,7 +575,7 @@ async function main() {
           .update({ transcript: flaggedTranscript })
           .eq("session_id", flagged[3]!),
       );
-      await processGamificationEvent(user, userId, {
+      await processGamificationEvent(admin, userId, {
         type: "experiment_completed",
         sessionId: flagged[0]!,
       });
@@ -779,7 +779,7 @@ async function main() {
       });
 
       await check(`${item.name}: history, audio and rewards are kept`, async () => {
-        const again = await processGamificationEvent(user, userId, {
+        const again = await processGamificationEvent(admin, userId, {
           type: "session_completed",
           sessionId: id,
         });

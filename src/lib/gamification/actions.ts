@@ -9,6 +9,7 @@ import {
   GamificationAnalyticsEvents,
   trackGamificationEvent,
 } from "@/lib/gamification/analytics";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 
 const emptyResult: ProcessGamificationResult = {
@@ -33,7 +34,7 @@ export async function runGamificationEventAction(
   if (!user || user.is_anonymous) return emptyResult;
 
   try {
-    return await processGamificationEvent(supabase, user.id, event);
+    return await processGamificationEvent(createAdminClient(), user.id, event);
   } catch (e) {
     console.error("[gamification] process failed:", e);
     return emptyResult;
@@ -133,7 +134,7 @@ export async function markExperimentTriedAction(
     .maybeSingle();
 
   if (data) {
-    await processGamificationEvent(supabase, user.id, {
+    await processGamificationEvent(createAdminClient(), user.id, {
       type: "experiment_completed",
       sessionId,
     });

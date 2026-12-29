@@ -17,6 +17,7 @@ import { ensureOrbitSummativeAnalysis } from "@/lib/orbits/synthesize";
 import type { OrbitSummativeAnalysisContent } from "@/lib/orbits/types";
 import { requirePracticeEligible } from "@/lib/eligibility/server";
 import { createClient } from "@/lib/supabase/server";
+import { consumeRateLimit, RATE_LIMIT_MESSAGE } from "@/lib/security/rateLimit";
 
 export async function beginOrbitAction(formData: FormData) {
   const orbitKey = String(formData.get("orbitKey") ?? "").trim();
@@ -69,6 +70,16 @@ export async function runOrbitSynthesisAction(
     return { ok: false, message: "Log in to continue." };
   }
 
+  const synthesisAllowed = await consumeRateLimit({
+    bucket: "orbit_synthesis",
+    subject: user.id,
+    limit: 12,
+    windowSeconds: 60 * 60,
+  });
+  if (!synthesisAllowed) {
+    return { ok: false, message: RATE_LIMIT_MESSAGE };
+  }
+
   const progress = await getUserOrbitProgress(user.id, orbitKey);
   if (!progress) {
     return { ok: false, message: "Orbit progress not found." };
@@ -112,6 +123,16 @@ export async function searchOrbitsAction(
   } = await supabase.auth.getUser();
 
   if (!user) {
+    return { matches: [], usedFallback: false, emptyReason: "no_match" };
+  }
+
+  const searchAllowed = await consumeRateLimit({
+    bucket: "orbit_search",
+    subject: user.id,
+    limit: 40,
+    windowSeconds: 60 * 60,
+  });
+  if (!searchAllowed) {
     return { matches: [], usedFallback: false, emptyReason: "no_match" };
   }
 
