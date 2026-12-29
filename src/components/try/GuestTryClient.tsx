@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import { HaloCaptcha, captchaEnabledInBrowser } from "@/components/auth/HaloCaptcha";
 import { HaloLogo } from "@/components/branding/HaloLogo";
 import { RecordingSession } from "@/components/recording/RecordingSession";
 import { ThemeIconToggle } from "@/components/theme/ThemeIconToggle";
@@ -43,6 +44,7 @@ export function GuestTryClient({
   const router = useRouter();
   const [phase, setPhase] = useState<Phase>("boot");
   const [error, setError] = useState<string | null>(null);
+  const [captchaToken, setCaptchaToken] = useState("");
   const [prompt, setPrompt] = useState<HaloPrompt | null>(null);
   const [used, setUsed] = useState(sessionsUsed);
   const repeatTracked = useRef(false);
@@ -53,8 +55,12 @@ export function GuestTryClient({
 
     async function boot() {
       try {
+        if (captchaEnabledInBrowser() && !captchaToken) {
+          setPhase("boot");
+          return;
+        }
         if (skipPromptId) setPhase("boot");
-        await ensureGuestSession();
+        await ensureGuestSession(captchaToken);
         if (cancelled) return;
         await attachEligibilityTicketAction();
         if (cancelled) return;
@@ -123,7 +129,7 @@ export function GuestTryClient({
     return () => {
       cancelled = true;
     };
-  }, [router, isRepeatGuest, skipPromptId]);
+  }, [router, isRepeatGuest, skipPromptId, captchaToken]);
 
   function trackSkip() {
     if (!startedTracked.current) {
@@ -151,6 +157,9 @@ export function GuestTryClient({
         >
           Finding a question…
         </p>
+        <div className="mt-6">
+          <HaloCaptcha onToken={setCaptchaToken} />
+        </div>
       </div>
     );
   }

@@ -2,6 +2,7 @@
 
 import { TransitionLink } from "@/components/transitions/TransitionLink";
 import { useOptionalPageTransition } from "@/components/transitions/PageTransitionProvider";
+import { HaloCaptcha } from "@/components/auth/HaloCaptcha";
 import { HaloUsernameField } from "@/components/auth/HaloUsernameField";
 import { useRouter } from "next/navigation";
 import { useCallback, useId, useState } from "react";
@@ -77,6 +78,8 @@ export function SignupForm() {
   const [errors, setErrors] = useState<FieldErrors>({});
   const [submitting, setSubmitting] = useState(false);
   const [checkEmail, setCheckEmail] = useState(false);
+  const [captchaToken, setCaptchaToken] = useState("");
+  const [captchaReset, setCaptchaReset] = useState(0);
 
   const onAvailabilityChange = useCallback(
     (status: UsernameAvailabilityStatus) => {
@@ -185,6 +188,7 @@ export function SignupForm() {
         username: usernameParsed.normalized,
         email: email.trim(),
         password,
+        captchaToken,
       });
 
       if (!result.ok) {
@@ -202,6 +206,7 @@ export function SignupForm() {
           const signedIn = await signIn({
             email: email.trim(),
             password,
+            captchaToken,
           });
           if (!signedIn.ok) {
             if (signedIn.code === "email_not_confirmed") {
@@ -233,6 +238,8 @@ export function SignupForm() {
         } else {
           setErrors({ form: result.message });
         }
+        setCaptchaReset((n) => n + 1);
+        setCaptchaToken("");
         return;
       }
 
@@ -462,6 +469,8 @@ export function SignupForm() {
           </button>
         </div>
       </Field>
+
+      <HaloCaptcha onToken={setCaptchaToken} resetId={captchaReset} />
 
       <button
         type="submit"

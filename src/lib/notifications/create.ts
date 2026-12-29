@@ -3,6 +3,7 @@
  * Connection/recommendation notifications are created by SQL triggers/RPCs.
  */
 
+import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 
 /**
@@ -13,8 +14,13 @@ export async function createMyVoiceUpdatedNotification(
   userId: string,
 ): Promise<void> {
   const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user || user.id !== userId) return;
 
-  const { count } = await supabase
+  const admin = createAdminClient();
+  const { count } = await admin
     .from("notifications")
     .select("id", { count: "exact", head: true })
     .eq("user_id", userId)
@@ -23,7 +29,7 @@ export async function createMyVoiceUpdatedNotification(
 
   if ((count ?? 0) > 0) return;
 
-  const { error } = await supabase.from("notifications").insert({
+  const { error } = await admin.from("notifications").insert({
     user_id: userId,
     type: "my_voice_updated",
     reference_id: null,

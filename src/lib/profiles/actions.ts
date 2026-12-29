@@ -1,7 +1,13 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
+import {
+  clientIp,
+  consumeRateLimit,
+  RATE_LIMIT_MESSAGE,
+} from "@/lib/security/rateLimit";
 import { validateUsername } from "./username";
 
 export type ClaimUsernameResult =
@@ -25,6 +31,7 @@ export type CheckUsernameResult = {
     | "reserved"
     | "taken"
     | "unauthenticated"
+    | "rate_limited"
     | "error";
   message?: string;
 };
@@ -84,8 +91,18 @@ export async function checkUsernameAvailabilityAction(
     return { status: "invalid", message: local.message };
   }
 
-  const supabase = await createClient();
-  const { data, error } = await supabase.rpc("check_username_availability", {
+  const allowed = await consumeRateLimit({
+    bucket: "username_check",
+    subject: await clientIp(),
+    limit: 40,
+    windowSeconds: 10 * 60,
+  });
+  if (!allowed) {
+    return { status: "rate_limited", message: RATE_LIMIT_MESSAGE };
+  }
+
+  const admin = createAdminClient();
+  const { data, error } = await admin.rpc("check_username_availability", {
     raw_username: local.normalized,
   });
 

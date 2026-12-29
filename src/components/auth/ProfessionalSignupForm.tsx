@@ -2,6 +2,7 @@
 
 import { TransitionLink } from "@/components/transitions/TransitionLink";
 import { useOptionalPageTransition } from "@/components/transitions/PageTransitionProvider";
+import { HaloCaptcha } from "@/components/auth/HaloCaptcha";
 import { HaloUsernameField } from "@/components/auth/HaloUsernameField";
 import { useRouter } from "next/navigation";
 import { useCallback, useId, useState } from "react";
@@ -14,6 +15,7 @@ import {
 import { validateUsername } from "@/lib/profiles/username";
 import type { UsernameAvailabilityStatus } from "@/lib/profiles/username";
 import { signIn } from "@/lib/auth/signin";
+import { professionalSignUpAction } from "@/lib/auth/signupActions";
 
 type FieldErrors = {
   email?: string;
@@ -57,6 +59,8 @@ export function ProfessionalSignupForm() {
   const [errors, setErrors] = useState<FieldErrors>({});
   const [submitting, setSubmitting] = useState(false);
   const [checkEmail, setCheckEmail] = useState(false);
+  const [captchaToken, setCaptchaToken] = useState("");
+  const [captchaReset, setCaptchaReset] = useState(0);
 
   const onAvailabilityChange = useCallback(
     (status: UsernameAvailabilityStatus) => {
@@ -119,39 +123,24 @@ export function ProfessionalSignupForm() {
 
     try {
       const supabase = createClient();
-      let session = null as Awaited<
-        ReturnType<typeof supabase.auth.signUp>
-      >["data"]["session"];
-
-      const { data, error } = await supabase.auth.signUp({
+      const created = await professionalSignUpAction({
         email: email.trim().toLowerCase(),
         password,
-        options: {
-          data: {
-            first_name: displayName.trim().split(/\s+/)[0] ?? displayName.trim(),
-            halo_username: usernameParsed.normalized,
-            professional_signup: true,
-            professional_display_name: displayName.trim(),
-            professional_type: professionalType,
-            professional_organization: organizationName.trim() || null,
-          },
-          emailRedirectTo:
-            typeof window !== "undefined"
-              ? `${window.location.origin}/auth/callback?next=/home`
-              : undefined,
-        },
+        displayName: displayName.trim(),
+        professionalType,
+        organizationName: organizationName.trim() || undefined,
+        username: usernameParsed.normalized,
+        captchaToken,
       });
 
-      const emailTaken =
-        Boolean(error) &&
-        (error!.message.toLowerCase().includes("already") ||
-          error!.message.toLowerCase().includes("registered"));
+      const emailTaken = !created.ok && created.code === "email_taken";
 
       if (emailTaken) {
         // Auth user often already exists from a previous partial signup attempt.
         const signedIn = await signIn({
           email: email.trim(),
           password,
+          captchaToken,
         });
         if (!signedIn.ok) {
           if (signedIn.code === "email_not_confirmed") {
@@ -162,26 +151,32 @@ export function ProfessionalSignupForm() {
             form:
               "There’s already an account with this email. Use Professional login to finish setting up.",
           });
+          setCaptchaReset((n) => n + 1);
+          setCaptchaToken("");
           return;
         }
-        const { data: sessionData } = await supabase.auth.getSession();
-        session = sessionData.session;
-      } else if (error) {
-        const lower = error.message.toLowerCase();
+      } else if (!created.ok) {
+        const lower = created.message.toLowerCase();
         if (lower.includes("password")) {
           setErrors({
             password: "Use a stronger password (at least 8 characters).",
           });
         } else {
           setErrors({
-            form: error.message || "Something went wrong. Try again.",
+            form: created.message || "Something went wrong. Try again.",
           });
         }
+        setCaptchaReset((n) => n + 1);
+        setCaptchaToken("");
         return;
-      } else {
-        session = data.session;
+      } else if (created.needsEmailConfirmation) {
+        setCheckEmail(true);
+        return;
       }
 
+      const {
+        data: { session },
+      } = await supabase.auth.getSession();
       if (!session) {
         setCheckEmail(true);
         return;
@@ -462,6 +457,8 @@ export function ProfessionalSignupForm() {
           </p>
         ) : null}
       </div>
+
+      <HaloCaptcha onToken={setCaptchaToken} resetId={captchaReset} />
 
       <button
         type="submit"

@@ -212,7 +212,19 @@ async function main() {
        where id = $1`,
       [userId, `flagt${String(stamp).slice(-7)}`],
     );
-    const signIn = await user.auth.signInWithPassword({ email, password });
+    // Password sign-in is blocked when Auth CAPTCHA is on. Admin magic-link
+    // verification creates the same user session without a CAPTCHA token.
+    const link = await admin.auth.admin.generateLink({
+      type: "magiclink",
+      email,
+    });
+    if (link.error) throw link.error;
+    const hashed = link.data.properties?.hashed_token;
+    if (!hashed) throw new Error("Missing magic-link token for test sign-in.");
+    const signIn = await user.auth.verifyOtp({
+      type: "magiclink",
+      token_hash: hashed,
+    });
     if (signIn.error) throw signIn.error;
 
     // --- Fixtures -----------------------------------------------------------

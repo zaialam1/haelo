@@ -9,6 +9,7 @@ export type SignUpInput = {
   firstName: string;
   /** Halo username (without @); claimed after signup when a session exists */
   username: string;
+  captchaToken?: string;
 };
 
 export type SignUpErrorCode =
@@ -33,6 +34,7 @@ export type SignUpResult =
 export type SignInInput = {
   email: string;
   password: string;
+  captchaToken?: string;
 };
 
 export type SignInErrorCode =

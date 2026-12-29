@@ -8,6 +8,7 @@ import { createClient } from "@/lib/supabase/client";
 import { finishProfessionalSignupClient } from "@/lib/professional/finishSignupClient";
 import type { ProfessionalType } from "@/lib/professional/types";
 import { resolvePostAuthPathAction } from "@/lib/auth/postAuth";
+import { HaloCaptcha } from "@/components/auth/HaloCaptcha";
 import { signIn } from "@/lib/auth/signin";
 
 type FieldErrors = {
@@ -39,6 +40,8 @@ export function ProfessionalLoginForm() {
   const [errors, setErrors] = useState<FieldErrors>({});
   const [submitting, setSubmitting] = useState(false);
   const [personalAccount, setPersonalAccount] = useState(false);
+  const [captchaToken, setCaptchaToken] = useState("");
+  const [captchaReset, setCaptchaReset] = useState(0);
 
   const emailId = `${formId}-email`;
   const passwordId = `${formId}-password`;
@@ -115,10 +118,13 @@ export function ProfessionalLoginForm() {
       const result = await signIn({
         email: email.trim(),
         password,
+        captchaToken,
       });
 
       if (!result.ok) {
         setErrors({ form: result.message });
+        setCaptchaReset((n) => n + 1);
+        setCaptchaToken("");
         return;
       }
 
@@ -276,6 +282,8 @@ export function ProfessionalLoginForm() {
           </p>
         ) : null}
       </div>
+
+      <HaloCaptcha onToken={setCaptchaToken} resetId={captchaReset} />
 
       <button
         type="submit"

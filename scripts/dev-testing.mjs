@@ -70,6 +70,9 @@ async function main() {
     HALO_ADMIN_EMAILS: testing.HALO_ADMIN_EMAILS || "",
     HALO_OWNER_EMAIL: testing.HALO_OWNER_EMAIL || "",
     ELIGIBILITY_COOKIE_SECRET: testing.ELIGIBILITY_COOKIE_SECRET || "",
+    NEXT_PUBLIC_TURNSTILE_SITE_KEY: testing.NEXT_PUBLIC_TURNSTILE_SITE_KEY || "",
+    TURNSTILE_SECRET_KEY: testing.TURNSTILE_SECRET_KEY || "",
+    HALO_SUPABASE_CAPTCHA: testing.HALO_SUPABASE_CAPTCHA || "",
   };
 
   // Never inject an empty OPENAI_API_KEY. Prefer a testing-file key, then the

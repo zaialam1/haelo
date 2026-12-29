@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useId, useState } from "react";
+import { HaloCaptcha } from "@/components/auth/HaloCaptcha";
 import { requestPasswordResetAction } from "@/lib/auth/passwordResetActions";
 
 type FieldErrors = {
@@ -27,6 +28,8 @@ export function ForgotPasswordForm() {
   const [errors, setErrors] = useState<FieldErrors>({});
   const [submitting, setSubmitting] = useState(false);
   const [sent, setSent] = useState(false);
+  const [captchaToken, setCaptchaToken] = useState("");
+  const [captchaReset, setCaptchaReset] = useState(0);
 
   async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -44,9 +47,12 @@ export function ForgotPasswordForm() {
       const result = await requestPasswordResetAction(
         email,
         window.location.origin,
+        captchaToken,
       );
       if (!result.ok) {
         setErrors({ form: result.message });
+        setCaptchaReset((n) => n + 1);
+        setCaptchaToken("");
         return;
       }
       setSent(true);
@@ -148,6 +154,8 @@ export function ForgotPasswordForm() {
           </p>
         ) : null}
       </div>
+
+      <HaloCaptcha onToken={setCaptchaToken} resetId={captchaReset} />
 
       <button
         type="submit"

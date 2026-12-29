@@ -386,8 +386,7 @@ async function createNotification(
     reference_id: referenceId,
   });
   if (error) {
-    // Notifications may reject client inserts depending on RLS —
-    // soft-fail; reveals still surface in Universe.
+    // Soft-fail; reveals still surface in Universe.
     console.warn("[gamification] notification insert:", error.message);
   }
 }

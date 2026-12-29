@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
 import { HaloLogo } from "@/components/branding/HaloLogo";
-import { approveParentTokenAction } from "@/lib/eligibility/actions";
+import {
+  approveParentTokenAction,
+  inspectParentTokenAction,
+} from "@/lib/eligibility/actions";
 
 export const metadata: Metadata = {
   title: "Permission | Halo",
@@ -41,6 +44,29 @@ export default async function EligibilityApprovePage({ searchParams }: PageProps
       <ApproveShell
         title="Couldn’t save permission"
         body="This permission link is not valid."
+      />
+    );
+  }
+
+  const inspection = await inspectParentTokenAction(trimmed);
+  if (!inspection.ok) {
+    return (
+      <ApproveShell
+        title="Couldn’t save permission"
+        body={
+          inspection.error === "expired"
+            ? "This permission link has expired."
+            : "This permission link is not valid."
+        }
+      />
+    );
+  }
+
+  if (inspection.alreadyApproved) {
+    return (
+      <ApproveShell
+        title="Permission saved"
+        body="You can close this page. The young person can tap Check again on their device."
       />
     );
   }

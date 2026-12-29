@@ -7,6 +7,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useId, useState } from "react";
 import { resolvePostAuthPathAction } from "@/lib/auth/postAuth";
 import { safeNextPath } from "@/lib/auth/paths";
+import { HaloCaptcha } from "@/components/auth/HaloCaptcha";
 import { signIn } from "@/lib/auth/signin";
 import { createClient } from "@/lib/supabase/client";
 
@@ -67,6 +68,8 @@ export function LoginForm() {
   const [showPassword, setShowPassword] = useState(false);
   const [errors, setErrors] = useState<FieldErrors>({});
   const [submitting, setSubmitting] = useState(false);
+  const [captchaToken, setCaptchaToken] = useState("");
+  const [captchaReset, setCaptchaReset] = useState(0);
 
   const emailId = `${formId}-email`;
   const passwordId = `${formId}-password`;
@@ -97,6 +100,7 @@ export function LoginForm() {
       const result = await signIn({
         email: email.trim(),
         password,
+        captchaToken,
       });
 
       if (!result.ok) {
@@ -107,6 +111,8 @@ export function LoginForm() {
         } else {
           setErrors({ form: result.message });
         }
+        setCaptchaReset((n) => n + 1);
+        setCaptchaToken("");
         return;
       }
 
@@ -240,6 +246,8 @@ export function LoginForm() {
           </p>
         ) : null}
       </div>
+
+      <HaloCaptcha onToken={setCaptchaToken} resetId={captchaReset} />
 
       <button
         type="submit"

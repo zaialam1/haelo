@@ -16,6 +16,10 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   distDir: process.env.HALO_NEXT_DIST_DIR || ".next",
   serverExternalPackages: ["ffmpeg-static"],
+  logging: {
+    // Avoid writing passwords and CAPTCHA tokens from auth actions to the terminal.
+    serverFunctions: false,
+  },
   async headers() {
     return [
       {

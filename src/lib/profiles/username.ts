@@ -84,6 +84,7 @@ export type UsernameAvailabilityStatus =
   | "reserved"
   | "taken"
   | "unauthenticated"
+  | "rate_limited"
   | "error";
 
 export function availabilityMessage(
@@ -103,6 +104,8 @@ export function availabilityMessage(
       return null;
     case "checking":
       return "Checking…";
+    case "rate_limited":
+      return "Too many tries. Wait a bit and try again.";
     default:
       return null;
   }

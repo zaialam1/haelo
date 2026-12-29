@@ -1,9 +1,5 @@
 import { createClient } from "@/lib/supabase/client";
-import {
-  buildPasswordResetRedirectTo,
-  mapPasswordResetRequestError,
-  mapPasswordUpdateError,
-} from "@/lib/auth/passwordReset";
+import { mapPasswordUpdateError } from "@/lib/auth/passwordReset";
 import type {
   AccountProfile,
   ResetPasswordResult,
@@ -73,21 +69,10 @@ export async function requestPasswordReset(
     return { ok: false, message: "Couldn’t send a reset email. Try again." };
   }
 
-  const supabase = createClient();
-  const redirectTo = buildPasswordResetRedirectTo(window.location.origin);
-
-  const { error } = await supabase.auth.resetPasswordForEmail(normalized, {
-    redirectTo,
-  });
-
-  if (error) {
-    return {
-      ok: false,
-      message: mapPasswordResetRequestError(error.message || ""),
-    };
-  }
-
-  return { ok: true };
+  const { requestPasswordResetAction } = await import(
+    "@/lib/auth/passwordResetActions"
+  );
+  return requestPasswordResetAction(normalized, window.location.origin);
 }
 
 export async function updatePassword(

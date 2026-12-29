@@ -338,6 +338,36 @@ export async function refreshEligibilityStatusAction(): Promise<EligibilityActio
   };
 }
 
+export async function inspectParentTokenAction(
+  token: string,
+): Promise<{ ok: true; alreadyApproved?: boolean } | { ok: false; error: "expired" | "invalid" }> {
+  const inspectAllowed = await consumeRateLimit({
+    bucket: "parent_inspect",
+    subject: await clientIp(),
+    limit: 20,
+    windowSeconds: 60 * 60,
+  });
+  if (!inspectAllowed) {
+    return { ok: false, error: "invalid" };
+  }
+
+  const anon = publicClient();
+  const { data, error } = await anon.rpc("inspect_eligibility_parent_token", {
+    p_parent_token: token,
+  });
+  if (error) {
+    return { ok: false, error: "invalid" };
+  }
+  const payload = data as { ok?: boolean; error?: string; already_approved?: boolean } | null;
+  if (!payload?.ok) {
+    if (payload?.error === "expired") {
+      return { ok: false, error: "expired" };
+    }
+    return { ok: false, error: "invalid" };
+  }
+  return { ok: true, alreadyApproved: Boolean(payload.already_approved) };
+}
+
 export async function approveParentTokenAction(
   token: string,
 ): Promise<{ ok: true } | { ok: false; message: string }> {

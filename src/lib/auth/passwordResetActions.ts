@@ -12,6 +12,12 @@ import {
   consumeRateLimit,
   RATE_LIMIT_MESSAGE,
 } from "@/lib/security/rateLimit";
+import {
+  CAPTCHA_REQUIRED_MESSAGE,
+  captchaRequired,
+  captchaTokenAccepted,
+  supabaseAuthCaptchaEnabled,
+} from "@/lib/security/captcha";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -23,10 +29,25 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 export async function requestPasswordResetAction(
   email: string,
   clientOrigin?: string | null,
+  captchaToken?: string | null,
 ): Promise<ResetPasswordResult> {
   const normalized = email.trim().toLowerCase();
   if (!normalized || !EMAIL_RE.test(normalized)) {
     return { ok: false, message: "Enter a valid email." };
+  }
+
+  const usingResend = Boolean(process.env.RESEND_API_KEY?.trim());
+  if (captchaRequired()) {
+    // Resend never reaches Supabase Auth, so Halo must consume the token.
+    // The Auth mailer fallback lets Supabase consume it when dashboard CAPTCHA is on.
+    const check =
+      usingResend || !(await supabaseAuthCaptchaEnabled())
+        ? "verify"
+        : "present";
+    const passed = await captchaTokenAccepted(captchaToken, check);
+    if (!passed) {
+      return { ok: false, message: CAPTCHA_REQUIRED_MESSAGE };
+    }
   }
 
   const resetAllowed = await consumeRateLimit({
@@ -72,6 +93,7 @@ export async function requestPasswordResetAction(
     const supabase = createClient(url, anon);
     const { error } = await supabase.auth.resetPasswordForEmail(normalized, {
       redirectTo: buildPasswordResetRedirectTo(origin),
+      captchaToken: captchaToken?.trim() || undefined,
     });
     if (error) {
       console.error("[password-reset] supabase mailer failed", {
