@@ -207,4 +207,5 @@ export const TESTING_MIGRATION_ORDER = [
   "20270101_security_hardening.sql",
   "20270102_abuse_and_reward_locks.sql",
   "20270103_signup_csp_permissions.sql",
+  "20270104_signup_eligibility_carryforward.sql",
 ];

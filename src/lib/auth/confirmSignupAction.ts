@@ -3,6 +3,7 @@
 import { type EmailOtpType } from "@supabase/supabase-js";
 import { redirect } from "next/navigation";
 import { safeNextPath } from "@/lib/auth/paths";
+import { carryForwardSignupEligibility } from "@/lib/eligibility/carryForward";
 import { createClient } from "@/lib/supabase/server";
 
 const SIGNUP_OTP_TYPES = new Set<EmailOtpType>([
@@ -36,6 +37,7 @@ export async function confirmSignupAction(formData: FormData): Promise<void> {
   if (token_hash && SIGNUP_OTP_TYPES.has(type)) {
     const { error } = await supabase.auth.verifyOtp({ type, token_hash });
     if (!error) {
+      await carryForwardSignupEligibility();
       redirect(`/auth/confirmed?next=${encodeURIComponent(next)}`);
     }
   }
@@ -44,6 +46,7 @@ export async function confirmSignupAction(formData: FormData): Promise<void> {
     data: { user },
   } = await supabase.auth.getUser();
   if (isConfirmedUser(user)) {
+    await carryForwardSignupEligibility();
     redirect(`/auth/confirmed?next=${encodeURIComponent(next)}`);
   }
 

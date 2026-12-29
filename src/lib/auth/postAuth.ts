@@ -1,6 +1,7 @@
 "use server";
 
 import { claimPendingUsernameFromMetadataAction } from "@/lib/profiles/actions";
+import { carryForwardSignupEligibility } from "@/lib/eligibility/carryForward";
 import { getOwnProfile } from "@/lib/profiles/data";
 import { safeNextPath } from "@/lib/auth/paths";
 import {
@@ -18,6 +19,7 @@ export async function resolvePostAuthPathAction(
   fallback = "/home",
 ): Promise<string> {
   await claimPendingUsernameFromMetadataAction();
+  await carryForwardSignupEligibility();
 
   const next = safeNextPath(requestedNext, fallback);
   if (isPasswordRecoveryNext(next)) {

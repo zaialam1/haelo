@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { EligibilityFlow } from "@/components/eligibility/EligibilityFlow";
 import { attachEligibilityTicketAction } from "@/lib/eligibility/actions";
+import { carryForwardSignupEligibility } from "@/lib/eligibility/carryForward";
 import { getOwnEligibility, readEligibilityCookie } from "@/lib/eligibility/server";
 import { safeNextPath } from "@/lib/auth/paths";
 import { createClient } from "@/lib/supabase/server";
@@ -30,6 +31,8 @@ export default async function EligibilityPage({ searchParams }: PageProps) {
     const ticket = await readEligibilityCookie();
     if (ticket?.token && user.is_anonymous) {
       await attachEligibilityTicketAction();
+    } else if (!user.is_anonymous) {
+      await carryForwardSignupEligibility();
     }
     const eligibility = await getOwnEligibility();
     if (eligibility?.practiceEligible) {

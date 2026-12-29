@@ -4,6 +4,10 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import { validateUsername } from "@/lib/profiles/username";
 import { attachSignupEligibilityTicketAction } from "@/lib/eligibility/actions";
+import {
+  bindSignupEligibilityTicket,
+  signupTicketIsEligible,
+} from "@/lib/eligibility/carryForward";
 import { cookieAllowsPractice, readEligibilityCookie } from "@/lib/eligibility/server";
 import { isPracticeEligibleStatus } from "@/lib/eligibility/age";
 import { assertAuthAttemptAllowed } from "@/lib/auth/authGate";
@@ -166,7 +170,23 @@ async function requireSignupEligibility(): Promise<SignUpResult | { ok: true }> 
       message: "Finish the age check before creating an account.",
     };
   }
+  if (!(await signupTicketIsEligible())) {
+    return {
+      ok: false,
+      code: "unknown",
+      message: "Finish the age check before creating an account.",
+    };
+  }
   return { ok: true };
+}
+
+function isFreshSignupUser(user: {
+  id?: string;
+  identities?: { id?: string }[] | null;
+} | null) {
+  if (!user?.id) return false;
+  if (Array.isArray(user.identities) && user.identities.length === 0) return false;
+  return true;
 }
 
 export async function signUpAction(input: SignUpInput): Promise<SignUpResult> {
@@ -305,6 +325,8 @@ export async function signUpAction(input: SignUpInput): Promise<SignUpResult> {
     );
     if (!claim.ok) return claim;
     usernameClaimed = claim.usernameClaimed;
+  } else if (data.user && isFreshSignupUser(data.user)) {
+    await bindSignupEligibilityTicket(data.user.id);
   }
 
   return {
@@ -394,6 +416,10 @@ export async function professionalSignUpAction(
     if (!mapped.ok) {
       return { ok: false, code: mapped.code, message: mapped.message };
     }
+  }
+
+  if (!data.session && data.user && isFreshSignupUser(data.user)) {
+    await bindSignupEligibilityTicket(data.user.id);
   }
 
   return { ok: true, needsEmailConfirmation: !data.session };

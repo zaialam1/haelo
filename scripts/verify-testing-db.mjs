@@ -42,6 +42,8 @@ const REQUIRED_COLUMNS = [
 
 const REQUIRED_FUNCTIONS = [
   "attach_eligibility_ticket",
+  "apply_bound_signup_eligibility",
+  "bind_signup_eligibility_ticket",
   "current_user_recording_allowed",
   "is_practice_eligible_status",
 ];
