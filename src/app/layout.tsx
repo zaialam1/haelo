@@ -21,11 +21,11 @@ export const metadata: Metadata = {
   metadataBase: new URL("https://www.halo-speak.com"),
   title: "Halo | Build Confidence for Real Life",
   description:
-    "Halo is a free, AI-powered platform helping teenagers build confidence, develop self-expression, and support their mental well-being through psychology-informed practice.",
+    "Halo is a free, AI-powered platform helping teens and young adults build confidence, develop self-expression, and support emotional well-being through psychology-informed practice.",
   openGraph: {
     title: "Halo | Build Confidence for Real Life",
     description:
-      "Halo is a free, AI-powered platform helping teenagers build confidence, develop self-expression, and support their mental well-being through psychology-informed practice.",
+      "Halo is a free, AI-powered platform helping teens and young adults build confidence, develop self-expression, and support emotional well-being through psychology-informed practice.",
     images: [
       {
         url: "/og.png",
@@ -39,7 +39,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Halo | Build Confidence for Real Life",
     description:
-      "Halo is a free, AI-powered platform helping teenagers build confidence, develop self-expression, and support their mental well-being through psychology-informed practice.",
+      "Halo is a free, AI-powered platform helping teens and young adults build confidence, develop self-expression, and support emotional well-being through psychology-informed practice.",
     images: ["/og.png"],
   },
 };

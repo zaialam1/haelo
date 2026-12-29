@@ -6,7 +6,7 @@ import { TransitionLink } from "@/components/transitions/TransitionLink";
 export const metadata: Metadata = {
   title: "About Halo | Build Confidence for Real Life",
   description:
-    "Halo helps teenagers develop confidence and self-expression through psychology-informed practice and AI-powered feedback.",
+    "Halo helps teens and young adults develop confidence and self-expression through psychology-informed practice and AI-powered feedback.",
 };
 
 export default function AboutPage() {
@@ -35,8 +35,8 @@ export default function AboutPage() {
             className="mt-6 text-[1.0625rem] leading-relaxed"
             style={{ color: "var(--foreground)" }}
           >
-            Halo was created to help teenagers develop confidence and
-            self-expression in an increasingly digital world. By combining
+            Halo was created to help teens and young adults develop confidence
+            and self-expression in an increasingly digital world. By combining
             psychology-informed practice with AI-powered feedback, Halo makes
             intentional confidence building free and accessible.
           </p>
@@ -44,9 +44,10 @@ export default function AboutPage() {
             className="mt-5 text-[1.0625rem] leading-relaxed"
             style={{ color: "var(--foreground)" }}
           >
-            Our mission is to support teenage mental well-being by helping young
-            people become more comfortable expressing their thoughts, navigating
-            social situations, and developing confidence in their everyday lives.
+            Our mission is to support emotional well-being by helping teens and
+            young adults become more comfortable expressing their thoughts,
+            navigating social situations, and developing confidence in their
+            everyday lives.
           </p>
           <p
             className="mt-5 text-[1.0625rem] leading-relaxed"

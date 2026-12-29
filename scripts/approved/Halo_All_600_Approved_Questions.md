@@ -24,18 +24,18 @@ Low-pressure opportunities to express preferences, observations, and everyday ex
 #### Real-life scenarios
 001 | A friend asks what made you smile today. Tell them about one small moment and why it stood out.
 002 | Someone asks you to recommend a song, book, or show you enjoy. How would you explain what makes it good?
-003 | A new classmate asks what you like doing outside school. Introduce one interest you would genuinely enjoy sharing.
+003 | You're meeting someone new at school, work, or a shared activity. They ask what you enjoy doing in your free time. Introduce an interest you would genuinely enjoy sharing.
 004 | Your family asks what you would like to do together this weekend. Describe a plan that would mean something to you.
-005 | A friend asks what is one thing you hope will be different about this school year. How would you explain why it matters to you?
+005 | A friend asks what you hope will be different in the next chapter of your life. How would you explain why that change matters to you?
 006 | Someone asks how your day went, and the usual answer of "fine" doesn't quite capture it. What else could you say?
 007 | You receive a compliment about something you worked hard on. How would you respond in a way that feels natural?
 008 | A friend asks what you think of their new creative project. Give them an honest, kind response about what stands out.
-009 | Your class is sharing recommendations for a weekend activity. Describe one that you think others might enjoy and why.
+009 | A group of people you know is sharing recommendations for weekend activities. Describe one you think others might enjoy and why.
 010 | A relative asks what you're looking forward to this month. Explain your answer beyond simply naming an event.
-011 | A school club asks why students should make time for creative activities even when they are busy. What would you say?
+011 | A community group asks why people should make time for creativity when life gets busy. What would you say?
 012 | You have a photo of an ordinary moment you really like. Describe what was happening and why you wanted to remember it.
 013 | A friend asks you to teach them something you're good at. Explain the first step and why you enjoy it.
-014 | Someone asks what you think is missing from a school event. Suggest one creative idea and explain its appeal.
+014 | Someone asks what is missing from an event you're helping organize. Suggest one creative idea and explain its appeal.
 015 | A younger cousin asks you what your favorite part of being your age is. What would you tell them?
 
 #### Introspective questions
@@ -63,7 +63,7 @@ Connecting experiences to what matters, articulating opinions, and communicating
 031 | Your grandparent is turning 80, and you've been invited to give a heartfelt speech. What would you say?
 032 | A friend asks why a particular memory means so much to you. Describe the moment and what makes it memorable.
 033 | You finish a creative project that didn't turn out exactly as planned. How would you introduce it to someone?
-034 | Your teacher asks what you learned from an activity that surprised you. Explain what changed in your thinking.
+034 | A teacher, mentor, or team leader asks what you learned from an experience that surprised you. Explain what changed in your thinking.
 035 | Someone asks why you care about an issue that other people rarely discuss. How would you explain your interest?
 036 | A family member wants to know what you have been working toward lately. Describe your goal and why it matters.
 037 | You're invited to introduce a guest speaker whom you admire. What would you say about their work and why it deserves attention?
@@ -71,10 +71,10 @@ Connecting experiences to what matters, articulating opinions, and communicating
 039 | Your group needs a name and identity for a creative project. Pitch an idea that captures what you hope to communicate.
 040 | Someone asks why you prefer a particular tradition, ritual, or routine. What makes it meaningful to you?
 041 | You're telling a friend about a moment that was funny only once you understood the context. How would you bring that moment to life?
-042 | A school club is collecting short stories about moments that made students proud. Share one contribution you would be comfortable making.
+042 | A group you belong to is sharing short stories about moments that made people proud. Share one contribution you would be comfortable making.
 043 | A friend asks what a good weekend looks like to you, rather than what other people think it should look like. What would you describe?
 044 | Two friends disagree about the meaning of a movie you all watched. What did you take away from it, and why?
-045 | You're making a short introduction for someone who doesn't know your interests. What would you want them to understand about you?
+045 | You're introducing yourself in an interview or a new group. Beyond your experience and achievements, what would you want someone to understand about you?
 
 #### Introspective questions
 046 | What is the difference between enjoying an activity and feeling that it represents something important to you?
@@ -102,15 +102,15 @@ Explaining more nuanced experiences without requiring vulnerability or personal 
 062 | You are excited about an opportunity, but also unsure whether you are ready for it. Explain both feelings to someone you trust.
 063 | You're practicing a presentation and realize the words in your notes don't quite reflect what you think. How would you explain the idea in a way that feels more like you?
 064 | A friend asks about something you were looking forward to that didn't happen. How would you explain why it mattered to you?
-065 | You spoke up in class and felt proud of yourself, even though nobody reacted. How would you describe that moment to someone you trust?
+065 | You spoke up during a discussion and felt proud of yourself, even though nobody reacted. How would you describe that moment to someone you trust?
 066 | You are introducing an unfinished piece of art, writing, or music to a group. How would you describe what you're trying to create?
 067 | Someone asks what you learned from a mistake. How would you talk about it without making the mistake define you?
-068 | A classmate asks why you chose an unusual approach to a project. Explain the thinking behind your decision.
+068 | Someone you're working with asks why you chose an unusual approach to a project. Explain the thinking behind your decision.
 069 | A person you admire asks what you hope to learn from them. Describe something specific, rather than giving a rehearsed compliment.
 070 | You tell a friend about a rough day, and they immediately start offering advice. If what you really need is someone to listen, what could you say?
 071 | Someone asks whether you're looking forward to a big event. You have mixed thoughts about it. What could you say that reflects both sides?
 072 | You're asked to describe a time when you changed your mind. How would you explain what influenced you without putting down your past self?
-073 | You want to thank a teacher, coach, or friend for something they did that they may not remember. What would you tell them?
+073 | You want to thank a teacher, mentor, coach, colleague, or friend for something they did that they may not remember. What would you tell them?
 074 | A friend asks what kind of support would help when you're working on a difficult task. How could you explain your preference?
 075 | You are recording a short message to introduce a cause you care about. What would you want listeners to understand about why it matters personally?
 
@@ -145,7 +145,7 @@ Communicating nuanced ideas, values, and experiences in more challenging context
 097 | Someone asks you to describe a challenging experience that taught you something. Choose an example you feel comfortable sharing and explain what you took from it.
 098 | Your community is collecting ideas for improving young people's well-being. Share one change you care about and explain why.
 099 | A person important to you is moving away. You want to communicate what their presence has meant to you. What would you say?
-100 | A class discussion focuses entirely on results and achievements. Share why a less visible kind of progress might deserve recognition.
+100 | A discussion at school, work, or in your community focuses entirely on results and achievements. Share why a less visible kind of progress might deserve recognition.
 101 | Someone tells you that your creative work means something to them you never intended. How would you describe your own intention while respecting their interpretation?
 102 | You're invited to explain a tradition or experience from your background. How would you help others understand what it means to you personally?
 103 | A friend asks what you mean when you say you want to feel more confident. Give an explanation that is specific to your own experience.
@@ -175,18 +175,18 @@ Expressing complex ideas and meaningful experiences with clarity, authenticity, 
 
 #### Real-life scenarios
 121 | You are invited to give a speech about something you wish young people heard more often. What message would you want to leave with them?
-122 | A trusted adult asks what an experience has been like from your point of view, rather than what happened on paper. What would you want them to understand?
+122 | Someone you trust asks what a recent experience has been like from your point of view, rather than how it looked from the outside. What would you want them to understand?
 123 | A friend asks how an important change has affected the way you see yourself. Share whatever part of that story you feel comfortable telling.
 124 | You are sharing a creative project inspired by a personal experience. How would you explain its significance without revealing more than you want to?
 125 | Someone compliments the outcome of a long project but doesn't know about the work involved. How could you describe what the process meant to you?
-126 | Imagine you are speaking to a younger student who feels pressure to sound impressive all the time. What would you want to tell them about expressing themselves?
+126 | Someone just starting out feels pressure to sound impressive all the time. What would you want to tell them about expressing themselves?
 127 | You want to write a spoken thank-you to someone whose quiet encouragement made a difference. What moments would you recognize?
 128 | You're participating in a discussion where people demand a simple answer to a complicated issue. How would you explain your view without pretending to have all the answers?
 129 | A friend asks what you wish people understood about growing up with constant social media. What would you communicate from your own observations?
 130 | You are invited to tell a story about an ordinary moment that changed your understanding of something important. What would you share?
 131 | Someone wants you to sum up your interests in a single label, but that feels incomplete. How would you describe the different things that matter to you?
 132 | You're speaking at a celebration for people who have helped you grow. How would you acknowledge individual contributions in a way that feels genuine?
-133 | You have a proposal for a meaningful change at school or in your community. Explain what inspired it and what you hope it would achieve.
+133 | You have a proposal for a meaningful change at school, at work, or in your community. Explain what inspired it and what you hope it would achieve.
 134 | You are recording a message to listen to a year from now. What would you want to remember about what you care about today?
 135 | Someone asks you what you wish you'd known before starting something meaningful. How would you share your experience with honesty and encouragement?
 
@@ -240,7 +240,7 @@ Reference numbers are for review only. Map the approved wording to existing prom
 007 | Your family asks whether you want to attend an event you would prefer to skip. What would you tell them?
 008 | You're in a group discussion and have an idea, but the conversation is moving quickly. How could you find a moment to share it?
 009 | A friend asks you to lend them something you would rather keep with you. What would you say?
-010 | A teacher explains something you haven't understood, and everyone else appears ready to move on. How could you ask for clarification?
+010 | A teacher, trainer, or group leader explains something you haven't understood, and everyone else appears ready to move on. How could you ask for clarification?
 011 | A friend sends several messages while you're busy and expects an immediate reply. What would you say when you have time?
 012 | You're making plans with someone who keeps choosing times that don't work for you. How would you suggest a time that does?
 013 | Someone gives you a nickname you don't particularly like. How could you let them know?
@@ -277,7 +277,7 @@ Reference numbers are for review only. Map the approved wording to existing prom
 038 | Your coach or activity leader asks you to take on an additional responsibility, but your schedule is full. How would you respond?
 039 | A friend shares something you told them in confidence. How would you explain the boundary you want them to respect?
 040 | Someone expects you to apologize for having a different opinion. What would you say?
-041 | A classmate assumes you'll always help them prepare for a test. How would you explain when you're available and when you aren't?
+041 | Someone assumes you'll always be available to help them with their work. How would you explain when you're available and when you aren't?
 042 | A friend wants you to join a group chat you're not interested in being part of. How would you respond?
 043 | You're asked to perform or present something before you have enough notice to prepare. What could you say about what you need?
 044 | Someone repeatedly comments on your clothing or appearance, and you'd rather they didn't. How would you communicate that?
@@ -304,14 +304,14 @@ Reference numbers are for review only. Map the approved wording to existing prom
 
 #### Real-life scenarios
 061 | You contributed an idea to a group project, but another person receives all the credit. How would you address the situation?
-062 | You believe a teacher misunderstood your assignment or effort. How would you respectfully explain your concern and ask them to reconsider?
+062 | You think a teacher or supervisor has misunderstood your contribution to a project. How would you explain your concern and ask them to reconsider?
 063 | A friend says you're overreacting after you ask them to stop making a particular joke. How would you respond?
 064 | You want to audition for a role or try out for a team, but someone encourages you to choose a safer option instead. What would you say?
 065 | A group makes plans based on the assumption that you're available every afternoon. How would you correct that assumption?
 066 | You receive feedback on your work that you find confusing rather than helpful. What questions could you ask to make it more useful?
-067 | Someone in a group chat expects everyone to make fun of a classmate. How would you express that you don't want to participate?
+067 | Someone in a group chat expects everyone to make fun of another person in the group. How would you express that you don't want to participate?
 068 | Your friend wants you to cancel a commitment you made to someone else because a more exciting plan came up. What would you tell them?
-069 | A teacher assigns group roles, and you would like a chance to lead a different part of the project this time. How could you make that request?
+069 | A group leader assigns roles, and you would like a chance to lead a different part of the project this time. How could you make that request?
 070 | You are offered an opportunity that sounds impressive, but the expectations are unclear. What would you ask before accepting?
 071 | A friend keeps bringing up a story about you that you would rather not have shared publicly. What would you say to them in private?
 072 | Your group keeps making decisions before you have had a chance to contribute. How would you ask for a fairer process?
@@ -324,7 +324,7 @@ Reference numbers are for review only. Map the approved wording to existing prom
 077 | How do you react internally when someone questions a decision you've already thought carefully about?
 078 | What is the difference between receiving constructive feedback and accepting criticism that does not help you grow?
 079 | When might asking a question be a stronger choice than immediately defending yourself?
-080 | What makes it easier to ask an adult for a fair chance or an explanation?
+080 | What makes it easier to ask someone in a position of authority for a fair chance or an explanation?
 081 | When have you prioritized fitting in over expressing an opinion you genuinely held?
 082 | What is something you would like to accomplish even if it doesn't impress other people?
 083 | How do you tell when an obligation is preventing you from doing something you have already committed to?
@@ -342,13 +342,13 @@ Reference numbers are for review only. Map the approved wording to existing prom
 091 | A close friend tries to guilt you into attending something after you've already declined. How would you repeat your decision without starting an argument?
 092 | A group pressures you to share a screenshot that would embarrass another person. What could you say, and what could you do if they keep pushing?
 093 | You notice that the same person is regularly left out when your group makes decisions. How could you speak up without speaking on that person's behalf?
-094 | Your parents and you disagree about how to manage several school and extracurricular commitments. How would you explain what you can realistically take on?
+094 | Your family expects you to take on several commitments alongside school, work, or other responsibilities. How would you explain what you can realistically take on?
 095 | Someone asks you to take a public position on a disagreement you don't know enough about. What would you say?
 096 | A friend insists you prove your loyalty by excluding someone else. How would you respond to that expectation?
 097 | A friend makes a comment about your body or eating habits that you don't welcome. What could you say to set a clear limit?
 098 | A person you admire encourages you to pursue a path that doesn't match what you want. How could you appreciate their advice while explaining your own choice?
 099 | You're uncomfortable with a proposed activity at a gathering, but other people say you're ruining the mood. How could you decline and find a safe way to leave if needed?
-100 | A friend wants you to keep a secret about a situation that may put someone at risk. How would you explain why getting help from a trusted adult matters?
+100 | A friend wants you to keep a secret about a situation that may put someone at risk. How would you explain why getting help from a trusted adult or another appropriate support person matters?
 101 | You are offered a leadership role, but the group expects you to continue a practice you believe is unfair. How would you bring up your concern?
 102 | Someone makes a public assumption about your identity, interests, or abilities that does not reflect how you see yourself. How could you correct it without feeling obliged to explain everything?
 103 | A close friendship has developed a pattern in which your boundaries are repeatedly ignored. How would you describe the pattern and decide what you need next?
@@ -361,7 +361,7 @@ Reference numbers are for review only. Map the approved wording to existing prom
 108 | What is a value you want to hold onto during disagreements, even when you feel frustrated?
 109 | How do you decide whether to address someone's comment immediately or return to the conversation later?
 110 | What would help you remain respectful while being clear that your decision is not up for discussion?
-111 | When might it be appropriate to ask a trusted adult to help with a difficult situation rather than handle it alone?
+111 | When might it be appropriate to ask a trusted adult, mentor, or professional for help with a difficult situation rather than handle it alone?
 112 | What would you want to remember if someone misunderstood your decision to take care of your own needs?
 113 | How do you distinguish a disagreement that can be worked through from a conversation you would rather leave?
 114 | What makes it difficult to express a boundary more than once after someone has ignored it?
@@ -376,14 +376,14 @@ Reference numbers are for review only. Map the approved wording to existing prom
 
 #### Real-life scenarios
 121 | You're on a youth panel discussing climate change. Some participants want immediate action, while others are worried about the costs of proposed changes. What would you argue should be prioritized, and why?
-122 | Your school is considering a policy to reduce single-use plastic, but students have different concerns about cost and convenience. What would you say at the discussion?
+122 | Your school, campus, workplace, or community is considering reducing single-use plastic, but people disagree about cost and convenience. What would you say at the discussion?
 123 | You're invited to propose one way to improve access to education for young people around the world. What would you propose, and why?
-124 | A school board asks students what would make mental health support easier to access. What change would you advocate for?
+124 | A community forum is asking teens and young adults what would make mental health support easier to access. What change would you advocate for?
 125 | A popular social media platform is deciding whether to introduce stronger privacy protections for teenagers. What would you want its leaders to consider?
-126 | Your class is discussing food insecurity. If you could ask your local community to take one realistic action, what would you suggest?
+126 | A group discussion turns to food insecurity. If you could ask your local community to take one realistic action, what would you suggest?
 127 | Someone shares an alarming news story in a discussion without checking whether it is true. How would you raise the issue without dismissing their concerns?
 128 | A youth conference is discussing how communities can support people displaced from their homes. What principle or practical step would you want decision-makers to consider?
-129 | An international student says people often make assumptions about their culture. You're invited to suggest ways your school could encourage greater understanding. What would you say?
+129 | Someone from another country says people often make assumptions about their culture. You're invited to suggest ways your community could encourage greater understanding. What would you say?
 130 | You are asked to recommend how a school should use AI while protecting students' opportunities to learn independently. What would you propose?
 131 | A company is accused of treating workers unfairly. Your friends disagree about whether consumers should stop buying its products. What position would you take, and what information would help you decide?
 132 | You're invited to speak about accessibility in public spaces. What change would you advocate for, and whose experiences would you want to learn from?
@@ -434,20 +434,20 @@ Reference numbers are for review only. Map approved wording to existing prompt I
 
 #### Real-life scenarios
 001 | You arrive at a club meeting where you don't know anyone. What might you say to start a conversation with someone nearby?
-002 | A new student is sitting alone before class. How could you introduce yourself without making them feel singled out?
-003 | You're paired with someone you've never spoken to for a school activity. What would you ask to get to know them a little?
+002 | Someone new to your group is sitting alone before an activity begins. How could you introduce yourself without making them feel singled out?
+003 | You're paired with someone you've never spoken to for a shared task. What would you ask to get to know them a little?
 004 | A friend recommends something you have never heard of. How could you show genuine curiosity about why they enjoy it?
 005 | You're having lunch with someone new, and the conversation goes quiet. What would you say next?
 006 | Someone mentions having the same interest as you, but you aren't sure how much they know about it. How might you keep the conversation going?
-007 | You see someone you recognize from a previous class but haven't spoken to in months. What would you say to reconnect?
+007 | You see someone you recognize from a class, previous job, or shared activity but haven't spoken to in months. What would you say to reconnect?
 008 | A person at an event offers to introduce you to their friends. How would you introduce yourself in a way that feels natural?
 009 | Someone asks about your weekend. How could you answer and also give them a chance to share theirs?
-010 | You want to invite a classmate to join you for lunch or an activity. What would be a comfortable way to ask?
+010 | You want to invite someone you recently met to join you for lunch or an activity. What would be a comfortable way to ask?
 011 | A person you just met speaks very enthusiastically about a hobby unfamiliar to you. What would you ask them?
-012 | A classmate did something thoughtful for you. How could you thank them in a way that feels genuine?
+012 | Someone you know through school, work, or a shared activity did something thoughtful for you. How could you thank them in a way that feels genuine?
 013 | A group is discussing a topic you don't know much about. How would you join the conversation without pretending to know more than you do?
 014 | A friend introduces you to someone, and you immediately forget their name. How could you ask again without making the moment awkward?
-015 | You've had a nice conversation with someone at a school event and would like to stay in touch. What could you say before leaving?
+015 | You've had a nice conversation with someone at an event and would like to stay in touch. What could you say before leaving?
 
 #### Introspective questions
 016 | What makes you feel welcome when you enter a room where you don't know many people?
@@ -475,7 +475,7 @@ Reference numbers are for review only. Map approved wording to existing prompt I
 034 | A friend mentions that they're nervous about an upcoming event. How could you ask what kind of support would help?
 035 | Someone tells you about a hobby they've spent months learning. How might you respond in a way that recognizes their effort?
 036 | A person you care about is having a frustrating day and says they just need to vent. How would you respond?
-037 | A classmate is discouraged after a difficult assignment. What could you say without dismissing what they're feeling?
+037 | Someone you know is discouraged after a difficult assignment or project. What could you say without dismissing what they're feeling?
 038 | A friend cancels plans because something came up at home. How could you respond without assuming they don't want to spend time with you?
 039 | Someone shares an opinion that surprises you. How could you ask about it in a way that helps you understand their reasoning?
 040 | A friend says they feel overlooked in a group. How would you listen to their experience and ask what they would find helpful?
@@ -507,10 +507,10 @@ Reference numbers are for review only. Map approved wording to existing prompt I
 #### Real-life scenarios
 061 | You discover that several friends made plans without inviting you. If you wanted to ask one friend about it, what might you say?
 062 | A friend introduces someone new into your usual group, and you don't yet know where you fit. How could you make an effort to connect with the new person?
-063 | Someone you're friendly with in class never seems to initiate plans outside school. How might you invite them to spend time together without pressuring them?
+063 | Someone you're friendly with in a group you see regularly never seems to initiate plans outside that setting. How might you invite them to spend time together without pressuring them?
 064 | Your closest friend has been spending more time with another group. How might you express that you miss spending time together?
 065 | Everyone at lunch is laughing about something that happened when you weren't there. What could you say if you wanted to join the conversation?
-066 | You moved to a new school and have met several friendly people, but none feel like close friends yet. How might you begin building a connection?
+066 | You've started at a new school, campus, job, or community and met several friendly people, but none feel like close friends yet. How might you begin building a connection?
 067 | A person you usually talk to online hasn't responded for a while. How would you decide whether and how to reach out?
 068 | You meet someone with very different interests from yours. How could you learn about their world while sharing a little of your own?
 069 | A friend shares photos from a fun gathering online, and you realize you weren't invited. If you wanted to talk about it, how might you approach the conversation?
@@ -579,18 +579,18 @@ Reference numbers are for review only. Map approved wording to existing prompt I
 #### Real-life scenarios
 121 | A longtime friend and you are becoming different people as your interests and priorities change. How could you talk about the friendship without requiring either of you to stay the same?
 122 | A friend is moving away, and you're unsure how your friendship will change. How could you talk about what you hope to maintain?
-123 | A school club wants to attract students who don't usually feel welcome in its activities. What would you suggest to make participation feel inviting?
+123 | A club or community group wants to welcome people who don't usually feel included in its activities. What would you suggest to make participation feel inviting?
 124 | Someone you care about has a demanding schedule and can't spend as much time with you as before. How could you talk about maintaining your connection realistically?
 125 | You learn that someone in your group has felt excluded for a while but hasn't wanted to raise it. How might you work with others to make the group more welcoming without speaking for that person?
 126 | You're helping organize an event that brings together people from different backgrounds. What could you do so people have meaningful opportunities to get to know one another?
 127 | A friend says they are uncertain about whether they want to continue a friendship after a difficult period. How might you respond with honesty and respect for their choice?
-128 | A younger student asks for advice because they haven't found friends they feel comfortable around yet. What possibilities would you share with them?
-129 | A friendship has become mostly about comparing grades, accomplishments, or opportunities. How could you introduce other ways to connect?
-130 | Your community is discussing how to create more opportunities for teenagers to form friendships offline. What idea would you share?
+128 | Someone who has recently entered a new stage of life asks for advice because they haven't found friends they feel comfortable around yet. What possibilities would you share?
+129 | A friendship has become mostly about comparing grades, career progress, accomplishments, or opportunities. How could you introduce other ways to connect?
+130 | Your community is discussing how to create more opportunities for teens and young adults to form friendships offline. What idea would you share?
 131 | A group of friends is trying to reconnect after a long period of disagreement. What kind of conversation or activity might help them begin rebuilding their connection?
 132 | Someone shares that they feel isolated even though they're around people throughout the day. How could you respond, and what options could you offer if they want support?
 133 | You are working with people whose life experiences differ from yours. How could you learn from them while avoiding assumptions about what they represent?
-134 | A friend tells you they are going through something that is beyond what you know how to help with. How could you be supportive while encouraging them to seek appropriate help, such as a trusted adult?
+134 | A friend tells you they're going through something beyond what you know how to help with. How could you show care while encouraging them to seek appropriate help from a trusted adult, support person, or qualified professional?
 135 | Imagine you are creating a community project that helps young people feel seen and included. What would it do, and how would you make it genuinely welcoming?
 
 #### Introspective questions
@@ -636,16 +636,16 @@ Reference numbers are for review only. Map approved wording onto existing prompt
 #### Real-life scenarios
 001 | You have an unexpected afternoon free from schoolwork and activities. How would you decide what to do with it?
 002 | A friend asks you to try a hobby you've never considered. What would help you decide whether you're interested?
-003 | Your school offers two activities at the same time, one familiar and one completely new. How would you choose between them?
+003 | You have a chance to join one of two activities at the same time, one familiar and one completely new. How would you choose between them?
 004 | Someone asks what has been your favorite part of this week. How would you figure out which moment genuinely stands out?
 005 | You try an activity you expected to enjoy, but it doesn't turn out that way. What could you learn about your preferences?
-006 | A teacher offers several project topics. How would you identify one you're curious about rather than simply picking the easiest option?
+006 | You can choose the topic of a project at school, work, or in your free time. How would you identify one you're genuinely curious about rather than simply picking the easiest option?
 007 | You have a busy weekend ahead but can keep one hour entirely to yourself. What would you choose to do with it, and why?
 008 | Your friend loves an experience that you find uninteresting. What might that difference teach you about what you enjoy?
-009 | Someone asks what you would like to learn outside of school if there were no grades involved. What would you choose?
+009 | Someone asks what you would like to learn purely for your own interest, without worrying about grades, qualifications, or career benefits. What would you choose?
 010 | You're deciding how to spend a small amount of your own money. What would make the purchase feel worthwhile to you?
 011 | You visit a place you didn't expect to like and find yourself wanting to return. What changed your initial impression?
-012 | A classmate asks what motivates you to improve at something. How would you reflect on what actually keeps you interested?
+012 | Someone asks what motivates you to improve at something. How would you reflect on what actually keeps you interested?
 013 | You notice that one part of your day consistently leaves you feeling refreshed. How might you make more room for it?
 014 | Your plans for an afternoon fall through. What are some ways you could make the time meaningful to yourself?
 015 | You finish a project and are pleased with something other people barely notice. What makes that detail important to you?
@@ -670,7 +670,7 @@ Reference numbers are for review only. Map approved wording onto existing prompt
 ### Level 2 — Identity, interests, and personal values
 
 #### Real-life scenarios
-031 | Someone asks you to describe yourself without mentioning your school, grades, or achievements. What would you tell them?
+031 | Someone asks you to describe yourself without mentioning where you study or work, your grades, job title, or achievements. What would you tell them?
 032 | A friend assumes you'll enjoy an activity just because the rest of your group does. What helps you determine whether it fits you?
 033 | A relative asks what you want to be when you grow up, but you are interested in several different things. How would you describe your interests without needing to choose one path?
 034 | You join an activity because other people recommend it, but it doesn't feel meaningful to you. How would you decide whether to continue?
@@ -680,7 +680,7 @@ Reference numbers are for review only. Map approved wording onto existing prompt
 038 | You discover an interest that nobody in your usual group shares. How would you decide whether to pursue it?
 039 | A friend asks what you would like people to remember about spending time with you. What qualities would matter to you?
 040 | You disagree with a view you previously accepted without thinking much about it. How would you explore what you believe now?
-041 | Your school is organizing a week of volunteering, and several causes are competing for your attention. How would you choose where to contribute?
+041 | A volunteering opportunity comes up, and several causes are competing for your attention. How would you choose where to contribute?
 042 | You realize two things you care about are competing for your time. How might your values help you make a choice?
 043 | Someone asks about a tradition or experience that has shaped your identity. What part would you feel comfortable sharing?
 044 | You have the chance to pursue something you love, but it won't earn an award or formal recognition. How would you decide whether it is still worthwhile?

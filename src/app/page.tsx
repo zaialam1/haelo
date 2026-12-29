@@ -120,10 +120,11 @@ export default function Home() {
                 style={{ color: "var(--foreground-muted)" }}
               >
                 In an age of social media, constant comparison, and growing
-                concerns about teen mental health, Halo uses technology to help
-                teenagers develop genuine confidence. Through guided
-                self-expression, personalized feedback, and everyday practice,
-                Halo creates a space to grow without the pressure to perform.
+                pressures on young people&apos;s mental health, Halo uses technology
+                to help teens and young adults develop genuine confidence.
+                Through guided self-expression, personalized AI feedback, and
+                everyday practice, Halo creates a space to grow without the
+                pressure to perform.
               </p>
               <div className="mt-9 flex w-full max-w-sm flex-col items-stretch gap-3">
                 <PrimaryCta
@@ -144,7 +145,7 @@ export default function Home() {
                   className="text-center text-sm leading-relaxed"
                   style={{ color: "var(--foreground-muted)" }}
                 >
-                  Free for teens. No audience, no grades, no feed, no rankings.
+                  Free to use. No audience, no grades, no feed, no rankings.
                 </p>
               </div>
               <p className="mt-6 text-sm leading-relaxed text-[var(--foreground-muted)]">

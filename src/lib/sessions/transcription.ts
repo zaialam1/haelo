@@ -157,7 +157,7 @@ async function transcribeWithOpenAIWhisper(
   form.append("model", model);
   form.append(
     "prompt",
-    "Casual spoken English from a teenager. Transcribe the exact words, including fillers like um and like. Use ordinary capitalization and sentence punctuation. Do not turn statements into questions. Do not add or rewrite words.",
+    "Casual spoken English. Transcribe the exact words, including fillers like um and like. Use ordinary capitalization and sentence punctuation. Do not turn statements into questions. Do not add or rewrite words.",
   );
   if (input.userId) {
     const { safetyIdentifierForUser } = await import("@/lib/openaiSafety");

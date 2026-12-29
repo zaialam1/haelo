@@ -2,9 +2,9 @@
 
 This is the authoritative style guide for all user-facing language in Halo.
 
-Halo is a free, psychology-informed platform that helps teenagers build genuine confidence, develop self-expression, and navigate everyday social experiences.
+Halo is a free, psychology-informed platform that helps teens and young adults build genuine confidence, develop self-expression, and navigate everyday social experiences.
 
-Speaking out loud remains the main method. Halo is not a public speaking app. The broader purpose is confidence, self-awareness, and support for teenage mental well-being through confidence building and self-expression. Halo does not treat mental health conditions.
+Speaking out loud remains the main method. Halo is not a public speaking app. The broader purpose is confidence, self-awareness, and support for emotional well-being through confidence building and self-expression. Halo does not treat mental health conditions.
 
 Halo is not a therapy app, clinical assessment tool, or diagnostic service. Do not make unsubstantiated claims about mental health outcomes.
 
@@ -25,7 +25,7 @@ Runtime AI prompts use a condensed version of these rules in `src/lib/ai/brandVo
 Halo is:
 
 **Smart, not academic.**
-It respects teenagers' intelligence without using overly sophisticated language.
+It respects the intelligence of teens and young adults without using overly sophisticated language.
 
 **Warm, not sentimental.**
 It can be supportive without making everything emotional.
@@ -102,7 +102,7 @@ Developer comments, DESIGN.md section labels, and code that strips dashes from m
 
 Before adding any new user-facing text, ask:
 
-1. Would a smart, thoughtful teenager think this sounds natural?
+1. Would a smart, thoughtful teen or young adult think this sounds natural?
 2. Would a great human editor keep this sentence?
 3. Is this sentence actually doing something useful?
 4. Could it sound less like AI?
@@ -186,7 +186,7 @@ They should give users room to interpret and respond in their own way.
 
 Preserve variety: some questions should be light, some practical, some reflective, and some challenging.
 
-Favor questions that are specific, thought-provoking, conversational, relevant to real teenage experiences, occasionally surprising, open-ended, easy to understand, and interesting to answer out loud.
+Favor questions that are specific, thought-provoking, conversational, relevant to real experiences of teens and young adults, occasionally surprising, open-ended, easy to understand, and interesting to answer out loud.
 
 Every randomly selected planet prompt must make sense on its own. Do not ship standalone follow-ups such as "Why?" or "Say that out loud."
 

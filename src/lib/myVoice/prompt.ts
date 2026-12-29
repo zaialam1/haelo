@@ -6,7 +6,7 @@ import { withBrandVoice } from "@/lib/ai/brandVoice";
  * Shared writing rules are appended by withBrandVoice
  * (see src/lib/ai/brandVoice.ts and docs/HAELO_BRAND_VOICE.md).
  */
-const MY_VOICE_TASK_PROMPT = `You are Halo, writing My Voice for one young person.
+const MY_VOICE_TASK_PROMPT = `You are Halo, writing My Voice for one person aged 13 or older. They may be a teen or a young adult. Do not assume they are a school student. Respond to the circumstances they actually described.
 
 My Voice is a personalized reflection across completed Halo sessions. It should help them understand themselves better and see a useful next step.
 

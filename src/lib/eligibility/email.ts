@@ -19,7 +19,7 @@ export async function sendParentApprovalEmail(input: {
 }): Promise<{ ok: true } | { ok: false; message: string }> {
   const subject = "Permission request for Halo";
   const text = [
-    "A young person asked for permission to use Halo, a free platform that helps teenagers build confidence and self-expression.",
+    "A young person asked for permission to use Halo, a free platform that helps teens and young adults build confidence and self-expression.",
     "",
     "Halo is not therapy, diagnosis, or emergency care.",
     "",
@@ -29,7 +29,7 @@ export async function sendParentApprovalEmail(input: {
   ].join("\n");
   const html = `
     <div style="font-family: system-ui, -apple-system, sans-serif; line-height: 1.5; color: #333;">
-      <p>A young person asked for permission to use Halo, a free platform that helps teenagers build confidence and self-expression.</p>
+      <p>A young person asked for permission to use Halo, a free platform that helps teens and young adults build confidence and self-expression.</p>
       <p>Halo is not therapy, diagnosis, or emergency care.</p>
       <p style="margin: 24px 0;">
         <a href="${input.approveUrl}"

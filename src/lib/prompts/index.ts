@@ -13,6 +13,7 @@ export {
   isPlanet,
   LEGACY_PROMPT_TEXTS,
   PREVIOUS_BANK_PROMPT_TEXTS,
+  AUDIENCE_EXPANSION_PREVIOUS_TEXTS,
 } from "./catalog";
 export * from "./types";
 export * from "./config";

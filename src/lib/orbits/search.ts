@@ -52,7 +52,7 @@ type CompactOrbitMeta = {
  * Shared writing rules are appended by withBrandVoice
  * (see src/lib/ai/brandVoice.ts and docs/HAELO_BRAND_VOICE.md).
  */
-const SEARCH_SYSTEM_PROMPT = withBrandVoice(`You help teens find relevant scenarios in Halo. A scenario is a set of six spoken questions about one real situation.
+const SEARCH_SYSTEM_PROMPT = withBrandVoice(`You help teens and young adults find relevant scenarios in Halo. A scenario is a set of six spoken questions about one real situation.
 
 Your only job is to classify which scenarios (if any) fit the user's situation description.
 Return at most 3 strong matches. Prefer quality over quantity.

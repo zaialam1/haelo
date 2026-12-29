@@ -216,7 +216,8 @@ check("stripUngroundedQuotes keeps grounded quotes", () => {
 
 // --- Prompt contract ---
 check("system prompt understands the answer before coaching delivery", () => {
-  assert.match(ANALYSIS_SYSTEM_PROMPT, /young person/i);
+  assert.match(ANALYSIS_SYSTEM_PROMPT, /teens or young adults/i);
+  assert.match(ANALYSIS_SYSTEM_PROMPT, /Do not assume they are a school student/i);
   assert.match(ANALYSIS_SYSTEM_PROMPT, /not a therapist/i);
   assert.match(ANALYSIS_SYSTEM_PROMPT, /STAND/i);
   assert.match(ANALYSIS_SYSTEM_PROMPT, /CONNECT/i);

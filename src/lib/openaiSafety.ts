@@ -85,7 +85,7 @@ export function analysisOutputLooksUnsafe(text: string): boolean {
 }
 
 export const YOUTH_SAFETY_PROMPT_RULES = `YOUTH SAFETY:
-- The audience includes teenagers. Keep every reply age-appropriate.
+- The audience includes teenagers and young adults. Keep every reply age-appropriate, including for users as young as 13.
 - Do not include sexual content, graphic violence, graphic self-harm, dangerous challenges, disordered eating advice, or appearance shaming.
 - Do not diagnose, and do not infer anxiety, depression, trauma, personality, or emotion from voice, pauses, pitch, or word choice.
 - Observations about pacing, pauses, structure, clarity, and delivery are allowed when the transcript or metrics support them.

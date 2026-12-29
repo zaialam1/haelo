@@ -14,7 +14,7 @@
     },
     {
       "id": "express_003",
-      "prompt": "A new classmate asks what you like doing outside school. Introduce one interest you would genuinely enjoy sharing.",
+      "prompt": "You're meeting someone new at school, work, or a shared activity. They ask what you enjoy doing in your free time. Introduce an interest you would genuinely enjoy sharing.",
       "displayLevel": 1,
       "category": "real_life_scenario"
     },
@@ -26,7 +26,7 @@
     },
     {
       "id": "express_005",
-      "prompt": "A friend asks what is one thing you hope will be different about this school year. How would you explain why it matters to you?",
+      "prompt": "A friend asks what you hope will be different in the next chapter of your life. How would you explain why that change matters to you?",
       "displayLevel": 1,
       "category": "real_life_scenario"
     },
@@ -50,7 +50,7 @@
     },
     {
       "id": "express_009",
-      "prompt": "Your class is sharing recommendations for a weekend activity. Describe one that you think others might enjoy and why.",
+      "prompt": "A group of people you know is sharing recommendations for weekend activities. Describe one you think others might enjoy and why.",
       "displayLevel": 1,
       "category": "real_life_scenario"
     },
@@ -62,7 +62,7 @@
     },
     {
       "id": "express_011",
-      "prompt": "A school club asks why students should make time for creative activities even when they are busy. What would you say?",
+      "prompt": "A community group asks why people should make time for creativity when life gets busy. What would you say?",
       "displayLevel": 1,
       "category": "real_life_scenario"
     },
@@ -80,7 +80,7 @@
     },
     {
       "id": "express_014",
-      "prompt": "Someone asks what you think is missing from a school event. Suggest one creative idea and explain its appeal.",
+      "prompt": "Someone asks what is missing from an event you're helping organize. Suggest one creative idea and explain its appeal.",
       "displayLevel": 1,
       "category": "real_life_scenario"
     },
@@ -200,7 +200,7 @@
     },
     {
       "id": "express_034",
-      "prompt": "Your teacher asks what you learned from an activity that surprised you. Explain what changed in your thinking.",
+      "prompt": "A teacher, mentor, or team leader asks what you learned from an experience that surprised you. Explain what changed in your thinking.",
       "displayLevel": 2,
       "category": "real_life_scenario"
     },
@@ -248,7 +248,7 @@
     },
     {
       "id": "express_042",
-      "prompt": "A school club is collecting short stories about moments that made students proud. Share one contribution you would be comfortable making.",
+      "prompt": "A group you belong to is sharing short stories about moments that made people proud. Share one contribution you would be comfortable making.",
       "displayLevel": 2,
       "category": "real_life_scenario"
     },
@@ -266,7 +266,7 @@
     },
     {
       "id": "express_045",
-      "prompt": "You're making a short introduction for someone who doesn't know your interests. What would you want them to understand about you?",
+      "prompt": "You're introducing yourself in an interview or a new group. Beyond your experience and achievements, what would you want someone to understand about you?",
       "displayLevel": 2,
       "category": "real_life_scenario"
     },
@@ -386,7 +386,7 @@
     },
     {
       "id": "express_065",
-      "prompt": "You spoke up in class and felt proud of yourself, even though nobody reacted. How would you describe that moment to someone you trust?",
+      "prompt": "You spoke up during a discussion and felt proud of yourself, even though nobody reacted. How would you describe that moment to someone you trust?",
       "displayLevel": 3,
       "category": "real_life_scenario"
     },
@@ -404,7 +404,7 @@
     },
     {
       "id": "express_068",
-      "prompt": "A classmate asks why you chose an unusual approach to a project. Explain the thinking behind your decision.",
+      "prompt": "Someone you're working with asks why you chose an unusual approach to a project. Explain the thinking behind your decision.",
       "displayLevel": 3,
       "category": "real_life_scenario"
     },
@@ -434,7 +434,7 @@
     },
     {
       "id": "express_073",
-      "prompt": "You want to thank a teacher, coach, or friend for something they did that they may not remember. What would you tell them?",
+      "prompt": "You want to thank a teacher, mentor, coach, colleague, or friend for something they did that they may not remember. What would you tell them?",
       "displayLevel": 3,
       "category": "real_life_scenario"
     },
@@ -596,7 +596,7 @@
     },
     {
       "id": "express_100",
-      "prompt": "A class discussion focuses entirely on results and achievements. Share why a less visible kind of progress might deserve recognition.",
+      "prompt": "A discussion at school, work, or in your community focuses entirely on results and achievements. Share why a less visible kind of progress might deserve recognition.",
       "displayLevel": 4,
       "category": "real_life_scenario"
     },
@@ -728,7 +728,7 @@
     },
     {
       "id": "express_122",
-      "prompt": "A trusted adult asks what an experience has been like from your point of view, rather than what happened on paper. What would you want them to understand?",
+      "prompt": "Someone you trust asks what a recent experience has been like from your point of view, rather than how it looked from the outside. What would you want them to understand?",
       "displayLevel": 5,
       "category": "real_life_scenario"
     },
@@ -752,7 +752,7 @@
     },
     {
       "id": "express_126",
-      "prompt": "Imagine you are speaking to a younger student who feels pressure to sound impressive all the time. What would you want to tell them about expressing themselves?",
+      "prompt": "Someone just starting out feels pressure to sound impressive all the time. What would you want to tell them about expressing themselves?",
       "displayLevel": 5,
       "category": "real_life_scenario"
     },
@@ -794,7 +794,7 @@
     },
     {
       "id": "express_133",
-      "prompt": "You have a proposal for a meaningful change at school or in your community. Explain what inspired it and what you hope it would achieve.",
+      "prompt": "You have a proposal for a meaningful change at school, at work, or in your community. Explain what inspired it and what you hope it would achieve.",
       "displayLevel": 5,
       "category": "real_life_scenario"
     },
@@ -958,7 +958,7 @@
     },
     {
       "id": "stand_010",
-      "prompt": "A teacher explains something you haven't understood, and everyone else appears ready to move on. How could you ask for clarification?",
+      "prompt": "A teacher, trainer, or group leader explains something you haven't understood, and everyone else appears ready to move on. How could you ask for clarification?",
       "displayLevel": 1,
       "category": "real_life_scenario"
     },
@@ -1144,7 +1144,7 @@
     },
     {
       "id": "stand_041",
-      "prompt": "A classmate assumes you'll always help them prepare for a test. How would you explain when you're available and when you aren't?",
+      "prompt": "Someone assumes you'll always be available to help them with their work. How would you explain when you're available and when you aren't?",
       "displayLevel": 2,
       "category": "real_life_scenario"
     },
@@ -1270,7 +1270,7 @@
     },
     {
       "id": "stand_062",
-      "prompt": "You believe a teacher misunderstood your assignment or effort. How would you respectfully explain your concern and ask them to reconsider?",
+      "prompt": "You think a teacher or supervisor has misunderstood your contribution to a project. How would you explain your concern and ask them to reconsider?",
       "displayLevel": 3,
       "category": "real_life_scenario"
     },
@@ -1300,7 +1300,7 @@
     },
     {
       "id": "stand_067",
-      "prompt": "Someone in a group chat expects everyone to make fun of a classmate. How would you express that you don't want to participate?",
+      "prompt": "Someone in a group chat expects everyone to make fun of another person in the group. How would you express that you don't want to participate?",
       "displayLevel": 3,
       "category": "real_life_scenario"
     },
@@ -1312,7 +1312,7 @@
     },
     {
       "id": "stand_069",
-      "prompt": "A teacher assigns group roles, and you would like a chance to lead a different part of the project this time. How could you make that request?",
+      "prompt": "A group leader assigns roles, and you would like a chance to lead a different part of the project this time. How could you make that request?",
       "displayLevel": 3,
       "category": "real_life_scenario"
     },
@@ -1378,7 +1378,7 @@
     },
     {
       "id": "stand_080",
-      "prompt": "What makes it easier to ask an adult for a fair chance or an explanation?",
+      "prompt": "What makes it easier to ask someone in a position of authority for a fair chance or an explanation?",
       "displayLevel": 3,
       "category": "introspective"
     },
@@ -1462,7 +1462,7 @@
     },
     {
       "id": "stand_094",
-      "prompt": "Your parents and you disagree about how to manage several school and extracurricular commitments. How would you explain what you can realistically take on?",
+      "prompt": "Your family expects you to take on several commitments alongside school, work, or other responsibilities. How would you explain what you can realistically take on?",
       "displayLevel": 4,
       "category": "real_life_scenario"
     },
@@ -1498,7 +1498,7 @@
     },
     {
       "id": "stand_100",
-      "prompt": "A friend wants you to keep a secret about a situation that may put someone at risk. How would you explain why getting help from a trusted adult matters?",
+      "prompt": "A friend wants you to keep a secret about a situation that may put someone at risk. How would you explain why getting help from a trusted adult or another appropriate support person matters?",
       "displayLevel": 4,
       "category": "real_life_scenario"
     },
@@ -1564,7 +1564,7 @@
     },
     {
       "id": "stand_111",
-      "prompt": "When might it be appropriate to ask a trusted adult to help with a difficult situation rather than handle it alone?",
+      "prompt": "When might it be appropriate to ask a trusted adult, mentor, or professional for help with a difficult situation rather than handle it alone?",
       "displayLevel": 4,
       "category": "introspective"
     },
@@ -1630,7 +1630,7 @@
     },
     {
       "id": "stand_122",
-      "prompt": "Your school is considering a policy to reduce single-use plastic, but students have different concerns about cost and convenience. What would you say at the discussion?",
+      "prompt": "Your school, campus, workplace, or community is considering reducing single-use plastic, but people disagree about cost and convenience. What would you say at the discussion?",
       "displayLevel": 5,
       "category": "real_life_scenario"
     },
@@ -1642,7 +1642,7 @@
     },
     {
       "id": "stand_124",
-      "prompt": "A school board asks students what would make mental health support easier to access. What change would you advocate for?",
+      "prompt": "A community forum is asking teens and young adults what would make mental health support easier to access. What change would you advocate for?",
       "displayLevel": 5,
       "category": "real_life_scenario"
     },
@@ -1654,7 +1654,7 @@
     },
     {
       "id": "stand_126",
-      "prompt": "Your class is discussing food insecurity. If you could ask your local community to take one realistic action, what would you suggest?",
+      "prompt": "A group discussion turns to food insecurity. If you could ask your local community to take one realistic action, what would you suggest?",
       "displayLevel": 5,
       "category": "real_life_scenario"
     },
@@ -1672,7 +1672,7 @@
     },
     {
       "id": "stand_129",
-      "prompt": "An international student says people often make assumptions about their culture. You're invited to suggest ways your school could encourage greater understanding. What would you say?",
+      "prompt": "Someone from another country says people often make assumptions about their culture. You're invited to suggest ways your community could encourage greater understanding. What would you say?",
       "displayLevel": 5,
       "category": "real_life_scenario"
     },
@@ -1812,13 +1812,13 @@
     },
     {
       "id": "connect_002",
-      "prompt": "A new student is sitting alone before class. How could you introduce yourself without making them feel singled out?",
+      "prompt": "Someone new to your group is sitting alone before an activity begins. How could you introduce yourself without making them feel singled out?",
       "displayLevel": 1,
       "category": "real_life_scenario"
     },
     {
       "id": "connect_003",
-      "prompt": "You're paired with someone you've never spoken to for a school activity. What would you ask to get to know them a little?",
+      "prompt": "You're paired with someone you've never spoken to for a shared task. What would you ask to get to know them a little?",
       "displayLevel": 1,
       "category": "real_life_scenario"
     },
@@ -1842,7 +1842,7 @@
     },
     {
       "id": "connect_007",
-      "prompt": "You see someone you recognize from a previous class but haven't spoken to in months. What would you say to reconnect?",
+      "prompt": "You see someone you recognize from a class, previous job, or shared activity but haven't spoken to in months. What would you say to reconnect?",
       "displayLevel": 1,
       "category": "real_life_scenario"
     },
@@ -1860,7 +1860,7 @@
     },
     {
       "id": "connect_010",
-      "prompt": "You want to invite a classmate to join you for lunch or an activity. What would be a comfortable way to ask?",
+      "prompt": "You want to invite someone you recently met to join you for lunch or an activity. What would be a comfortable way to ask?",
       "displayLevel": 1,
       "category": "real_life_scenario"
     },
@@ -1872,7 +1872,7 @@
     },
     {
       "id": "connect_012",
-      "prompt": "A classmate did something thoughtful for you. How could you thank them in a way that feels genuine?",
+      "prompt": "Someone you know through school, work, or a shared activity did something thoughtful for you. How could you thank them in a way that feels genuine?",
       "displayLevel": 1,
       "category": "real_life_scenario"
     },
@@ -1890,7 +1890,7 @@
     },
     {
       "id": "connect_015",
-      "prompt": "You've had a nice conversation with someone at a school event and would like to stay in touch. What could you say before leaving?",
+      "prompt": "You've had a nice conversation with someone at an event and would like to stay in touch. What could you say before leaving?",
       "displayLevel": 1,
       "category": "real_life_scenario"
     },
@@ -2022,7 +2022,7 @@
     },
     {
       "id": "connect_037",
-      "prompt": "A classmate is discouraged after a difficult assignment. What could you say without dismissing what they're feeling?",
+      "prompt": "Someone you know is discouraged after a difficult assignment or project. What could you say without dismissing what they're feeling?",
       "displayLevel": 2,
       "category": "real_life_scenario"
     },
@@ -2178,7 +2178,7 @@
     },
     {
       "id": "connect_063",
-      "prompt": "Someone you're friendly with in class never seems to initiate plans outside school. How might you invite them to spend time together without pressuring them?",
+      "prompt": "Someone you're friendly with in a group you see regularly never seems to initiate plans outside that setting. How might you invite them to spend time together without pressuring them?",
       "displayLevel": 3,
       "category": "real_life_scenario"
     },
@@ -2196,7 +2196,7 @@
     },
     {
       "id": "connect_066",
-      "prompt": "You moved to a new school and have met several friendly people, but none feel like close friends yet. How might you begin building a connection?",
+      "prompt": "You've started at a new school, campus, job, or community and met several friendly people, but none feel like close friends yet. How might you begin building a connection?",
       "displayLevel": 3,
       "category": "real_life_scenario"
     },
@@ -2538,7 +2538,7 @@
     },
     {
       "id": "connect_123",
-      "prompt": "A school club wants to attract students who don't usually feel welcome in its activities. What would you suggest to make participation feel inviting?",
+      "prompt": "A club or community group wants to welcome people who don't usually feel included in its activities. What would you suggest to make participation feel inviting?",
       "displayLevel": 5,
       "category": "real_life_scenario"
     },
@@ -2568,19 +2568,19 @@
     },
     {
       "id": "connect_128",
-      "prompt": "A younger student asks for advice because they haven't found friends they feel comfortable around yet. What possibilities would you share with them?",
+      "prompt": "Someone who has recently entered a new stage of life asks for advice because they haven't found friends they feel comfortable around yet. What possibilities would you share?",
       "displayLevel": 5,
       "category": "real_life_scenario"
     },
     {
       "id": "connect_129",
-      "prompt": "A friendship has become mostly about comparing grades, accomplishments, or opportunities. How could you introduce other ways to connect?",
+      "prompt": "A friendship has become mostly about comparing grades, career progress, accomplishments, or opportunities. How could you introduce other ways to connect?",
       "displayLevel": 5,
       "category": "real_life_scenario"
     },
     {
       "id": "connect_130",
-      "prompt": "Your community is discussing how to create more opportunities for teenagers to form friendships offline. What idea would you share?",
+      "prompt": "Your community is discussing how to create more opportunities for teens and young adults to form friendships offline. What idea would you share?",
       "displayLevel": 5,
       "category": "real_life_scenario"
     },
@@ -2604,7 +2604,7 @@
     },
     {
       "id": "connect_134",
-      "prompt": "A friend tells you they are going through something that is beyond what you know how to help with. How could you be supportive while encouraging them to seek appropriate help, such as a trusted adult?",
+      "prompt": "A friend tells you they're going through something beyond what you know how to help with. How could you show care while encouraging them to seek appropriate help from a trusted adult, support person, or qualified professional?",
       "displayLevel": 5,
       "category": "real_life_scenario"
     },
@@ -2720,7 +2720,7 @@
     },
     {
       "id": "explore_003",
-      "prompt": "Your school offers two activities at the same time, one familiar and one completely new. How would you choose between them?",
+      "prompt": "You have a chance to join one of two activities at the same time, one familiar and one completely new. How would you choose between them?",
       "displayLevel": 1,
       "category": "real_life_scenario"
     },
@@ -2738,7 +2738,7 @@
     },
     {
       "id": "explore_006",
-      "prompt": "A teacher offers several project topics. How would you identify one you're curious about rather than simply picking the easiest option?",
+      "prompt": "You can choose the topic of a project at school, work, or in your free time. How would you identify one you're genuinely curious about rather than simply picking the easiest option?",
       "displayLevel": 1,
       "category": "real_life_scenario"
     },
@@ -2756,7 +2756,7 @@
     },
     {
       "id": "explore_009",
-      "prompt": "Someone asks what you would like to learn outside of school if there were no grades involved. What would you choose?",
+      "prompt": "Someone asks what you would like to learn purely for your own interest, without worrying about grades, qualifications, or career benefits. What would you choose?",
       "displayLevel": 1,
       "category": "real_life_scenario"
     },
@@ -2774,7 +2774,7 @@
     },
     {
       "id": "explore_012",
-      "prompt": "A classmate asks what motivates you to improve at something. How would you reflect on what actually keeps you interested?",
+      "prompt": "Someone asks what motivates you to improve at something. How would you reflect on what actually keeps you interested?",
       "displayLevel": 1,
       "category": "real_life_scenario"
     },
@@ -2888,7 +2888,7 @@
     },
     {
       "id": "explore_031",
-      "prompt": "Someone asks you to describe yourself without mentioning your school, grades, or achievements. What would you tell them?",
+      "prompt": "Someone asks you to describe yourself without mentioning where you study or work, your grades, job title, or achievements. What would you tell them?",
       "displayLevel": 2,
       "category": "real_life_scenario"
     },
@@ -2948,7 +2948,7 @@
     },
     {
       "id": "explore_041",
-      "prompt": "Your school is organizing a week of volunteering, and several causes are competing for your attention. How would you choose where to contribute?",
+      "prompt": "A volunteering opportunity comes up, and several causes are competing for your attention. How would you choose where to contribute?",
       "displayLevel": 2,
       "category": "real_life_scenario"
     },
