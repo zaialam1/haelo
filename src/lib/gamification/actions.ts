@@ -1,5 +1,6 @@
 "use server";
 
+import { ensureFirstStardust } from "@/lib/gamification/ensureFirstStardust";
 import { processGamificationEvent } from "@/lib/gamification/process";
 import type {
   GamificationEvent,
@@ -34,7 +35,17 @@ export async function runGamificationEventAction(
   if (!user || user.is_anonymous) return emptyResult;
 
   try {
-    return await processGamificationEvent(createAdminClient(), user.id, event);
+    const admin = createAdminClient();
+    const result = await processGamificationEvent(admin, user.id, event);
+    if (event.type !== "session_completed") return result;
+    try {
+      const firstStardust = await ensureFirstStardust(admin, supabase, user.id, event.sessionId);
+      // Only a fresh completion celebrates; finishing again stays quiet.
+      return result.alreadyProcessed ? result : { ...result, firstStardust };
+    } catch (e) {
+      console.error("[gamification] first Stardust check failed:", e);
+      return result;
+    }
   } catch (e) {
     console.error("[gamification] process failed:", e);
     return emptyResult;

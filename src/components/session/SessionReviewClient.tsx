@@ -1,5 +1,6 @@
 "use client";
 
+import { announceFirstStardust } from "@/lib/gamification/firstStardust";
 import { useEffect, useRef, useState } from "react";
 import { useTransitionPush } from "@/components/transitions/useTransitionPush";
 import { FirstStarMoment } from "@/components/onboarding/FirstStarMoment";
@@ -92,6 +93,7 @@ export function SessionReviewClient({
   );
   const [showAnalysis, setShowAnalysis] = useState(false);
   const [showFirstStar, setShowFirstStar] = useState(false);
+  const [firstStardust, setFirstStardust] = useState(0);
   const [busy, setBusy] = useState(false);
   const [retryingAnalysis, setRetryingAnalysis] = useState(false);
   const [analysisFailure, setAnalysisFailure] = useState<string | null>(null);
@@ -238,7 +240,7 @@ export function SessionReviewClient({
     setBusy(true);
     try {
       await persistReflectionNow();
-      await completeSession(sessionId);
+      const reward = await completeSession(sessionId);
       if (guestMode) {
         trackEvent("guest_session_completed", {
           sessionId,
@@ -253,10 +255,12 @@ export function SessionReviewClient({
         });
       }
       if (showFirstStarMoment && !nextHref) {
+        setFirstStardust(reward);
         setShowFirstStar(true);
         setBusy(false);
         return;
       }
+      if (reward > 0) announceFirstStardust(reward);
       navigateTo(nextHref ?? flow.afterCompleteHref(sessionId));
     } catch (e) {
       setError(
@@ -636,7 +640,7 @@ export function SessionReviewClient({
       ) : null}
 
       {showFirstStar ? (
-        <FirstStarMoment continueHref={flow.afterCompleteHref(sessionId)} />
+        <FirstStarMoment stardust={firstStardust} continueHref={flow.afterCompleteHref(sessionId)} />
       ) : null}
     </div>
   );

@@ -2417,3 +2417,49 @@ body[data-tour-step] .home-bottom-nav {
 body[data-tour-step="journey"] .home-bottom-nav {
   visibility: visible;
 }
+body[data-tour-step] .universe-stage {
+  bottom: var(--tour-space, 19rem);
+}
+body[data-tour-step="stardust"] .universe-extras,
+body[data-tour-step="store"] .universe-extras {
+  display: flex;
+}
+body[data-tour-step="store"] .universe-store-link {
+  display: inline-flex;
+}
+body[data-tour-step] .home-utility-btn[data-tour-active="true"],
+body[data-tour-step] [data-tour="stardust"][data-tour-active="true"],
+body[data-tour-step] [data-tour="store"][data-tour-active="true"] {
+  outline-offset: 3px;
+  box-shadow: 0 0 0 9px color-mix(in srgb, var(--gold) 30%, transparent) !important;
+}
+body[data-tour-step] .home-utility-panel {
+  max-height: calc(100dvh - var(--tour-space, 16rem) - 8rem);
+  overflow-y: auto;
+}
+@media (max-width: 639px) {
+  body[data-tour-step] .home-utility-panel {
+    top: 7.25rem;
+    bottom: auto;
+  }
+  body[data-tour-step] .universe-intro {
+    visibility: hidden;
+  }
+  body[data-tour-step] .universe-stage {
+    top: 8rem;
+  }
+  body[data-tour-step] .voice-planet-map {
+    --orb-size: min(3.5rem, 8dvh);
+  }
+  body[data-tour-step] [data-tour="my-voice"] {
+    scale: 0.7;
+  }
+}
+@media (min-width: 640px) and (max-height: 900px) {
+  body[data-tour-step] [data-tour="my-voice"] {
+    scale: 0.65;
+  }
+  body[data-tour-step] .voice-planet-map {
+    --orb-size: min(var(--orb-max), 9dvh);
+  }
+}

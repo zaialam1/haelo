@@ -25,6 +25,7 @@ type PanelId = "streak" | "daily" | "notifications";
 const WEEK_LABELS = ["M", "T", "W", "T", "F", "S", "S"] as const;
 
 function UtilityButton({
+  tourId,
   active,
   onClick,
   ariaLabel,
@@ -33,6 +34,7 @@ function UtilityButton({
   pulse,
   children,
 }: {
+  tourId: string;
   active: boolean;
   onClick: () => void;
   ariaLabel: string;
@@ -48,6 +50,7 @@ function UtilityButton({
       aria-label={ariaLabel}
       aria-controls={ariaControls}
       aria-expanded={ariaExpanded}
+      data-tour={tourId}
       data-pulse={pulse ? "true" : "false"}
       className="home-utility-btn relative flex size-10 items-center justify-center rounded-full transition-transform hover:scale-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--violet)] sm:size-12"
       style={{
@@ -173,6 +176,7 @@ export function HomeUtilities({
     >
       <div className="flex flex-row items-center gap-1.5 sm:flex-col sm:gap-2">
         <UtilityButton
+          tourId="util-streak"
           active={panel === "streak"}
           onClick={() => toggle("streak")}
           ariaLabel={
@@ -199,6 +203,7 @@ export function HomeUtilities({
         </UtilityButton>
 
         <UtilityButton
+          tourId="util-daily"
           active={panel === "daily"}
           onClick={() => toggle("daily")}
           ariaLabel={
@@ -227,6 +232,7 @@ export function HomeUtilities({
         </UtilityButton>
 
         <UtilityButton
+          tourId="util-notifications"
           active={panel === "notifications"}
           onClick={() => toggle("notifications")}
           ariaLabel={

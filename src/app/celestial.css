@@ -1159,27 +1159,65 @@ html.dark .streak-sky {
 
 /* Below these heights the page scrolls instead of squeezing planets together. */
 .universe-page {
-  min-height: 38.75rem;
+  min-height: 42.25rem;
 }
 @media (max-width: 1023px) {
   .universe-page {
-    min-height: 46.5rem;
+    min-height: 50rem;
   }
 }
 @media (max-width: 639px) {
   .universe-page {
-    min-height: 40rem;
+    min-height: 44.25rem;
+  }
+}
+
+/* Permanent welcome above the daily prompt. */
+.universe-intro {
+  top: 5.25rem;
+  width: min(38rem, calc(100vw - 23rem));
+}
+.universe-welcome {
+  font-family: var(--font-fraunces), serif;
+  font-variation-settings: "opsz" 36, "SOFT" 80, "WONK" 0, "wght" 480;
+  font-size: 1.1875rem;
+  line-height: 1.35;
+  text-wrap: balance;
+  color: color-mix(in srgb, var(--violet) 70%, var(--foreground));
+  text-shadow: 0 0 14px var(--universe-map), 0 0 4px var(--universe-map);
+}
+@media (max-width: 1023px) {
+  .universe-welcome {
+    font-size: 1rem;
+  }
+}
+@media (max-width: 639px) {
+  .universe-intro {
+    top: 8.1rem;
+    width: min(24rem, calc(100vw - 2.5rem));
+  }
+  .universe-welcome {
+    font-size: 0.9375rem;
+  }
+}
+
+@media (max-width: 359px) {
+  .universe-intro {
+    width: calc(100vw - 1.5rem);
+  }
+  .universe-welcome {
+    font-size: 0.8125rem;
   }
 }
 
 /* Planets, rewards, and streak stars all measure from this box. */
 .universe-stage {
   position: absolute;
-  inset: 8.75rem 0 6rem;
+  inset: 12.25rem 0 6rem;
 }
 @media (max-width: 639px) {
   .universe-stage {
-    inset: 8.85rem 0 6.75rem;
+    inset: 13.1rem 0 6.75rem;
   }
 }
 

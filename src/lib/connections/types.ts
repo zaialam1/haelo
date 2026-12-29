@@ -58,6 +58,8 @@ export type AppNotification = {
   referenceId: string | null;
   readAt: string | null;
   createdAt: string;
+  /** Set on the notification for a first Stardust reward. */
+  firstStardust?: number;
 };
 
 export type NotificationRow = {

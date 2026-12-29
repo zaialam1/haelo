@@ -1,3 +1,4 @@
+import { readFirstStardust } from "@/lib/gamification/firstStardust";
 import { createClient } from "@/lib/supabase/server";
 import {
   mapNotificationRow,
@@ -20,7 +21,19 @@ export async function listOwnNotifications(): Promise<AppNotification[]> {
     .limit(20);
 
   if (error || !data) return [];
-  return (data as NotificationRow[]).map(mapNotificationRow);
+  const items = (data as NotificationRow[]).map(mapNotificationRow);
+  if (!items.some((n) => n.type === "milestone_moment")) return items;
+  const { data: first } = await supabase
+    .from("user_milestones")
+    .select("id, source_metadata")
+    .eq("user_id", user.id)
+    .eq("milestone_key", "first_session")
+    .maybeSingle();
+  const reward = readFirstStardust(first?.source_metadata);
+  if (!first || !reward) return items;
+  return items.map((n) =>
+    n.type === "milestone_moment" && n.referenceId === first.id ? { ...n, firstStardust: reward.amount } : n,
+  );
 }
 
 export async function countUnreadNotifications(): Promise<number> {

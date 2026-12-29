@@ -4,6 +4,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { StardustChip } from "@/components/cosmetics/StardustChip";
 import { STAR_PATH } from "@/components/celestial/StreakSky";
 import { TransitionLink } from "@/components/transitions/TransitionLink";
+import { firstStardustCopy } from "@/lib/gamification/firstStardust";
 import { fetchStreakStats } from "@/lib/home/streakStats";
 import { prefersReducedMotion } from "@/lib/motion/preferences";
 import {
@@ -22,7 +23,9 @@ export function StardustEarned({
   sessionId,
   earned,
   balance,
+  firstReward = false,
 }: {
+  firstReward?: boolean;
   sessionId: string;
   earned: number;
   balance: number;
@@ -66,6 +69,7 @@ export function StardustEarned({
 
   return (
     <div
+      role={firstReward ? "status" : undefined}
       className="mt-6 flex flex-wrap items-center gap-3 rounded-2xl px-4 py-3"
       style={{
         background: "color-mix(in srgb, var(--gold) 18%, var(--surface))",
@@ -73,7 +77,7 @@ export function StardustEarned({
       }}
     >
       <p ref={fromRef} className="text-sm font-semibold">
-        +{earned} Stardust earned
+        {firstReward ? firstStardustCopy(earned).title : `+${earned} Stardust earned`}
       </p>
       <span ref={chipRef} className="inline-flex">
         <StardustChip balance={balance} compact />

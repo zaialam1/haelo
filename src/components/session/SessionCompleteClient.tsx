@@ -17,6 +17,7 @@ type SessionCompleteClientProps = {
   promptText?: string | null;
   stardustEarned?: number;
   stardustBalance?: number;
+  firstReward?: boolean;
 };
 
 export function SessionCompleteClient({
@@ -26,6 +27,7 @@ export function SessionCompleteClient({
   promptText,
   stardustEarned = 0,
   stardustBalance = 0,
+  firstReward = false,
 }: SessionCompleteClientProps) {
   const content = getPlanetPageContent(planet);
   const accent = getVoicePlanetById(planet)?.color ?? "var(--violet)";
@@ -60,6 +62,7 @@ export function SessionCompleteClient({
           sessionId={sessionId}
           earned={stardustEarned}
           balance={stardustBalance}
+          firstReward={firstReward}
         />
       ) : null}
 

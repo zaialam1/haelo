@@ -3,6 +3,7 @@ import { headers } from "next/headers";
 import Script from "next/script";
 import { Fraunces, Plus_Jakarta_Sans } from "next/font/google";
 import { AnalyticsBootstrap } from "@/components/analytics/AnalyticsBootstrap";
+import { FirstStardustToast } from "@/components/gamification/FirstStardustToast";
 import { TransitionRoot } from "@/components/transitions/TransitionRoot";
 import "./globals.css";
 import "./celestial.css";
@@ -80,6 +81,7 @@ export default async function RootLayout({
         />
         <AnalyticsBootstrap />
         <TransitionRoot>{children}</TransitionRoot>
+        <FirstStardustToast />
       </body>
     </html>
   );

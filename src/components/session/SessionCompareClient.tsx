@@ -1,5 +1,6 @@
 "use client";
 
+import { announceFirstStardust } from "@/lib/gamification/firstStardust";
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useTransitionPush } from "@/components/transitions/useTransitionPush";
@@ -238,7 +239,8 @@ export function SessionCompareClient({
       if (choice) {
         await updateAuthenticityChoice(sessionId, choice);
       }
-      await completeSession(sessionId);
+      const reward = await completeSession(sessionId);
+      if (reward > 0) announceFirstStardust(reward);
       if (guestMode) {
         void import("@/lib/analytics/track")
           .then((m) =>

@@ -144,8 +144,8 @@ export function DecorateClient({ initialState }: DecorateClientProps) {
   const areas = universeAreas(stageSize);
   const stageInset =
     previewSize.width < 640
-      ? { top: 8.85 * 16, bottom: 6.75 * 16 }
-      : { top: 8.75 * 16, bottom: 6 * 16 };
+      ? { top: 13.1 * 16, bottom: 6.75 * 16 }
+      : { top: 12.25 * 16, bottom: 6 * 16 };
   const realStage = {
     w: previewSize.width,
     h: Math.max(280, previewSize.windowH - stageInset.top - stageInset.bottom),

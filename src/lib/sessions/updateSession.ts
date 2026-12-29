@@ -94,7 +94,8 @@ export async function updateAuthenticityChoice(
  * After completion, runs the centralized gamification event pipeline
  * (weekly goal, planet evolution moments, discoveries, milestones).
  */
-export async function completeSession(sessionId: string): Promise<void> {
+/** Resolves to the Stardust earned if this was the first eligible session, else 0. */
+export async function completeSession(sessionId: string): Promise<number> {
   const { supabase, user } = await requireUser();
   const completedAt = new Date().toISOString();
 
@@ -148,15 +149,17 @@ export async function completeSession(sessionId: string): Promise<void> {
 
   // Guests must not earn Stardust or account rewards.
   if (user.is_anonymous) {
-    return;
+    return 0;
   }
 
   // Gamification is idempotent — safe even if session was already completed.
+  let firstStardust = 0;
   try {
-    await runGamificationEventAction({
+    const rewards = await runGamificationEventAction({
       type: "session_completed",
       sessionId,
     });
+    firstStardust = rewards.firstStardust ?? 0;
     if (orbitJustCompleted && orbitProgressId) {
       await runGamificationEventAction({
         type: "orbit_completed",
@@ -166,6 +169,7 @@ export async function completeSession(sessionId: string): Promise<void> {
   } catch (e) {
     console.error("[gamification] post-complete hook failed:", e);
   }
+  return firstStardust;
 }
 
 async function advanceOrbitProgressAfterQuestion(opts: {

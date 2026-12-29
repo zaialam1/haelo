@@ -4,6 +4,8 @@ import { useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { markOnboardingMilestoneAction } from "@/lib/preferences/actions";
 import { trackEvent } from "@/lib/analytics/track";
+import { firstStardustCopy } from "@/lib/gamification/firstStardust";
+import { burstSparkles, centerOf } from "@/lib/motion/sparkle";
 
 /**
  * Shown once, right after the user's first completed session.
@@ -11,13 +13,24 @@ import { trackEvent } from "@/lib/analytics/track";
  */
 export function FirstStarMoment({
   continueHref,
+  stardust = 0,
 }: {
+  stardust?: number;
   /** Where "Continue" goes (the normal after-complete destination). */
   continueHref: string;
 }) {
   const router = useRouter();
   const marked = useRef(false);
   const dialogRef = useRef<HTMLDivElement>(null);
+  const rewardRef = useRef<HTMLParagraphElement>(null);
+
+  useEffect(() => {
+    if (stardust <= 0) return;
+    const timer = window.setTimeout(() => {
+      if (rewardRef.current) burstSparkles(centerOf(rewardRef.current), { count: 14, reach: 70 });
+    }, 550);
+    return () => window.clearTimeout(timer);
+  }, [stardust]);
 
   useEffect(() => {
     dialogRef.current?.focus();
@@ -74,6 +87,25 @@ export function FirstStarMoment({
         >
           It&apos;s saved in Journey. Tap it anytime to hear it again.
         </p>
+
+        {stardust > 0 ? (
+          <div
+            role="status"
+            className="mt-5 rounded-2xl border px-4 py-3"
+            style={{
+              background: "color-mix(in srgb, var(--gold) 20%, var(--surface))",
+              borderColor: "color-mix(in srgb, var(--gold) 55%, transparent)",
+            }}
+          >
+            <p ref={rewardRef} className="text-base font-semibold">
+              <span aria-hidden="true" style={{ color: "var(--violet)" }}>✦ </span>
+              {firstStardustCopy(stardust).title}
+            </p>
+            <p className="mt-1 text-sm leading-snug" style={{ color: "var(--foreground-muted)" }}>
+              {firstStardustCopy(stardust).body}
+            </p>
+          </div>
+        ) : null}
 
         <div className="mt-8 flex flex-col items-center gap-3">
           <button

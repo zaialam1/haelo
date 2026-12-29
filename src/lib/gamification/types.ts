@@ -135,6 +135,8 @@ export type ProcessGamificationResult = {
   reveals: GamificationReveal[];
   /** Total Stardust newly credited during this process call */
   stardustGranted: number;
+  /** Stardust earned when this was the user’s first eligible session. */
+  firstStardust?: number;
 };
 
 export type EligibleSessionLite = {

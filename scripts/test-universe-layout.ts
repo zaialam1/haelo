@@ -92,7 +92,7 @@ function controls({ size, w, h, top, stage }: Screen): Box[] {
     ? [
         circle("My Voice", mid, voice - 13, 104),
         box("My Voice label", mid - 28, voice + 45, 56, 20),
-        box("heading", mid - 126, 126, 252, 20),
+        box("heading", mid - 126, 130, 252, 84),
         box("weekly goal", mid - 59, h - 130, 118, 38),
         box("bottom bar", mid - 104, h - 69, 208, 69),
         box("tools", 12, 62, 132, 40),
@@ -102,7 +102,7 @@ function controls({ size, w, h, top, stage }: Screen): Box[] {
     : [
         circle("My Voice", mid, voice - 20, 192),
         box("My Voice label", mid - 36, voice + 84, 72, 24),
-        box("heading", mid - 135, 92, 270, 21),
+        box("heading", mid - 135, 84, 270, 84),
         box("weekly goal", mid - 61, h - 142, 122, 42),
         box("bottom bar", mid - 108, h - 71, 216, 71),
         box("tools", 20, 80, 48, 160),

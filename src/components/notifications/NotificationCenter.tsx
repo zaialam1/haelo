@@ -1,5 +1,6 @@
 "use client";
 
+import { firstStardustCopy } from "@/lib/gamification/firstStardust";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { TransitionLink } from "@/components/transitions/TransitionLink";
 import { ConnectionRequestPanel } from "@/components/connections/ConnectionRequestPanel";
@@ -40,6 +41,12 @@ const TYPE_COPY: Record<
   },
 };
 
+function copyFor(n: AppNotification) {
+  if (!n.firstStardust) return TYPE_COPY[n.type];
+  const { title, body } = firstStardustCopy(n.firstStardust);
+  return { title, context: body };
+}
+
 function relativeTime(iso: string): string {
   const then = new Date(iso).getTime();
   if (Number.isNaN(then)) return "";
@@ -67,7 +74,7 @@ function SimpleDetail({
   cta: string;
   onDone: () => void;
 }) {
-  const copy = TYPE_COPY[notification.type];
+  const copy = copyFor(notification);
   return (
     <div>
       <div className="flex items-start justify-between gap-3">
@@ -217,6 +224,19 @@ export function NotificationCenter({
         />
       );
     }
+    if (active.firstStardust) {
+      return (
+        <SimpleDetail
+          notification={active}
+          href="/store"
+          cta="Visit store"
+          onDone={() => {
+            setActive(null);
+            onClose();
+          }}
+        />
+      );
+    }
     return (
       <SimpleDetail
         notification={active}
@@ -334,7 +354,7 @@ function NotificationGroup({
       </p>
       <ul className="mt-2 space-y-2">
         {items.map((n) => {
-          const copy = TYPE_COPY[n.type];
+          const copy = copyFor(n);
           return (
             <li key={n.id}>
               <button

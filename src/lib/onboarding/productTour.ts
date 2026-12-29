@@ -2,27 +2,35 @@
  * Interactive product tour. Auto-starts for new users; skippable;
  * replayable from Settings.
  *
- * New users and replays get the same four steps: pick a planet, see a
- * practice question, see guided scenarios, then visit Journey.
+ * New users and replays get the same steps, covering every main feature
+ * before a first session is needed.
  */
 import type { VoicePlanetId } from "@/lib/home/voicePlanets";
 import type { OnboardingMilestone } from "@/lib/preferences/types";
 
 export const PRODUCT_TOUR_KEY = "halo_product_tour_v2";
 
-export type ProductTourStepId = "planet" | "practice" | "scenarios" | "journey";
+export const TOUR_STEPS = [
+  "planet",
+  "practice",
+  "scenarios",
+  "journey",
+  "voice",
+  "stardust",
+  "store",
+  "daily",
+  "streak",
+  "notifications",
+  "settings",
+] as const;
+
+export type ProductTourStepId = (typeof TOUR_STEPS)[number];
 
 export type ProductTourState = {
   step: ProductTourStepId;
   planet: VoicePlanetId | null;
 };
 
-export const TOUR_STEPS: readonly ProductTourStepId[] = [
-  "planet",
-  "practice",
-  "scenarios",
-  "journey",
-];
 const PLANETS: readonly string[] = ["express", "stand", "connect", "explore"];
 
 export function tourRoute(state: ProductTourState): string {
@@ -97,4 +105,8 @@ export function clearTourSession(): void {
 
 export function startTourSession(): void {
   writeTourState({ step: "planet", planet: null });
+}
+
+export function tourSteps(): readonly ProductTourStepId[] {
+  return TOUR_STEPS;
 }

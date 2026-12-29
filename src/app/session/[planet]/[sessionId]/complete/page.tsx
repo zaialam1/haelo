@@ -9,6 +9,8 @@ import {
   SessionNotFound,
   SessionShell,
 } from "@/lib/sessions/loadSessionPage";
+import { ensureFirstStardust } from "@/lib/gamification/ensureFirstStardust";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 
 type PageProps = {
@@ -45,6 +47,18 @@ export default async function SessionCompletePage({ params }: PageProps) {
       .eq("user_id", userId);
   }
 
+  // Covers sessions completed here, or whose reward step was interrupted.
+  let firstStardust = 0;
+  try {
+    const supabase = await createClient();
+    const { data: { user } } = await supabase.auth.getUser();
+    if (user && !user.is_anonymous && user.id === userId) {
+      firstStardust = await ensureFirstStardust(createAdminClient(), supabase, userId, sessionId);
+    }
+  } catch (e) {
+    console.error("[gamification] completion check failed:", e);
+  }
+
   const [stardustEarned, stardustBalance] = await Promise.all([
     loadStardustEarnedForSession(userId, sessionId),
     loadStardustBalance(userId),
@@ -57,7 +71,8 @@ export default async function SessionCompletePage({ params }: PageProps) {
         planet={planet}
         alreadyInJourney
         promptText={session.prompt_text_snapshot}
-        stardustEarned={stardustEarned}
+        stardustEarned={firstStardust || stardustEarned}
+        firstReward={firstStardust > 0}
         stardustBalance={stardustBalance}
       />
     </SessionShell>

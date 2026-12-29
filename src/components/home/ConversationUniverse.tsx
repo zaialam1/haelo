@@ -66,21 +66,29 @@ export function ConversationUniverse({
         ) : null}
       </UniverseSky>
 
-      <p
-        className="pointer-events-none absolute left-1/2 top-[7.85rem] z-20 w-[min(18rem,calc(100vw-2rem))] -translate-x-1/2 text-center text-[0.875rem] sm:top-[5.75rem] sm:w-auto sm:text-[0.9375rem]"
-        style={{ color: "var(--foreground-muted)" }}
-      >
-        What would you like to work on today?
-      </p>
+      <div className="universe-intro pointer-events-none absolute left-1/2 z-20 -translate-x-1/2 text-center">
+        <p className="universe-welcome">
+          Halo is a safe space to work on how you see yourself and how you want others to see you.
+        </p>
+        <p
+          className="mt-1.5 text-[0.8125rem] sm:mt-2 sm:text-[0.9375rem]"
+          style={{ color: "var(--foreground-muted)" }}
+        >
+          What would you like to work on today?
+        </p>
+      </div>
 
-      {hideExtras ? null : (
-      <div className="pointer-events-auto absolute right-3 top-[3.85rem] z-30 flex flex-col items-end gap-1.5 sm:right-6 sm:top-[5.25rem] sm:gap-2">
-        <StardustChip balance={stardustBalance} compact />
-        <div className="flex gap-1.5 sm:gap-2">
+      <div
+        className={`universe-extras pointer-events-auto absolute right-3 top-[3.85rem] z-30 flex-col items-end gap-1.5 sm:right-6 sm:top-[5.25rem] sm:gap-2 ${hideExtras ? "hidden" : "flex"}`}
+      >
+        <div data-tour="stardust" className="flex">
+          <StardustChip balance={stardustBalance} compact />
+        </div>
+        <div data-tour="store" className="flex gap-1.5 sm:gap-2">
           <TransitionLink
             href="/store"
             variant="fade"
-            className="hidden rounded-full px-3 py-1.5 text-[0.75rem] font-semibold sm:inline-flex"
+            className="universe-store-link hidden rounded-full px-2.5 py-1 text-[0.6875rem] font-semibold sm:inline-flex sm:px-3 sm:py-1.5 sm:text-[0.75rem]"
             style={{
               background: "color-mix(in srgb, var(--surface) 70%, transparent)",
               color: "var(--foreground)",
@@ -103,7 +111,6 @@ export function ConversationUniverse({
           </TransitionLink>
         </div>
       </div>
-      )}
 
       {showWeeklyGoal ? (
         <div className="pointer-events-none absolute inset-x-0 bottom-[5.75rem] z-20 flex justify-center sm:bottom-[6.25rem]">
