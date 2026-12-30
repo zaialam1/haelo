@@ -208,4 +208,7 @@ export const TESTING_MIGRATION_ORDER = [
   "20270102_abuse_and_reward_locks.sql",
   "20270103_signup_csp_permissions.sql",
   "20270104_signup_eligibility_carryforward.sql",
+  "20270104c_impact_stats.sql",
+  "20270104d_site_visits.sql",
+  "20270105_impact_anonymous_sessions.sql",
 ];

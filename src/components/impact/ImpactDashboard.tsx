@@ -185,7 +185,7 @@ export function ImpactDashboard() {
               <Stat label="Registered users" value={num(stats.users)} note="Confirmed accounts" />
               <Stat label="Active users" value={num(stats.activeUsers)} note="Finished at least one session" />
               <Stat label="Completed sessions" value={num(stats.sessions)} note="By registered users" />
-              <Stat label="Sessions per active user" value={stats.activeUsers ? stats.averageSessions.toFixed(1) : "0"} note="Average" />
+              <Stat label="All sessions" value={num(stats.totalSessions)} note="Including guest recordings" />
             </dl>
             <div className="mt-5 grid items-start gap-5 lg:grid-cols-[3fr_2fr]">
               <Panel title="User growth">
@@ -196,7 +196,7 @@ export function ImpactDashboard() {
               </Panel>
             </div>
             <p className={`mt-6 text-sm leading-relaxed ${MUTED}`}>
-              Visits are anonymous, so repeat visitors are counted each time they stop by. All-time user and session totals exclude guests, test accounts, and deleted data. In guided scenarios, every question counts as a separate session.
+              Visits are anonymous, so repeat visitors are counted each time they stop by. User totals exclude guests, test accounts, and deleted data. All sessions includes guest recordings, even after those recordings were removed. In guided scenarios, every question counts as a separate session.
             </p>
           </>
         ) : (
