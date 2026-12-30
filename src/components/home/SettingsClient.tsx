@@ -47,18 +47,22 @@ type SettingsProfile = AccountProfile & {
 
 function SettingsSection({
   title,
+  order,
   children,
 }: {
   title: string;
+  /** Position in the single-column phone layout. */
+  order: number;
   children: React.ReactNode;
 }) {
   return (
     <section
-      className="mt-5 rounded-2xl border px-5 py-5 first:mt-0"
+      className="mt-5 rounded-2xl border px-5 py-5 first:mt-0 lg:px-6 lg:first:mt-0"
       style={{
         background: "var(--surface)",
         borderColor: "var(--surface-border)",
         boxShadow: "var(--shadow-soft)",
+        order,
       }}
     >
       <p
@@ -263,7 +267,7 @@ export function SettingsClient({
           backgroundColor: "var(--background)",
         }}
       >
-        <div className="mx-auto flex h-14 max-w-lg items-center gap-3 px-4 sm:h-16 sm:px-6">
+        <div className="mx-auto flex h-14 max-w-lg items-center gap-3 px-4 sm:h-16 sm:px-6 lg:max-w-6xl lg:px-8">
           <TransitionLink
             href="/home"
             variant="fade"
@@ -283,10 +287,32 @@ export function SettingsClient({
         </div>
       </header>
 
-      <main className="page-rise mx-auto w-full max-w-lg flex-1 px-4 py-8 sm:px-6">
-        <SettingsSection title="Account">
+      <main className="page-rise mx-auto w-full max-w-lg flex-1 px-4 py-8 sm:px-6 lg:max-w-6xl lg:px-8">
+        {ready && account ? (
+          <div className="mb-5 lg:mb-5 lg:flex lg:items-center lg:justify-between lg:gap-6 lg:rounded-2xl lg:border lg:border-[var(--surface-border)] lg:bg-[var(--surface)] lg:px-6 lg:py-4">
+            <div className="hidden lg:block">
+              <p className="font-semibold">Halo tour</p>
+              <p className="text-sm text-[var(--foreground-muted)]">Walk through your Universe and its features again.</p>
+            </div>
+              <button
+                type="button"
+                disabled={busy}
+                onClick={() => {
+                  startTourSession();
+                  router.push("/home");
+                }}
+                className="inline-flex min-h-11 w-full items-center justify-center rounded-full bg-[var(--violet)] px-5 py-2.5 text-sm font-semibold text-[var(--on-violet)] transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--violet)] disabled:opacity-50 lg:w-auto lg:shrink-0 lg:px-8"
+              >
+                Replay tour
+              </button>
+          </div>
+        ) : null}
+
+        <div className="flex flex-col lg:grid lg:grid-cols-3 lg:gap-5">
+        <div className="contents lg:flex lg:flex-col lg:[&>section:last-child]:grow">
+        <SettingsSection title="Account" order={1}>
           {!ready ? null : account ? (
-            <dl className="space-y-4">
+            <dl className="space-y-4 lg:grid lg:grid-cols-2 lg:gap-x-4 lg:gap-y-3 lg:space-y-0 lg:[&>div:nth-last-child(-n+2)]:col-span-2">
               <div>
                 <dt
                   className="text-xs font-semibold"
@@ -372,7 +398,7 @@ export function SettingsClient({
                 >
                   Email
                 </dt>
-                <dd className="mt-1 text-[1.0625rem] font-medium break-all">
+                <dd className="mt-1 text-[1.0625rem] font-medium break-all lg:text-base lg:wrap-anywhere">
                   {account.email}
                 </dd>
               </div>
@@ -395,10 +421,8 @@ export function SettingsClient({
             </p>
           )}
         </SettingsSection>
-
         {ready && account ? (
-          <>
-            <SettingsSection title="Recording & Audio">
+            <SettingsSection title="Recording & Audio" order={2}>
               <p
                 className="text-sm leading-relaxed"
                 style={{ color: "var(--foreground)" }}
@@ -414,8 +438,13 @@ export function SettingsClient({
                 shared with connections automatically.
               </p>
             </SettingsSection>
+        ) : null}
+        </div>
 
-            <SettingsSection title="Notifications">
+        {ready && account ? (
+          <>
+          <div className="contents lg:flex lg:flex-col lg:[&>section:last-child]:grow">
+            <SettingsSection title="Notifications" order={3}>
               <ul className="space-y-3">
                 {NOTIFICATION_CATEGORIES.map((category) => {
                   const meta = NOTIFICATION_CATEGORY_LABELS[category];
@@ -469,8 +498,7 @@ export function SettingsClient({
                 })}
               </ul>
             </SettingsSection>
-
-            <SettingsSection title="Connections">
+            <SettingsSection title="Connections" order={4}>
               <p
                 className="text-sm leading-relaxed"
                 style={{ color: "var(--foreground)" }}
@@ -490,7 +518,7 @@ export function SettingsClient({
                 Connections cannot automatically see:
               </p>
               <ul
-                className="mt-2 list-disc space-y-1 pl-5 text-sm"
+                className="mt-2 list-disc space-y-1 pl-5 text-sm lg:grid lg:grid-cols-2 lg:gap-x-6"
                 style={{ color: "var(--foreground-muted)" }}
               >
                 <li>Recordings</li>
@@ -517,8 +545,9 @@ export function SettingsClient({
                 </p>
               ) : null}
             </SettingsSection>
-
-            <SettingsSection title="Privacy & AI">
+          </div>
+          <div className="contents lg:flex lg:flex-col lg:[&>section:last-child]:grow">
+            <SettingsSection title="Privacy & AI" order={5}>
               <p
                 className="text-sm leading-relaxed"
                 style={{ color: "var(--foreground-muted)" }}
@@ -537,8 +566,58 @@ export function SettingsClient({
                 not personality judgments or grades.
               </p>
             </SettingsSection>
-
-            <SettingsSection title="Data">
+            <SettingsSection title="Help" order={7}>
+              <p
+                className="text-sm leading-relaxed"
+                style={{ color: "var(--foreground-muted)" }}
+              >
+                Record short answers, get specific feedback, and practice
+                real-life scenarios on each planet. Your sessions stay private.
+              </p>
+              {feedbackDone ? (
+                <p
+                  className="mt-4 text-sm font-medium"
+                  style={{ color: "var(--violet)" }}
+                >
+                  Feedback sent. Thanks.
+                </p>
+              ) : (
+                <>
+                  <label className="mt-4 block">
+                    <span
+                      className="text-xs font-semibold"
+                      style={{ color: "var(--foreground-muted)" }}
+                    >
+                      Send feedback
+                    </span>
+                    <textarea
+                      value={feedback}
+                      onChange={(e) => setFeedback(e.target.value)}
+                      maxLength={2000}
+                      rows={4}
+                      placeholder="What’s working? What’s confusing?"
+                      className="mt-1 w-full resize-none lg:h-20 rounded-2xl px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-[var(--violet)]"
+                      style={{
+                        background: "var(--background)",
+                        border: "1px solid var(--hairline)",
+                        color: "var(--foreground)",
+                      }}
+                    />
+                  </label>
+                  <button
+                    type="button"
+                    disabled={busy || feedback.trim().length < 1}
+                    onClick={sendFeedback}
+                    className="halo-btn mt-3 rounded-full bg-[var(--violet)] px-5 py-2.5 text-sm font-semibold text-[var(--on-violet)] disabled:opacity-60"
+                  >
+                    Send feedback
+                  </button>
+                </>
+              )}
+            </SettingsSection>
+          </div>
+            <div className="contents lg:col-span-3 lg:block">
+            <SettingsSection title="Data" order={6}>
               <p
                 className="text-sm leading-relaxed"
                 style={{ color: "var(--foreground-muted)" }}
@@ -562,7 +641,7 @@ export function SettingsClient({
                   You don&apos;t have any recordings to delete yet.
                 </p>
               ) : (
-                <ul className="mt-3 space-y-2">
+                <ul className="mt-3 space-y-2 lg:grid lg:max-h-80 lg:grid-cols-2 lg:items-start lg:gap-2 lg:space-y-0 lg:overflow-y-auto xl:grid-cols-3">
                   {sessions.slice(0, 12).map((session) => (
                     <li
                       key={session.id}
@@ -628,7 +707,7 @@ export function SettingsClient({
                 </ul>
               )}
 
-              <div className="mt-6 border-t pt-5" style={{ borderColor: "var(--hairline)" }}>
+              <div className="mt-6 border-t pt-5 lg:mt-4 lg:pt-4" style={{ borderColor: "var(--hairline)" }}>
                 <p
                   className="text-sm leading-relaxed"
                   style={{ color: "var(--foreground-muted)" }}
@@ -642,7 +721,7 @@ export function SettingsClient({
                     type="button"
                     onClick={() => setConfirmDelete(true)}
                     disabled={busy}
-                    className="mt-3 w-full rounded-full px-5 py-3 text-sm font-semibold transition-opacity hover:opacity-90 disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#9B2C2C]"
+                    className="mt-3 w-full rounded-full px-5 lg:w-auto lg:px-8 py-3 text-sm font-semibold transition-opacity hover:opacity-90 disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#9B2C2C]"
                     style={{
                       background: "color-mix(in srgb, #9B2C2C 12%, transparent)",
                       color: "#9B2C2C",
@@ -652,7 +731,7 @@ export function SettingsClient({
                   </button>
                 ) : (
                   <div
-                    className="mt-3 rounded-2xl border px-4 py-4"
+                    className="mt-3 rounded-2xl border px-4 py-4 lg:max-w-md"
                     style={{
                       borderColor: "color-mix(in srgb, #9B2C2C 35%, transparent)",
                       background: "color-mix(in srgb, #9B2C2C 8%, transparent)",
@@ -687,69 +766,10 @@ export function SettingsClient({
                 )}
               </div>
             </SettingsSection>
-
-            <SettingsSection title="Help">
-              <p
-                className="text-sm leading-relaxed"
-                style={{ color: "var(--foreground-muted)" }}
-              >
-                Record short answers, get specific feedback, and practice
-                real-life scenarios on each planet. Your sessions stay private.
-              </p>
-              <button
-                type="button"
-                disabled={busy}
-                onClick={() => {
-                  startTourSession();
-                  router.push("/home");
-                }}
-                className="mt-4 inline-flex min-h-11 w-full items-center justify-center rounded-full border-2 border-[var(--violet)] px-5 py-2.5 text-sm font-semibold text-[var(--violet)] transition-colors hover:bg-[var(--violet-soft)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--violet)] disabled:opacity-50"
-              >
-                Replay tour
-              </button>
-              {feedbackDone ? (
-                <p
-                  className="mt-4 text-sm font-medium"
-                  style={{ color: "var(--violet)" }}
-                >
-                  Feedback sent. Thanks.
-                </p>
-              ) : (
-                <>
-                  <label className="mt-4 block">
-                    <span
-                      className="text-xs font-semibold"
-                      style={{ color: "var(--foreground-muted)" }}
-                    >
-                      Send feedback
-                    </span>
-                    <textarea
-                      value={feedback}
-                      onChange={(e) => setFeedback(e.target.value)}
-                      maxLength={2000}
-                      rows={4}
-                      placeholder="What’s working? What’s confusing?"
-                      className="mt-1 w-full resize-none rounded-2xl px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-[var(--violet)]"
-                      style={{
-                        background: "var(--background)",
-                        border: "1px solid var(--hairline)",
-                        color: "var(--foreground)",
-                      }}
-                    />
-                  </label>
-                  <button
-                    type="button"
-                    disabled={busy || feedback.trim().length < 1}
-                    onClick={sendFeedback}
-                    className="halo-btn mt-3 rounded-full bg-[var(--violet)] px-5 py-2.5 text-sm font-semibold text-[var(--on-violet)] disabled:opacity-60"
-                  >
-                    Send feedback
-                  </button>
-                </>
-              )}
-            </SettingsSection>
+            </div>
           </>
         ) : null}
+        </div>
 
         {error ? (
           <p
@@ -765,12 +785,12 @@ export function SettingsClient({
           </p>
         ) : null}
 
-        <section className="mt-5 flex flex-col gap-3">
+        <section className="mt-5 flex flex-col gap-3 lg:mt-1 lg:items-center">
           <button
             type="button"
             onClick={logOut}
             disabled={busy}
-            className="w-full rounded-full border px-5 py-3 text-sm font-semibold transition-colors hover:bg-[var(--violet-soft)] disabled:opacity-70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--violet)]"
+            className="w-full rounded-full border px-5 lg:w-64 py-3 text-sm font-semibold transition-colors hover:bg-[var(--violet-soft)] disabled:opacity-70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--violet)]"
             style={{
               borderColor: "var(--hairline)",
               color: "var(--violet)",

@@ -2420,10 +2420,6 @@ body[data-tour-step="journey"] .home-bottom-nav {
 body[data-tour-step] .universe-stage {
   bottom: var(--tour-space, 19rem);
 }
-body[data-tour-step="stardust"] .universe-extras,
-body[data-tour-step="store"] .universe-extras {
-  display: flex;
-}
 body[data-tour-step] .home-utility-btn[data-tour-active="true"],
 body[data-tour-step] [data-tour="stardust"][data-tour-active="true"],
 body[data-tour-step] [data-tour="store"][data-tour-active="true"] {

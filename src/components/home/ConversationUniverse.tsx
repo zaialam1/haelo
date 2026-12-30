@@ -36,8 +36,6 @@ type ConversationUniverseProps = {
   userId?: string | null;
   /** A reveal is about to open over the Universe */
   waitForReveals?: boolean;
-  /** Rewards and decorations wait until the first session is done. */
-  hideExtras?: boolean;
 };
 
 export function ConversationUniverse({
@@ -49,7 +47,6 @@ export function ConversationUniverse({
   stardustBalance = 0,
   userId = null,
   waitForReveals = false,
-  hideExtras = false,
 }: ConversationUniverseProps = {}) {
   return (
     <section
@@ -79,7 +76,7 @@ export function ConversationUniverse({
       </div>
 
       <div
-        className={`universe-extras pointer-events-auto absolute right-3 top-[3.85rem] z-30 flex-col items-end gap-1.5 sm:right-6 sm:top-[5.25rem] sm:gap-2 ${hideExtras ? "hidden" : "flex"}`}
+        className="universe-extras flex pointer-events-auto absolute right-3 top-[3.85rem] z-30 flex-col items-end gap-1.5 sm:right-6 sm:top-[5.25rem] sm:gap-2"
       >
         <div data-tour="stardust" className="flex">
           <StardustChip balance={stardustBalance} compact />
