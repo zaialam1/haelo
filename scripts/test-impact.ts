@@ -10,9 +10,9 @@ assert.ok(!hasImpactAccess(null, token));
 assert.ok(!hasImpactAccess("Bearer ", ""));
 assert.ok(!hasImpactAccess("Bearer short", "short"));
 
-assert.equal(impactExclusions({ HALO_TEST_ACCOUNTS: "t@x.com" }), null);
-const ex = impactExclusions({ HALO_ADMIN_EMAILS: "A@x.com, b@x.com", HALO_OWNER_EMAIL: "o@x.com", HALO_TEST_ACCOUNTS: "t+*@x.com" })!;
-for (const e of ["a@x.com", "b@x.com", "o@x.com", "t+*@x.com"]) assert.ok(ex.includes(e));
+const ex = impactExclusions({ HALO_ADMIN_EMAILS: "A@x.com", HALO_OWNER_EMAIL: "o@x.com", HALO_TEST_ACCOUNTS: "T+*@x.com" });
+assert.ok(ex.includes("t+*@x.com"));
+assert.ok(!ex.includes("a@x.com") && !ex.includes("o@x.com"));
 
 const raw = { users: 5, activeUsers: 3, sessions: 7, growth: [{ day: "2026-12-29", added: 5, total: 5, email: "leak" }], planets: { express: 7, leak: 1 }, updatedAt: "2026-12-29T00:00:00Z", email: "leak" };
 const s = toImpactStats(raw);

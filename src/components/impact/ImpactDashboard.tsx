@@ -228,7 +228,7 @@ export function ImpactDashboard() {
               </Panel>
             </div>
             <p className={`mt-6 text-sm leading-relaxed ${MUTED}`}>
-              Totals cover all time and leave out guests, admins, and test accounts. Deleted accounts and sessions drop out of the totals. Each question in a guided scenario counts as one session.
+              Totals cover all time and leave out guests and test accounts. Deleted accounts and sessions drop out of the totals. Each question in a guided scenario counts as one session.
             </p>
           </>
         ) : (

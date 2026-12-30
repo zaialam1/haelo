@@ -12,10 +12,8 @@ export async function GET(request: Request) {
     return NextResponse.json({ error: "unauthorized" }, { status: 401, headers });
   }
   try {
-    const exclude = impactExclusions();
-    if (!exclude) throw new Error("no admin accounts configured");
     if (!cached || Date.now() - cached.at > 15_000) {
-      const { data, error } = await createAdminClient().rpc("impact_stats", { p_exclude: exclude });
+      const { data, error } = await createAdminClient().rpc("impact_stats", { p_exclude: impactExclusions() });
       if (error) throw new Error(error.message);
       cached = { at: Date.now(), stats: toImpactStats(data) };
     }

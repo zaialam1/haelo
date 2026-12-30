@@ -28,11 +28,9 @@ export function hasImpactAccess(header: string | null, expected = process.env.HA
 
 const list = (raw?: string) => (raw ?? "").split(",").map((v) => v.trim().toLowerCase()).filter(Boolean);
 
-/** Admin and test accounts to leave out. Null when no admins are configured. */
-export function impactExclusions(env: Record<string, string | undefined> = process.env): string[] | null {
-  const admins = [...list(env.HALO_ADMIN_EMAILS), ...list(env.HALO_OWNER_EMAIL)];
-  if (admins.length === 0) return null;
-  return [...new Set([...admins, ...list(env.HALO_TEST_ACCOUNTS), ...TEST_DOMAINS])];
+/** Test accounts to leave out. Admin accounts are counted. */
+export function impactExclusions(env: Record<string, string | undefined> = process.env): string[] {
+  return [...new Set([...list(env.HALO_TEST_ACCOUNTS), ...TEST_DOMAINS])];
 }
 
 const count = (v: unknown) => {
