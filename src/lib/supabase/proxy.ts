@@ -7,6 +7,8 @@ function isSafeNextPath(path: string | null): path is string {
   return Boolean(path && path.startsWith("/") && !path.startsWith("//"));
 }
 
+const isAuthCookie = (name: string) => /^sb-.+-auth-token(\.\d+)?$/.test(name);
+
 export async function updateSession(request: NextRequest) {
   let supabaseResponse = NextResponse.next({
     request,
@@ -44,11 +46,38 @@ export async function updateSession(request: NextRequest) {
   const claims = data?.claims as
     | { sub?: string; is_anonymous?: boolean }
     | undefined;
-  const userId = claims?.sub;
-  const isAuthenticated = Boolean(userId);
-  const isAnonymous = Boolean(claims?.is_anonymous);
+  let userId = claims?.sub;
+  let isAuthenticated = Boolean(userId);
+  let isAnonymous = Boolean(claims?.is_anonymous);
+  let clearedCookies: string[] = [];
 
   const path = request.nextUrl.pathname;
+
+  /**
+   * A token stays valid for a while after its account is deleted. Ask the
+   * auth server, and drop the session only when it is definitely gone.
+   */
+  async function dropEndedSession(): Promise<boolean> {
+    const { error } = await supabase.auth.getUser();
+    if (!error) return false;
+    const ended =
+      error.name === "AuthSessionMissingError" ||
+      error.code === "user_not_found" ||
+      error.code === "session_not_found";
+    if (!ended) return false;
+    clearedCookies = request.cookies.getAll().map((c) => c.name).filter(isAuthCookie);
+    clearedCookies.forEach((name) => request.cookies.delete(name));
+    supabaseResponse = NextResponse.next({ request });
+    userId = undefined;
+    isAuthenticated = false;
+    isAnonymous = false;
+    return true;
+  }
+
+  function finish(response: NextResponse) {
+    clearedCookies.forEach((name) => response.cookies.set(name, "", { path: "/", maxAge: 0 }));
+    return response;
+  }
   // Full signature checks happen on the destination page. Proxy only
   // requires that an eligibility cookie is present before guest/signup.
   const cookieEligible = Boolean(
@@ -94,12 +123,27 @@ export async function updateSession(request: NextRequest) {
     path === "/settings" ||
     path.startsWith("/admin");
 
+  const authPages = [
+    "/login",
+    "/signup",
+    "/login/professional",
+    "/signup/professional",
+  ];
+  if (
+    isAuthenticated &&
+    (authPages.includes(path) ||
+      path === "/try" ||
+      (isAnonymous && (isProtected || path.startsWith("/try/"))))
+  ) {
+    await dropEndedSession();
+  }
+
   // Anonymous guests only use /try (+ auth pages). Keep product surfaces closed.
   if (isAnonymous && isProtected) {
     const url = request.nextUrl.clone();
     url.pathname = "/try";
     url.search = "";
-    return NextResponse.redirect(url);
+    return finish(NextResponse.redirect(url));
   }
 
   if (!isAuthenticated && isProtected) {
@@ -108,7 +152,7 @@ export async function updateSession(request: NextRequest) {
       ? "/login/professional"
       : "/login";
     url.searchParams.set("next", path);
-    return NextResponse.redirect(url);
+    return finish(NextResponse.redirect(url));
   }
 
   // Guest practice requires eligibility before anonymous auth or recording.
@@ -117,13 +161,13 @@ export async function updateSession(request: NextRequest) {
       const url = request.nextUrl.clone();
       url.pathname = "/home";
       url.search = "";
-      return NextResponse.redirect(url);
+      return finish(NextResponse.redirect(url));
     }
     if (!isAuthenticated && !cookieEligible) {
       const url = request.nextUrl.clone();
       url.pathname = "/eligibility";
       url.searchParams.set("next", "/try");
-      return NextResponse.redirect(url);
+      return finish(NextResponse.redirect(url));
     }
   }
 
@@ -136,31 +180,25 @@ export async function updateSession(request: NextRequest) {
     const url = request.nextUrl.clone();
     url.pathname = "/eligibility";
     url.searchParams.set("next", path);
-    return NextResponse.redirect(url);
+    return finish(NextResponse.redirect(url));
   }
 
   if (path === "/signup/professional" && !isAuthenticated && !cookieEligible) {
     const url = request.nextUrl.clone();
     url.pathname = "/eligibility";
     url.searchParams.set("next", "/signup/professional");
-    return NextResponse.redirect(url);
+    return finish(NextResponse.redirect(url));
   }
 
   // Keep /forgot-password reachable while signed in (email reset / shared device).
   // Settings uses in-app change-password for the common case.
   // Anonymous guests may open signup/login to convert — do not bounce them to /home.
-  const authPages = [
-    "/login",
-    "/signup",
-    "/login/professional",
-    "/signup/professional",
-  ];
   if (isAuthenticated && !isAnonymous && authPages.includes(path)) {
     const next = request.nextUrl.searchParams.get("next");
     const url = request.nextUrl.clone();
     url.pathname = isSafeNextPath(next) ? next : "/home";
     url.search = "";
-    return NextResponse.redirect(url);
+    return finish(NextResponse.redirect(url));
   }
 
   // Old age-verification URLs now use the eligibility flow.
@@ -168,7 +206,7 @@ export async function updateSession(request: NextRequest) {
     const url = request.nextUrl.clone();
     url.pathname = "/eligibility";
     url.search = "";
-    return NextResponse.redirect(url);
+    return finish(NextResponse.redirect(url));
   }
 
   if (isAuthenticated && userId && !eligibilityExempt) {
@@ -178,6 +216,13 @@ export async function updateSession(request: NextRequest) {
       .eq("id", userId)
       .maybeSingle();
 
+    if (!profile && (isProtected || path.startsWith("/professional/")) && (await dropEndedSession())) {
+      const url = request.nextUrl.clone();
+      url.pathname = path.startsWith("/professional") ? "/login/professional" : "/login";
+      url.searchParams.set("next", path);
+      return finish(NextResponse.redirect(url));
+    }
+
     const status = profile?.eligibility_status ?? "unverified";
     const practiceEligible = isPracticeEligibleStatus(status);
 
@@ -185,7 +230,7 @@ export async function updateSession(request: NextRequest) {
       const url = request.nextUrl.clone();
       url.pathname = "/eligibility";
       url.search = "";
-      return NextResponse.redirect(url);
+      return finish(NextResponse.redirect(url));
     }
 
     if (
@@ -196,7 +241,7 @@ export async function updateSession(request: NextRequest) {
       const url = request.nextUrl.clone();
       url.pathname = "/eligibility";
       url.search = "";
-      return NextResponse.redirect(url);
+      return finish(NextResponse.redirect(url));
     }
 
     // One-time username setup for registered users only (not anonymous guests).
@@ -230,17 +275,17 @@ export async function updateSession(request: NextRequest) {
         const url = request.nextUrl.clone();
         url.pathname = "/onboarding/username";
         url.search = "";
-        return NextResponse.redirect(url);
+        return finish(NextResponse.redirect(url));
       }
 
       if (!mustChooseUsername && path === "/onboarding/username") {
         const url = request.nextUrl.clone();
         url.pathname = "/home";
         url.search = "";
-        return NextResponse.redirect(url);
+        return finish(NextResponse.redirect(url));
       }
     }
   }
 
-  return supabaseResponse;
+  return finish(supabaseResponse);
 }
