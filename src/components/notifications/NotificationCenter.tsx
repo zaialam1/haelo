@@ -240,10 +240,10 @@ export function NotificationCenter({
     return (
       <SimpleDetail
         notification={active}
-        href={active.type === "milestone_moment" ? "/journey" : "/home"}
+        href={active.type === "milestone_moment" ? "/milestones" : "/home"}
         cta={
           active.type === "milestone_moment"
-            ? "See it in Journey"
+            ? "See Milestones"
             : "Open Universe"
         }
         onDone={() => {

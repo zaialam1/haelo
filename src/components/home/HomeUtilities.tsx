@@ -18,6 +18,8 @@ import {
 } from "@/lib/home/streakStats";
 import type { AppNotification } from "@/lib/connections/types";
 import type { WeeklyVoiceProgress } from "@/lib/gamification/types";
+import { MilestonesButton } from "@/components/milestones/MilestonesButton";
+import type { NewMilestone } from "@/lib/gamification/collection";
 import { WeeklyConstellationGoal } from "@/components/gamification/WeeklyConstellationGoal";
 
 type PanelId = "streak" | "daily" | "notifications";
@@ -74,6 +76,8 @@ export function HomeUtilities({
   recipientIsProfessional = false,
   dailyQuestionText,
   weeklyProgress = null,
+  newMilestones,
+  waitForReveals = false,
 }: {
   initialNotifications?: AppNotification[];
   recipientIsProfessional?: boolean;
@@ -81,6 +85,8 @@ export function HomeUtilities({
   dailyQuestionText?: string;
   /** Weekly voice goal — secondary to Universe constellation, shown in streak panel */
   weeklyProgress?: WeeklyVoiceProgress | null;
+  newMilestones?: NewMilestone[];
+  waitForReveals?: boolean;
 }) {
   const [panel, setPanel] = useState<PanelId | null>(null);
   const [stats, setStats] = useState<StreakStats | null>(null);
@@ -274,6 +280,8 @@ export function HomeUtilities({
             ) : null}
           </span>
         </UtilityButton>
+
+        <MilestonesButton fresh={newMilestones} wait={waitForReveals} hidden={panel !== null} />
       </div>
 
       <div

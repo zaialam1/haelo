@@ -288,10 +288,6 @@ export function SessionReviewClient({
     await finishSession(leaveHref);
   }
 
-  async function handleLookLater() {
-    await finishSession();
-  }
-
   async function handleFinish() {
     await finishSession();
   }
@@ -509,18 +505,6 @@ export function SessionReviewClient({
             className="inline-flex min-h-12 items-center justify-center rounded-full bg-[var(--violet)] px-6 py-3.5 text-sm font-semibold text-[var(--on-violet)] transition-opacity hover:opacity-90 disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--violet)]"
           >
             See feedback
-          </button>
-          <button
-            type="button"
-            disabled={busy}
-            onClick={() => void handleLookLater()}
-            className="inline-flex min-h-12 items-center justify-center rounded-full px-6 py-3.5 text-sm font-semibold transition-opacity hover:opacity-80 disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--violet)]"
-            style={{
-              background: "color-mix(in srgb, var(--violet) 10%, transparent)",
-              color: "var(--foreground)",
-            }}
-          >
-            Read feedback later
           </button>
         </div>
       ) : (

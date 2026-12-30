@@ -15,12 +15,11 @@ export type SessionFlowConfig = {
   retryHref: (sessionId: string) => string;
   compareHref: (sessionId: string) => string;
   /**
-   * Where to go after the user finishes / looks later.
+   * Where to go after the user finishes.
    * For Orbits this usually resumes the Orbit (next question or synthesis).
    */
   afterCompleteHref: (sessionId: string) => string;
   finishLabel: string;
-  lookLaterLabel: string;
   reviewTitle?: string;
   completeTitle?: string;
   completeBody?: string;
@@ -45,7 +44,6 @@ export function planetSessionFlow(planet: Planet): SessionFlowConfig {
     afterCompleteHref: (sessionId) =>
       `/session/${planet}/${sessionId}/complete`,
     finishLabel: "Finish session",
-    lookLaterLabel: "Read feedback later",
     reviewTitle: "Session review",
     completeTitle: "Session complete",
     journeyHref: `/journey?planet=${planet}`,
@@ -70,7 +68,6 @@ export function guestSessionFlow(planet: Planet): SessionFlowConfig {
     afterCompleteHref: (sessionId) =>
       `/try/session/${planet}/${sessionId}/complete`,
     finishLabel: "Finish",
-    lookLaterLabel: "Finish for now",
     reviewTitle: "Session review",
     completeTitle: "Session complete",
     completeBody:
@@ -100,7 +97,6 @@ export function orbitSessionFlow(opts: {
     // Resume engine decides next question vs synthesis.
     afterCompleteHref: () => `/orbits/${orbitKey}/reflect`,
     finishLabel: "Continue",
-    lookLaterLabel: "Read feedback later",
     reviewTitle: "Your answer",
     completeTitle: "Answer saved",
     journeyHref: "/journey",

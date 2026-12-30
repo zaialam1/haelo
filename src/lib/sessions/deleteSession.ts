@@ -110,5 +110,6 @@ export async function deleteSessionAction(
   revalidatePath("/settings");
   revalidatePath("/journey");
   revalidatePath("/home");
+  revalidatePath("/milestones");
   return { ok: true };
 }

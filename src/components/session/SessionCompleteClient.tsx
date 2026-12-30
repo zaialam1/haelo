@@ -101,11 +101,11 @@ export function SessionCompleteClient({
 
       <div className="mt-8 flex flex-wrap gap-3">
         <TransitionLink
-          href={`/${planet}`}
+          href="/home"
           variant="fade"
           className="inline-flex min-h-12 items-center justify-center rounded-full bg-[var(--violet)] px-6 py-3 text-sm font-semibold text-[var(--on-violet)] transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--violet)]"
         >
-          Back to {content.label}
+          Back to Universe
         </TransitionLink>
         <TransitionLink
           href={`/journey?planet=${planet}`}

@@ -7,6 +7,7 @@ import { HomeUtilities } from "@/components/home/HomeUtilities";
 import { ConversationUniverse } from "@/components/home/ConversationUniverse";
 import { LazyGamificationReveal } from "@/components/gamification/LazyGamificationReveal";
 import { LazyProductTour } from "@/components/onboarding/LazyProductTour";
+import { newMilestonesFrom } from "@/lib/gamification/collection";
 import { WEEKLY_GOAL_INTRO_AFTER_SESSIONS } from "@/lib/gamification/config";
 import {
   countEligibleReflections,
@@ -50,16 +51,18 @@ export default async function HomePage() {
     onboarding,
     stardustBalance,
     cosmeticAssignments,
+    milestoneReveals,
   ] = await Promise.all([
     getUniversePlanetEvolutionLevels(userId),
     user ? listOwnNotifications() : Promise.resolve([]),
     user ? getOwnProfile() : Promise.resolve(null),
     getCurrentWeeklyVoiceProgress(userId),
-    getPendingGamificationReveals(userId, { priority: "any", limit: 4 }),
+    getPendingGamificationReveals(userId, { priority: "any", limit: 4, milestones: false }),
     countEligibleReflections(userId),
     userId ? getOnboardingSnapshot(userId) : Promise.resolve(null),
     loadStardustBalance(userId),
     loadUniverseDecorationAssignments(userId),
+    getPendingGamificationReveals(userId, { milestones: true, limit: 10 }),
   ]);
 
   const dailyQuestionText =
@@ -110,6 +113,8 @@ export default async function HomePage() {
         recipientIsProfessional={profile?.accountRole === "professional"}
         dailyQuestionText={dailyQuestionText}
         weeklyProgress={showWeeklyGoal ? weeklyProgress : null}
+        newMilestones={autoStartProductTour ? [] : newMilestonesFrom([...milestoneReveals, ...revealsToShow])}
+        waitForReveals={revealsToShow.length > 0}
       />
       <HomeBottomNav />
       <LazyProductTour autoStart={autoStartProductTour} />

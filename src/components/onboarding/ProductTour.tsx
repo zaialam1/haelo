@@ -3,6 +3,7 @@
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { STAR_PATH } from "@/components/celestial/StreakSky";
+import { MilestoneBadge } from "@/components/milestones/MilestoneBadge";
 import { TourDecorationPreview } from "@/components/onboarding/TourDecorationPreview";
 import { trackEvent } from "@/lib/analytics/track";
 import { STARDUST_FIRST_OF_DAY_BONUS, STARDUST_ORBIT_COMPLETE, STARDUST_SESSION } from "@/lib/cosmetics/config";
@@ -47,13 +48,14 @@ const TARGETS: Partial<Record<ProductTourStepId, string>> = {
   store: "store",
   daily: "util-daily",
   streak: "util-streak",
+  milestones: "util-milestones",
   notifications: "util-notifications",
   settings: "nav-settings",
 };
 
 const ICONS: Record<ProductTourStepId, string> = {
   planet: "◎", practice: "❝", scenarios: "⋯", journey: "✧", voice: "◉", stardust: "✦",
-  store: "❖", daily: "?", streak: "★", notifications: "✧", settings: "⚙︎",
+  store: "❖", daily: "?", streak: "★", milestones: "✪", notifications: "✧", settings: "⚙︎",
 };
 
 const target = (id: string) => document.querySelector<HTMLElement>(`[data-tour="${id}"]`);
@@ -165,8 +167,8 @@ export function ProductTour({ autoStart = false }: { autoStart?: boolean }) {
         if (el.closest('a[href^="/orbits/"]')) finish(true, true);
       } else if (state.step === "journey") {
         if (el.closest('a[href="/home"]')) finish(true, true);
-      } else if (el.closest('[data-tour="my-voice"], [data-tour="stardust"]')) {
-        // These two play a preview in the card.
+      } else if (el.closest('[data-tour="my-voice"], [data-tour="stardust"], [data-tour="util-milestones"]')) {
+        // These play a preview in the card.
         event.preventDefault();
         event.stopPropagation();
         setDemo((n) => n + 1);
@@ -253,6 +255,10 @@ export function ProductTour({ autoStart = false }: { autoStart?: boolean }) {
       title: "Streaks",
       body: "Each day in a row you practice adds a star to your sky. Tap the star counter to see your week.",
     },
+    milestones: {
+      title: "Milestones",
+      body: "Celebrate your progress as you build confidence. Unlock milestones through practice, reflection, and exploring your Universe.",
+    },
     notifications: {
       title: "Notifications",
       body: "Rewards, milestones, and updates show up behind the sparkle icon.",
@@ -263,6 +269,8 @@ export function ProductTour({ autoStart = false }: { autoStart?: boolean }) {
     },
   };
   const current = copy[state.step];
+  const samples = [["first_session", "First session"], ["first_all_planets", "All four planets"], ["first_orbit", "First scenario"]] as const;
+  const samplesOpen = demo > samples.length ? 1 : demo;
   const streakShown = Math.min(demo, 7) || 1;
 
   return (
@@ -412,6 +420,32 @@ export function ProductTour({ autoStart = false }: { autoStart?: boolean }) {
                   }}
                 >
                   Add a sample day
+                </button>
+              </div>
+            </Demo>
+          ) : null}
+
+          {state.step === "milestones" ? (
+            <Demo>
+              <ul className="grid grid-cols-3 gap-2 text-center text-xs">
+                {samples.map(([id, label], i) => (
+                  <li key={id} className="flex flex-col items-center gap-1">
+                    <MilestoneBadge id={id} locked={i >= samplesOpen} className={`size-14 ${i === samplesOpen - 1 ? "motion-safe:animate-[reveal-rise_0.4s_ease-out]" : ""}`} />
+                    {label}
+                  </li>
+                ))}
+              </ul>
+              <div className="mt-2 flex items-center justify-between gap-2">
+                <span className="text-xs" role="status" style={{ color: "var(--foreground-muted)" }}>Example: {samplesOpen} of 3 unlocked</span>
+                <button
+                  type="button"
+                  className={`min-h-11 rounded-full bg-[var(--surface)] px-3 text-xs font-semibold text-[var(--violet)] ${FOCUS}`}
+                  onClick={(e) => {
+                    setDemo(samplesOpen + 1);
+                    burstSparkles(centerOf(e.currentTarget), { count: 6, reach: 32 });
+                  }}
+                >
+                  {samplesOpen < 3 ? "Unlock a sample" : "Start over"}
                 </button>
               </div>
             </Demo>

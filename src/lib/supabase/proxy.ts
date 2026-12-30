@@ -102,6 +102,7 @@ export async function updateSession(request: NextRequest) {
     "/onboarding",
     "/store",
     "/decorate",
+    "/milestones",
     "/professional/home",
     "/professional/connections",
     "/professional/recommend",

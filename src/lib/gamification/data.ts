@@ -203,7 +203,7 @@ export async function getUserCelestialRewards(
 
 export async function getPendingGamificationReveals(
   userId: string | null,
-  opts?: { priority?: "immediate" | "deferred" | "any"; limit?: number },
+  opts?: { priority?: "immediate" | "deferred" | "any"; limit?: number; milestones?: boolean },
 ): Promise<GamificationReveal[]> {
   if (!userId) return [];
   const supabase = await createClient();
@@ -218,6 +218,10 @@ export async function getPendingGamificationReveals(
   if (opts?.priority && opts.priority !== "any") {
     query = query.eq("priority", opts.priority);
   }
+
+  if (opts?.milestones === true) query = query.eq("reveal_type", "milestone");
+  // The first Stardust message keeps its own reveal.
+  if (opts?.milestones === false) query = query.or("reveal_type.neq.milestone,payload->>firstStardust.not.is.null");
 
   const { data, error } = await query;
   if (error || !data) return [];

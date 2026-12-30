@@ -32,7 +32,7 @@ const emptyResult: ProcessGamificationResult = {
  * keep showing the old Stardust balance and progress.
  */
 function refreshRewardedPages() {
-  for (const path of ["/home", "/decorate", "/journey", "/my-voice", "/practice", "/connect", "/stand", "/explore", "/express"]) {
+  for (const path of ["/home", "/decorate", "/journey", "/milestones", "/my-voice", "/practice", "/connect", "/stand", "/explore", "/express"]) {
     revalidatePath(path);
   }
 }

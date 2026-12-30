@@ -20,6 +20,7 @@ export const TOUR_STEPS = [
   "store",
   "daily",
   "streak",
+  "milestones",
   "notifications",
   "settings",
 ] as const;
