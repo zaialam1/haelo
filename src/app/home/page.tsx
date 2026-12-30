@@ -70,7 +70,7 @@ export default async function HomePage() {
 
   const showWeeklyGoal = reflectionCount >= WEEKLY_GOAL_INTRO_AFTER_SESSIONS;
 
-  // Full product tour auto-starts for new users (0 sessions, never finished tour).
+  // Short product tour auto-starts for new users (0 sessions, never finished tour).
   const autoStartProductTour = Boolean(
     onboarding &&
       onboarding.completedSessionCount === 0 &&

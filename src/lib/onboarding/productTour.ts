@@ -2,28 +2,14 @@
  * Interactive product tour. Auto-starts for new users; skippable;
  * replayable from Settings.
  *
- * New users and replays get the same steps, covering every main feature
- * before a first session is needed.
+ * Covers the basics only: planets, questions, Try again, and Journey.
  */
 import type { VoicePlanetId } from "@/lib/home/voicePlanets";
 import type { OnboardingMilestone } from "@/lib/preferences/types";
 
-export const PRODUCT_TOUR_KEY = "halo_product_tour_v2";
+export const PRODUCT_TOUR_KEY = "halo_product_tour_v3";
 
-export const TOUR_STEPS = [
-  "planet",
-  "practice",
-  "scenarios",
-  "journey",
-  "voice",
-  "stardust",
-  "store",
-  "daily",
-  "streak",
-  "milestones",
-  "notifications",
-  "settings",
-] as const;
+export const TOUR_STEPS = ["planet", "practice", "retry", "journey"] as const;
 
 export type ProductTourStepId = (typeof TOUR_STEPS)[number];
 
@@ -36,7 +22,7 @@ const PLANETS: readonly string[] = ["express", "stand", "connect", "explore"];
 
 export function tourRoute(state: ProductTourState): string {
   if (state.step === "journey") return "/journey";
-  if (state.step === "practice" || state.step === "scenarios") {
+  if (state.step === "practice" || state.step === "retry") {
     return `/${state.planet ?? "express"}`;
   }
   return "/home";
@@ -47,8 +33,7 @@ export function tourCoveredMilestones(reached: ProductTourStepId): OnboardingMil
   const index = TOUR_STEPS.indexOf(reached);
   const covered: OnboardingMilestone[] = [];
   if (index >= 1) covered.push("planet_discovered");
-  if (index >= 2) covered.push("orbits_discovered");
-  if (index >= 3) covered.push("journey_discovered");
+  if (reached === "journey") covered.push("journey_discovered");
   return covered;
 }
 

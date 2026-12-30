@@ -292,7 +292,7 @@ export function SettingsClient({
           <div className="mb-5 lg:mb-5 lg:flex lg:items-center lg:justify-between lg:gap-6 lg:rounded-2xl lg:border lg:border-[var(--surface-border)] lg:bg-[var(--surface)] lg:px-6 lg:py-4">
             <div className="hidden lg:block">
               <p className="font-semibold">Halo tour</p>
-              <p className="text-sm text-[var(--foreground-muted)]">Walk through your Universe and its features again.</p>
+              <p className="text-sm text-[var(--foreground-muted)]">Walk through the basics again.</p>
             </div>
               <button
                 type="button"
