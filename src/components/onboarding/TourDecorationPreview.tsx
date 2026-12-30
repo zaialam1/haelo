@@ -26,13 +26,13 @@ export function TourDecorationPreview({ planet }: { planet: VoicePlanetId }) {
           className="flex h-24 min-w-0 flex-1 items-center justify-center overflow-hidden rounded-xl"
           style={{ background: "var(--universe-map)" }}
         >
-          <div key={item.key} style={{ marginRight: item.slotTypes[0] === "ring" ? 0 : 36 }}
+          <div key={item.key} style={{ marginRight: item.slotTypes[0] === "ring" ? 0 : 24 }}
             className="relative size-14 motion-safe:animate-[tile-pop_560ms_cubic-bezier(0.22,1.4,0.36,1)]">
             <EvolvedPlanet planetId={planet} level={1} gradientPrefix="tour-preview" className="relative z-[1]" style={{ width: "100%", height: "100%" }} />
             {item.slotTypes[0] === "ring" ? (
               <CosmeticsOrbDecorations assignments={[{ id: "tour", userId: "", planet, slotKey: "ring", cosmeticKey: item.key, updatedAt: "" }]} />
             ) : (
-              <span data-decoration="tour" className={`absolute left-[104%] ${item.slotTypes[0] === "moon" ? "-top-3" : "top-6"}`}>
+              <span data-decoration="tour" className={`absolute z-[2] ${item.slotTypes[0] === "moon" ? "left-[84%] -top-3" : "left-[82%] top-6"}`}>
                 <CosmeticSprite visual={item.visual} size={40} />
               </span>
             )}

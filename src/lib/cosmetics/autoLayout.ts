@@ -85,14 +85,35 @@ const ANGLES: Record<string, number[]> = {
   sky: [-130, -50, -90, 190],
 };
 
-function* orbit(cx: number, cy: number, radius: number, s: number, angles: number[], reach: number) {
-  const sweep = Array.from({ length: 24 }, (_, i) => (angles[0] ?? 0) + (i % 2 ? 1 : -1) * Math.ceil(i / 2) * 15);
+/**
+ * Distance from the planet's edge to the middle of a decoration, in
+ * decoration widths. Sprites have empty margins, so mascots and ground items
+ * lean on the planet while moons and sky items hover just off it.
+ */
+const HUG: Record<string, number> = { creature: 0.3, ground: 0.32, moon: 0.46, sky: 0.4 };
+
+/** The drawn part of a sprite, without its empty margins. */
+export const core = (b: Box): Box => around(b.x + b.w / 2, b.y + b.h / 2, b.w * 0.76, b.h * 0.8);
+
+/** Spots around a planet, closest first. `near` stops at the inner circle. */
+function* orbit(cx: number, cy: number, radius: number, s: number, angles: number[], hug: number, reach: number, lowest = 0.75) {
+  const sweep = Array.from({ length: 36 }, (_, i) => (angles[0] ?? 0) + (i % 2 ? 1 : -1) * Math.ceil(i / 2) * 10)
+    .filter((a) => Math.sin((a * Math.PI) / 180) <= lowest);
+  const order = [...angles, ...sweep];
   const at = (a: number, r: number) => around(cx + Math.cos((a * Math.PI) / 180) * r, cy + Math.sin((a * Math.PI) / 180) * r, s);
-  const start = radius + s * 0.5 + 4;
-  const step = Math.max(4, s / 6);
-  // Try each favorite direction up close before searching further out.
-  for (const a of angles) for (let r = start; r <= start + s * 0.5; r += step) yield at(a, r);
-  for (let r = start; r <= radius + reach; r += step) for (const a of [...angles, ...sweep]) yield at(a, r);
+  const start = radius + s * hug;
+  const step = Math.max(3, s / 8);
+  // Fill the whole inner circle before moving anything further out.
+  for (let r = start; r <= Math.max(start, radius + reach); r += step) for (const a of order) yield at(a, r);
+}
+
+/** Room a ring takes around its planet. */
+function ringRoom(rows: SlotAssignment[], cx: number, cy: number, orb: number): Box[] {
+  const ring = rows.find((r) => r.slotKey === "ring");
+  if (!ring) return [];
+  return ring.cosmeticKey === "halo_ring"
+    ? [{ ...around(cx, cy, orb * 1.3), round: true }]
+    : [around(cx, cy, orb * 1.36, orb * 0.5)];
 }
 
 function* spiral(cx: number, cy: number, s: number, reach: number) {
@@ -103,25 +124,45 @@ function* spiral(cx: number, cy: number, s: number, reach: number) {
   }
 }
 
-export function layoutUniverse(rows: SlotAssignment[], w: number, h: number, viewportW = w, extra: Box[] = [], measured?: ReturnType<typeof stageGeometry>) {
-  const g = measured ?? stageGeometry(w, h, viewportW);
+type Geometry = ReturnType<typeof stageGeometry>;
+
+/**
+ * `measured` is the real map during the tour. `planets` is where the planets
+ * really rest on the normal map.
+ */
+export function layoutUniverse(rows: SlotAssignment[], w: number, h: number, viewportW = w, extra: Box[] = [], measured?: Geometry, planets?: Geometry["planets"]) {
+  const g = measured ?? { ...stageGeometry(w, h, viewportW), ...(planets ? { planets } : {}) };
   const phone = g.size === "phone";
   const items = livePlacements(rows);
   const gap = phone ? 5 : 8;
-  const blocked: Box[] = [g.voice, g.voiceLabel, ...g.controls, ...extra];
-  for (const p of g.planets) {
-    const ringed = items.some((r) => r.planet === p.id && r.slotKey === "ring");
+  const shared: Box[] = [g.voice, g.voiceLabel, ...g.controls, ...extra];
+  const bodies = g.planets.map((p) => ({
+    id: p.id,
+    body: { ...around(p.cx, p.cy, p.orb), round: true },
     // Extra room above covers the float and hover growth.
-    blocked.push({ ...around(p.cx, p.cy - 3, p.orb + 8), round: true }, { ...p.label, y: p.label.y - 8, h: p.label.h + 8 });
-    if (ringed) blocked.push(around(p.cx, p.cy, p.orb * 1.4, p.orb * 0.7));
-  }
+    room: { ...around(p.cx, p.cy - 3, p.orb + 8), round: true },
+    label: { ...p.label, y: p.label.y - 8, h: p.label.h + 8 },
+    own: p.label,
+    ring: ringRoom(items.filter((r) => r.planet === p.id), p.cx, p.cy, p.orb),
+  }));
+  const blocked: Box[] = [...shared, ...bodies.flatMap((b) => [b.room, b.label, ...b.ring])];
+  const inside = (b: Box) => b.x >= 4 && b.y >= 0 && b.x + b.w <= w - 4 && b.y + b.h <= h;
   const fits = (b: Box, taken: Box[]) =>
-    b.x >= 4 && b.y >= 0 && b.x + b.w <= w - 4 && b.y + b.h <= h &&
-    !blocked.some((o) => clashes(b, o, gap)) && !taken.some((o) => clashes(b, o, gap));
+    inside(b) && !blocked.some((o) => clashes(b, o, gap)) && !taken.some((o) => clashes(b, o, gap));
+  const hugs = (b: Box, id: CosmeticsPlanetId, taken: Box[], space = gap / 2) => {
+    const c = core(b);
+    return inside(b) &&
+      !shared.some((o) => clashes(b, o, gap)) &&
+      !bodies.some((o) => o.id === id
+        ? clashes(c, o.own, 2) || o.ring.some((r) => clashes(c, r))
+        : clashes(b, o.room, gap) || clashes(b, o.label, gap) || o.ring.some((r) => clashes(b, r, gap))) &&
+      !taken.some((o) => clashes(c, core(o), space));
+  };
 
   const loose = items.filter((r) => r.slotKey !== "ring");
   const ordered = [...loose.filter((r) => r.planet !== "universe"), ...loose.filter((r) => r.planet === "universe")];
-  const halos = g.planets.map((p) => ({ ...around(p.cx, p.cy, p.orb * 1.5), round: true }));
+  // Outer Space items keep their distance so they don't look attached.
+  const halos = g.planets.map((p) => ({ ...around(p.cx, p.cy, p.orb * (phone ? 1.9 : 2)), round: true }));
   const areas = universeAreas(g.size);
 
   let placed: Placed[] = [];
@@ -130,36 +171,36 @@ export function layoutUniverse(rows: SlotAssignment[], w: number, h: number, vie
     for (const r of ordered) {
       const visual = getCosmeticByKey(r.cosmeticKey!)!.visual;
       const p = g.planets.find((q) => q.id === r.planet);
-      let s: number;
-      let cx0 = 0, cy0 = 0;
-      let spots: Iterable<Box>;
+      let spot: Box | undefined;
       if (p) {
-        s = Math.round((phone ? 32 : measured ? 40 : 48) * scale);
+        const s = Math.round((phone ? 32 : measured ? 40 : 48) * scale);
         const flip = p.cx > w / 2;
         const angles = (ANGLES[r.slotKey] ?? [0]).map((a) => (flip ? 180 - a : a));
-        spots = orbit(p.cx, p.cy, p.orb / 2, s, angles, Math.max(w, h));
+        const hug = HUG[r.slotKey] ?? 0.4;
+        // Spread neighbors out around the sides and top before using the corners by the label.
+        for (const [lowest, space] of [[0.5, s * 0.3], [0.5, gap / 2], [0.75, s * 0.3]] as const) {
+          for (const b of orbit(p.cx, p.cy, p.orb / 2, s, angles, hug, s * 0.5, lowest)) if (hugs(b, p.id, placed, space)) { spot = b; break; }
+          if (spot) break;
+        }
+        if (!spot) for (const b of orbit(p.cx, p.cy, p.orb / 2, s, angles, hug, s * 2.5)) if (hugs(b, p.id, placed)) { spot = b; break; }
+        if (!spot) for (const b of orbit(p.cx, p.cy, p.orb / 2, s, angles, hug, Math.max(w, h), 1)) if (hugs(b, p.id, placed)) { spot = b; break; }
       } else {
         const base = r.slotKey === "nebula_haze" ? (phone ? 60 : 88) : phone ? 42 : 60;
-        s = Math.round(base * scale);
+        const s = Math.round(base * scale);
         const a = areas.find((q) => q.slot === r.slotKey)?.box ?? { x: 40, y: 0, w: 20, h: 10 };
         const cx = Math.min(w - s / 2 - 6, Math.max(s / 2 + 6, ((a.x + a.w / 2) / 100) * w));
         const cy = Math.min(h - s / 2, Math.max(s / 2, ((a.y + a.h / 2) / 100) * h));
-        cx0 = cx; cy0 = cy;
-        spots = spiral(cx, cy, s, Math.max(w, h));
-      }
-      let spot: Box | undefined;
-      // Outer Space items first look for open sky away from the planets.
-      if (!p) for (const b of spiral(cx0, cy0, s, s * 3)) if (fits(b, placed) && !halos.some((o) => clashes(b, o))) { spot = b; break; }
-      for (const b of spot ? [spot] : spots) {
-        if (fits(b, placed)) {
-          placed.push({ ...b, id: r.id, visual, planet: r.planet });
-          break;
+        const spaceGap = phone ? 6 : 16;
+        for (const b of spiral(cx, cy, s, s * 3)) {
+          if (fits(b, placed) && !halos.some((o) => clashes(b, o)) && !placed.some((o) => clashes(b, o, spaceGap))) { spot = b; break; }
         }
+        if (!spot) for (const b of spiral(cx, cy, s, Math.max(w, h))) if (fits(b, placed)) { spot = b; break; }
       }
+      if (spot) placed.push({ ...spot, id: r.id, visual, planet: r.planet });
     }
     if (placed.length === ordered.length) break;
   }
-  return { placed, blocked, geometry: g };
+  return { placed, blocked, shared, geometry: g };
 }
 
 /**
@@ -170,19 +211,29 @@ export function layoutCloseUp(rows: SlotAssignment[], frame: Box) {
   const items = livePlacements(rows);
   const rings = items.filter((r) => r.slotKey === "ring");
   const loose = items.filter((r) => r.slotKey !== "ring");
-  const blocked: Box[] = [{ ...around(50, 50, 100), round: true }];
-  if (rings.length) blocked.push(around(50, 50, 140, 70));
-  let placed: Placed[] = [];
-  for (const s of [40, 34, 29, 25, 21, 18]) {
-    placed = [];
+  const blocked = ringRoom(rings, 50, 50, 100);
+  const arrange = (s: number, reach: number) => {
+    const placed: Placed[] = [];
     for (const r of loose) {
-      for (const b of orbit(50, 50, 47, s, ANGLES[r.slotKey] ?? [0], 200)) {
+      // The close-up planet has a wider rim.
+      for (const b of orbit(50, 50, 52, s, ANGLES[r.slotKey] ?? [0], HUG[r.slotKey] ?? 0.4, reach, 1)) {
         if (b.x < frame.x || b.y < frame.y || b.x + s > frame.x + frame.w || b.y + s > frame.y + frame.h) continue;
-        if ([...blocked, ...placed].some((o) => clashes(b, o, 3))) continue;
+        const c = core(b);
+        if (blocked.some((o) => clashes(c, o)) || placed.some((o) => clashes(c, core(o), 2))) continue;
         placed.push({ ...b, id: r.id, visual: getCosmeticByKey(r.cosmeticKey!)!.visual, planet: r.planet });
         break;
       }
     }
+    return placed;
+  };
+  // Slightly smaller items beside the planet look better than a second row.
+  for (const s of [40, 34, 29]) {
+    const placed = arrange(s, s * 0.6);
+    if (placed.length === loose.length) return { placed, rings };
+  }
+  let placed: Placed[] = [];
+  for (const s of [40, 34, 29, 25, 21, 18]) {
+    placed = arrange(s, 200);
     if (placed.length === loose.length) break;
   }
   return { placed, rings };
