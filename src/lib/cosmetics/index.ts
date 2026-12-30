@@ -2,12 +2,8 @@ export { COSMETICS_CATALOG, getCosmeticByKey, listCosmeticsForSlot } from "./cat
 export { stardustConfig } from "./config";
 export {
   getCosmeticsStateAction,
-  purchaseCosmeticAction,
-  placeCosmeticAction,
-  moveCosmeticPlacementAction,
+  decorateAction,
   removeCosmeticPlacementAction,
-  assignCosmeticSlotAction,
-  clearCosmeticSlotAction,
 } from "./actions";
 export {
   loadCosmeticsStateForUser,

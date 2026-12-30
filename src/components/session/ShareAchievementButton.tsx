@@ -2,101 +2,27 @@
 
 import { useState } from "react";
 import { trackEvent } from "@/lib/analytics";
+import { shareHalo } from "@/lib/share/shareHalo";
 
-const DEFAULT_SHARE_URL = "https://haelo-six.vercel.app";
-
-export type ShareAchievementButtonProps = {
-  /** Short label for what was completed, e.g. a planet name or Orbit title */
-  achievementLabel: string;
-  /** Optional prompt / question text to include in the share message */
-  promptText?: string | null;
-  shareUrl?: string;
-  className?: string;
-};
-
-function buildShareText(args: {
-  achievementLabel: string;
-  promptText?: string | null;
-  shareUrl: string;
-}): { title: string; text: string; url: string } {
-  const title = "Try Halo";
-  const prompt =
-    args.promptText?.trim() && args.promptText.trim().length > 0
-      ? args.promptText.trim()
-      : null;
-
-  const body = prompt
-    ? `I just practiced this on Halo: “${prompt}” Want to try it?`
-    : `I just did a ${args.achievementLabel} session on Halo. Want to try one?`;
-
-  return {
-    title,
-    text: `${body}\n${args.shareUrl}`,
-    url: args.shareUrl,
-  };
-}
-
-export function ShareAchievementButton({
-  achievementLabel,
-  promptText,
-  shareUrl = DEFAULT_SHARE_URL,
-  className,
-}: ShareAchievementButtonProps) {
+export function ShareAchievementButton({ className }: { className?: string }) {
   const [status, setStatus] = useState<"idle" | "copied" | "shared" | "error">(
     "idle",
   );
 
   async function handleShare() {
-    const payload = buildShareText({
-      achievementLabel,
-      promptText,
-      shareUrl,
-    });
-
-    try {
-      if (
-        typeof navigator !== "undefined" &&
-        typeof navigator.share === "function"
-      ) {
-        await navigator.share({
-          title: payload.title,
-          text: payload.text,
-          url: payload.url,
-        });
-        setStatus("shared");
-        trackEvent("session_share_clicked", {
-          method: "native",
-          surface: "achievement",
-        });
-        return;
-      }
-
-      if (
-        typeof navigator !== "undefined" &&
-        navigator.clipboard &&
-        typeof navigator.clipboard.writeText === "function"
-      ) {
-        await navigator.clipboard.writeText(payload.text);
-        setStatus("copied");
-        trackEvent("session_share_clicked", {
-          method: "clipboard",
-          surface: "achievement",
-        });
-        window.setTimeout(() => setStatus("idle"), 2500);
-        return;
-      }
-
+    const result = await shareHalo(navigator);
+    if (result === "cancelled") return;
+    if (result === "error") {
       setStatus("error");
-    } catch (error) {
-      // User cancelled the share sheet — treat as no-op.
-      if (
-        error instanceof DOMException &&
-        (error.name === "AbortError" || error.name === "NotAllowedError")
-      ) {
-        return;
-      }
-      setStatus("error");
+      return;
     }
+    trackEvent("session_share_clicked", { method: result, surface: "achievement" });
+    if (result === "native") {
+      setStatus("shared");
+      return;
+    }
+    setStatus("copied");
+    window.setTimeout(() => setStatus("idle"), 2500);
   }
 
   const label =
@@ -126,7 +52,7 @@ export function ShareAchievementButton({
         className="mt-2 text-[0.8125rem] leading-relaxed"
         style={{ color: "var(--foreground-muted)" }}
       >
-        Sends the question and a link. Your recording stays private.
+        Sends an invite and a link. Your answers stay private.
       </p>
     </div>
   );

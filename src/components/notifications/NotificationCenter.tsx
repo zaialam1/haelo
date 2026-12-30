@@ -228,8 +228,8 @@ export function NotificationCenter({
       return (
         <SimpleDetail
           notification={active}
-          href="/store"
-          cta="Visit store"
+          href="/decorate"
+          cta="Decorate"
           onDone={() => {
             setActive(null);
             onClose();

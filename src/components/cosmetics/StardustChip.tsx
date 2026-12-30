@@ -13,7 +13,7 @@ type StardustChipProps = {
  */
 export function StardustChip({
   balance,
-  href = "/store",
+  href = "/decorate",
   className,
   compact = false,
 }: StardustChipProps) {

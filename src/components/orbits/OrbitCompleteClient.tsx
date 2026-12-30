@@ -122,12 +122,12 @@ export function OrbitCompleteClient({
           </p>
           <StardustChip balance={stardustBalance} compact />
           <TransitionLink
-            href="/store"
+            href="/decorate"
             variant="fade"
             className="text-sm font-semibold underline-offset-2 hover:underline"
             style={{ color: "var(--violet)" }}
           >
-            Visit store
+            Decorate
           </TransitionLink>
         </div>
       ) : null}
@@ -233,7 +233,6 @@ export function OrbitCompleteClient({
 
       <ShareAchievementButton
         className="mt-8"
-        achievementLabel={orbitTitle}
       />
     </article>
   );

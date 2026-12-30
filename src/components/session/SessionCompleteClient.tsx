@@ -24,7 +24,6 @@ export function SessionCompleteClient({
   sessionId,
   planet,
   alreadyInJourney,
-  promptText,
   stardustEarned = 0,
   stardustBalance = 0,
   firstReward = false,
@@ -88,8 +87,6 @@ export function SessionCompleteClient({
 
       <ShareAchievementButton
         className="mt-10"
-        achievementLabel={content.label}
-        promptText={promptText}
       />
 
       <div className="mt-8 flex flex-wrap gap-3">

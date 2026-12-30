@@ -1,68 +1,77 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { SlotAssignment } from "@/lib/cosmetics/types";
 import { CosmeticSprite } from "@/components/cosmetics/CosmeticSprite";
-import {
-  packUniverseDecorations,
-  stageSizeForWidth,
-} from "@/lib/cosmetics/layout";
+import { layoutUniverse, stageGeometry, type Box } from "@/lib/cosmetics/autoLayout";
 
-type CosmeticsUniverseLayerProps = {
-  assignments: SlotAssignment[];
-};
+type Stage = { w: number; h: number; width: number; extra: Box[]; measured?: ReturnType<typeof stageGeometry> };
 
-export function CosmeticsUniverseLayer({
-  assignments,
-}: CosmeticsUniverseLayerProps) {
+/** The tour resizes the map, so read where everything really is. */
+function measure(rect: DOMRect) {
+  const g = stageGeometry(rect.width, rect.height, window.innerWidth);
+  const box = (el: Element | null | undefined): Box => {
+    const r = el?.getBoundingClientRect();
+    return r ? { x: r.left - rect.left, y: r.top - rect.top, w: r.width, h: r.height } : { x: -999, y: -999, w: 0, h: 0 };
+  };
+  const voice = document.querySelector('[data-tour="my-voice"]');
+  return {
+    ...g,
+    planets: g.planets.map((p) => {
+      const orb = document.querySelector(`[data-tour="planet-${p.id}"] [data-orb]`);
+      const body = box(orb);
+      return { ...p, body, label: box(orb?.nextElementSibling), orb: body.w, cx: body.x + body.w / 2, cy: body.y + body.h / 2 };
+    }),
+    voice: { ...box(voice?.children[0]), round: true },
+    voiceLabel: box(voice?.children[1]),
+    controls: [...document.querySelectorAll(".home-utility-btn")].map(box),
+  };
+}
+
+export function CosmeticsUniverseLayer({ assignments }: { assignments: SlotAssignment[] }) {
   const ref = useRef<HTMLDivElement>(null);
-  const [stage, setStage] = useState({ w: 390, h: 560, width: 390 });
+  const [stage, setStage] = useState<Stage | null>(null);
 
   useEffect(() => {
     const node = ref.current;
     if (!node) return;
     const update = () => {
       const rect = node.getBoundingClientRect();
-      setStage({
-        w: Math.max(1, rect.width),
-        h: Math.max(1, rect.height),
-        width: window.innerWidth,
-      });
+      // Measure real controls so nothing lands under them.
+      const extra = [...document.querySelectorAll(".universe-intro, .universe-extras, [data-universe-control], [data-voice-center] > :not(:first-child)")]
+        .map((el) => el.getBoundingClientRect())
+        .filter((r) => r.width > 0 && r.height > 0)
+        .map((r) => ({ x: r.left - rect.left, y: r.top - rect.top, w: r.width, h: r.height }));
+      setStage({ w: Math.max(1, rect.width), h: Math.max(1, rect.height), width: window.innerWidth, extra, measured: document.body.dataset.tourStep ? measure(rect) : undefined });
     };
     update();
     const observer = new ResizeObserver(update);
     observer.observe(node);
+    const tour = new MutationObserver(update);
+    tour.observe(document.body, { attributes: true, attributeFilter: ["data-tour-step"] });
     window.addEventListener("resize", update);
     return () => {
       observer.disconnect();
+      tour.disconnect();
       window.removeEventListener("resize", update);
     };
   }, []);
 
-  const active = assignments.filter(
-    (assignment) => assignment.cosmeticKey && assignment.planet === "universe",
-  );
-  const packed = packUniverseDecorations(
-    active,
-    stageSizeForWidth(stage.width),
-    stage.w,
-    stage.h,
-    stage.width,
+  const placed = useMemo(
+    () => (stage ? layoutUniverse(assignments, stage.w, stage.h, stage.width, stage.extra, stage.measured).placed : []),
+    [assignments, stage],
   );
 
   return (
-    <div
-      ref={ref}
-      className="pointer-events-none absolute inset-0 z-[2]"
-      aria-hidden="true"
-    >
-      {packed.map((item) => (
+    <div ref={ref} className="universe-decorations pointer-events-none absolute inset-0 z-[2]" aria-hidden="true">
+      {placed.map((b) => (
         <span
-          key={item.assignmentId}
-          className="absolute -translate-x-1/2 -translate-y-1/2 motion-safe:animate-[celestial-drift_14s_ease-in-out_infinite]"
-          style={{ left: `${item.left}%`, top: `${item.top}%` }}
+          key={b.id}
+          data-decoration={b.id}
+          className="absolute motion-safe:animate-[celestial-drift_14s_ease-in-out_infinite]"
+          style={{ left: b.x, top: b.y, width: b.w, height: b.h }}
         >
-          <CosmeticSprite visual={item.visual} size={item.size} />
+          <CosmeticSprite visual={b.visual} size={b.w} />
         </span>
       ))}
     </div>

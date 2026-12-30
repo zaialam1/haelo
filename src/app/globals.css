@@ -2424,9 +2424,6 @@ body[data-tour-step="stardust"] .universe-extras,
 body[data-tour-step="store"] .universe-extras {
   display: flex;
 }
-body[data-tour-step="store"] .universe-store-link {
-  display: inline-flex;
-}
 body[data-tour-step] .home-utility-btn[data-tour-active="true"],
 body[data-tour-step] [data-tour="stardust"][data-tour-active="true"],
 body[data-tour-step] [data-tour="store"][data-tour-active="true"] {
@@ -2461,5 +2458,13 @@ body[data-tour-step] .home-utility-panel {
   }
   body[data-tour-step] .voice-planet-map {
     --orb-size: min(var(--orb-max), 9dvh);
+  }
+}
+@media (min-width: 640px) and (max-height: 900px) {
+  body[data-tour-step="store"] .universe-intro {
+    visibility: hidden;
+  }
+  body[data-tour-step="store"] .universe-stage {
+    top: 6rem;
   }
 }

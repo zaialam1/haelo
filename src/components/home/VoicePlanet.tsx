@@ -66,7 +66,7 @@ export function VoicePlanetOrb({
           animation: `planet-float ${floatDuration}s ease-in-out ${floatDelaySec}s infinite`,
         }}
       >
-        <span className="relative overflow-visible" style={{ width: sizeCss, height: sizeCss }}>
+        <span data-orb className="relative overflow-visible" style={{ width: sizeCss, height: sizeCss }}>
           <span
             className="planet-hover-glow"
             style={{ ["--planet" as string]: planet.color }}

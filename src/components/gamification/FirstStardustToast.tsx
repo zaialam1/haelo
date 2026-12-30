@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { useOptionalPageTransition } from "@/components/transitions/PageTransitionProvider";
 import { FIRST_STARDUST_EVENT, firstStardustCopy } from "@/lib/gamification/firstStardust";
 import { burstSparkles, centerOf } from "@/lib/motion/sparkle";
 
@@ -8,6 +9,8 @@ import { burstSparkles, centerOf } from "@/lib/motion/sparkle";
 export function FirstStardustToast() {
   const [amount, setAmount] = useState(0);
   const starRef = useRef<HTMLSpanElement>(null);
+  // Start the countdown once the next page is visible.
+  const covered = useOptionalPageTransition()?.isTransitioning ?? false;
 
   useEffect(() => {
     const onReward = (event: Event) => setAmount((event as CustomEvent<number>).detail);
@@ -16,7 +19,7 @@ export function FirstStardustToast() {
   }, []);
 
   useEffect(() => {
-    if (!amount) return;
+    if (!amount || covered) return;
     const burst = window.setTimeout(() => {
       if (starRef.current) burstSparkles(centerOf(starRef.current), { count: 12, reach: 56 });
     }, 700);
@@ -25,7 +28,7 @@ export function FirstStardustToast() {
       window.clearTimeout(burst);
       window.clearTimeout(hide);
     };
-  }, [amount]);
+  }, [amount, covered]);
 
   const copy = amount ? firstStardustCopy(amount) : null;
   return (

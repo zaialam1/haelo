@@ -123,8 +123,9 @@ export default function Home() {
                 pressures on young people&apos;s mental health, Halo uses technology
                 to help teens and young adults develop genuine confidence.
                 Through guided self-expression, personalized AI feedback, and
-                everyday practice, Halo creates a space to grow without the
-                pressure to perform.
+                everyday practice, Halo creates a safe space to work on
+                self-perception, and in turn, your ability to affect how others
+                perceive you.
               </p>
               <div className="mt-9 flex w-full max-w-sm flex-col items-stretch gap-3">
                 <PrimaryCta

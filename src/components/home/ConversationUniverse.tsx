@@ -86,19 +86,6 @@ export function ConversationUniverse({
         </div>
         <div data-tour="store" className="flex gap-1.5 sm:gap-2">
           <TransitionLink
-            href="/store"
-            variant="fade"
-            className="universe-store-link hidden rounded-full px-2.5 py-1 text-[0.6875rem] font-semibold sm:inline-flex sm:px-3 sm:py-1.5 sm:text-[0.75rem]"
-            style={{
-              background: "color-mix(in srgb, var(--surface) 70%, transparent)",
-              color: "var(--foreground)",
-              border:
-                "1px solid color-mix(in srgb, var(--violet) 20%, transparent)",
-            }}
-          >
-            Store
-          </TransitionLink>
-          <TransitionLink
             href="/decorate"
             variant="fade"
             className="rounded-full px-2.5 py-1 text-[0.6875rem] font-semibold sm:px-3 sm:py-1.5 sm:text-[0.75rem]"
@@ -115,6 +102,7 @@ export function ConversationUniverse({
       {showWeeklyGoal ? (
         <div className="pointer-events-none absolute inset-x-0 bottom-[5.75rem] z-20 flex justify-center sm:bottom-[6.25rem]">
           <div
+            data-universe-control
             className="rounded-full px-2.5 py-1 sm:px-3 sm:py-1.5"
             style={{
               background: "color-mix(in srgb, var(--surface) 55%, transparent)",
@@ -147,7 +135,7 @@ export function ConversationUniverse({
           />
         ))}
 
-        <div className="pointer-events-none absolute top-1/2 left-1/2 z-30 flex -translate-x-1/2 -translate-y-1/2 flex-col items-center">
+        <div data-voice-center className="pointer-events-none absolute top-1/2 left-1/2 z-30 flex -translate-x-1/2 -translate-y-1/2 flex-col items-center">
           <MyVoiceOrb nested />
           {showMyVoiceCue ? <MyVoiceIntroCue /> : null}
         </div>

@@ -83,12 +83,12 @@ export function StardustEarned({
         <StardustChip balance={balance} compact />
       </span>
       <TransitionLink
-        href="/store"
+        href="/decorate"
         variant="fade"
         className="text-sm font-semibold underline-offset-2 hover:underline"
         style={{ color: "var(--violet)" }}
       >
-        Visit store
+        Decorate
       </TransitionLink>
     </div>
   );

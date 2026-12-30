@@ -1,67 +1,42 @@
-import { getCosmeticByKey } from "@/lib/cosmetics/catalog";
-import { packPlanetDecorations } from "@/lib/cosmetics/layout";
+import { layoutCloseUp, type Box } from "@/lib/cosmetics/autoLayout";
 import type { SlotAssignment } from "@/lib/cosmetics/types";
-import {
-  CosmeticSprite,
-  type SpritePart,
-} from "@/components/cosmetics/CosmeticSprite";
+import { CosmeticSprite } from "@/components/cosmetics/CosmeticSprite";
+import { CosmeticsOrbDecorations } from "@/components/cosmetics/CosmeticsOrbDecorations";
 
-type CosmeticsPlanetOverlayProps = {
-  assignments: SlotAssignment[];
-  className?: string;
-};
+/** Beside the planet, clear of the title underneath. */
+export const HERO_FRAME: Box = { x: -90, y: -8, w: 280, h: 116 };
+export const HERO_FRAME_WIDE: Box = { x: -8, y: -8, w: 158, h: 116 };
 
-export function CosmeticsPlanetOverlay({
-  assignments,
-  className,
-}: CosmeticsPlanetOverlayProps) {
-  const active = assignments.filter((assignment) => assignment.cosmeticKey);
-  if (active.length === 0) return null;
-  const packed = packPlanetDecorations(active);
-
+function Items({ assignments, frame, className }: { assignments: SlotAssignment[]; frame: Box; className?: string }) {
   return (
-    <div
-      className={`pointer-events-none absolute inset-0 overflow-visible ${className ?? ""}`}
-      aria-hidden="true"
-    >
-      {packed.flatMap((item) => {
-        const assignment = active.find((row) => row.id === item.assignmentId);
-        const cosmetic = assignment?.cosmeticKey
-          ? getCosmeticByKey(assignment.cosmeticKey)
-          : null;
-        if (!cosmetic) return [];
-        const parts: SpritePart[] =
-          item.slotKey === "ring" ? ["back", "front"] : ["whole"];
-        return parts.map((part) => (
-          <span
-            key={`${item.assignmentId}-${part}`}
-            className="absolute"
-            style={{
-              left: `${item.left}%`,
-              top: `${item.top}%`,
-              width: `${item.sizePct}%`,
-              height: `${item.sizePct}%`,
-              zIndex: part === "front" ? 2 : item.z,
-              transform: "translate(-50%, -50%)",
-            }}
-          >
-            <span
-              className={
-                item.slotKey === "creature"
-                  ? "companion-wander block h-full w-full"
-                  : "block h-full w-full"
-              }
-            >
-              <CosmeticSprite
-                visual={cosmetic.visual}
-                size={96}
-                part={part}
-                className="h-full w-full"
-              />
-            </span>
-          </span>
-        ));
-      })}
+    <div className={className}>
+      {layoutCloseUp(assignments, frame).placed.map((b) => (
+        <span
+          key={b.id}
+          data-decoration={b.id}
+          className="absolute"
+          style={{ left: `${b.x}%`, top: `${b.y}%`, width: `${b.w}%`, height: `${b.h}%`, zIndex: 2 }}
+        >
+          <CosmeticSprite visual={b.visual} size={96} className="h-full w-full" />
+        </span>
+      ))}
+    </div>
+  );
+}
+
+export function CosmeticsPlanetOverlay({ assignments, frame }: { assignments: SlotAssignment[]; frame?: Box }) {
+  if (assignments.length === 0) return null;
+  return (
+    <div className="pointer-events-none absolute inset-0 overflow-visible" aria-hidden="true">
+      <CosmeticsOrbDecorations assignments={assignments} />
+      {frame ? (
+        <Items assignments={assignments} frame={frame} />
+      ) : (
+        <>
+          <Items assignments={assignments} frame={HERO_FRAME} className="lg:hidden" />
+          <Items assignments={assignments} frame={HERO_FRAME_WIDE} className="max-lg:hidden" />
+        </>
+      )}
     </div>
   );
 }

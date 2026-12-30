@@ -4,11 +4,12 @@ import { HomeBottomNav } from "@/components/home/HomeBottomNav";
 import { HomeNavWithRole } from "@/components/home/HomeNavWithRole";
 import { DecorateClient } from "@/components/cosmetics/DecorateClient";
 import { loadCosmeticsStateForUser } from "@/lib/cosmetics/data";
+import { getUniversePlanetEvolutionLevels } from "@/lib/planets/data";
 import { createClient } from "@/lib/supabase/server";
 
 export const metadata: Metadata = {
   title: "Decorate | Halo",
-  description: "Place owned decorations onto slots in your private Universe.",
+  description: "Unlock decorations and add them to your Universe.",
 };
 
 export default async function DecoratePage() {
@@ -20,7 +21,11 @@ export default async function DecoratePage() {
     redirect("/login?next=/decorate");
   }
 
-  const state = (await loadCosmeticsStateForUser(user.id)) ?? {
+  const [loaded, levels] = await Promise.all([
+    loadCosmeticsStateForUser(user.id),
+    getUniversePlanetEvolutionLevels(user.id),
+  ]);
+  const state = loaded ?? {
     balance: 0,
     owned: [],
     assignments: [],
@@ -35,7 +40,7 @@ export default async function DecoratePage() {
       <HomeNavWithRole />
       <main className="relative z-10 w-full pb-28 pt-16 sm:pt-20">
         <div className="mx-auto w-full max-w-4xl px-4 sm:px-8 lg:px-12">
-          <DecorateClient initialState={state} />
+          <DecorateClient initialState={state} levels={levels} />
         </div>
       </main>
       <HomeBottomNav />

@@ -82,7 +82,7 @@ test("each step has its scene", () => {
   assert.equal(scene("/session/connect", "/session/connect/1/review"), "soft");
   assert.equal(scene("/session/connect/1/review", "/session/connect/1/retry"), "soft");
   assert.equal(scene("/session/connect/1/retry", "/session/connect/1/compare"), "align");
-  assert.equal(scene("/home", "/store"), "fade");
+  assert.equal(scene("/home", "/decorate"), "fade");
   assert.equal(scene("/journey", "/home"), "fade");
 });
 

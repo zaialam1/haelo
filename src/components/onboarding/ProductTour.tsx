@@ -3,9 +3,8 @@
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { STAR_PATH } from "@/components/celestial/StreakSky";
-import { CosmeticSprite } from "@/components/cosmetics/CosmeticSprite";
+import { TourDecorationPreview } from "@/components/onboarding/TourDecorationPreview";
 import { trackEvent } from "@/lib/analytics/track";
-import { getCosmeticByKey } from "@/lib/cosmetics/catalog";
 import { STARDUST_FIRST_OF_DAY_BONUS, STARDUST_ORBIT_COMPLETE, STARDUST_SESSION } from "@/lib/cosmetics/config";
 import { getVoicePlanetById, VOICE_PLANETS, type VoicePlanetId } from "@/lib/home/voicePlanets";
 import { burstSparkles, centerOf } from "@/lib/motion/sparkle";
@@ -57,8 +56,6 @@ const ICONS: Record<ProductTourStepId, string> = {
   store: "❖", daily: "?", streak: "★", notifications: "✧", settings: "⚙︎",
 };
 
-const PREVIEWS = ["alien_soft", "lantern_ground", "whisper_wisp"].flatMap((key) => getCosmeticByKey(key) ?? []);
-
 const target = (id: string) => document.querySelector<HTMLElement>(`[data-tour="${id}"]`);
 
 function highlightFor(state: ProductTourState): string | null {
@@ -85,7 +82,6 @@ export function ProductTour({ autoStart = false }: { autoStart?: boolean }) {
   const state = useMemo(() => parseTourState(raw), [raw]);
   const [triedNewQuestion, setTriedNewQuestion] = useState(false);
   const [demo, setDemo] = useState(0);
-  const [preview, setPreview] = useState<string | null>(null);
   const finishing = useRef(false);
   const cardRef = useRef<HTMLDivElement>(null);
 
@@ -197,7 +193,6 @@ export function ProductTour({ autoStart = false }: { autoStart?: boolean }) {
   const index = steps.indexOf(state.step);
   const isLast = index === steps.length - 1;
   const planet = state.planet ? getVoicePlanetById(state.planet) : undefined;
-  const chosen = PREVIEWS.find((item) => item.key === preview);
 
   function go(offset: number) {
     if (!state) return;
@@ -208,7 +203,6 @@ export function ProductTour({ autoStart = false }: { autoStart?: boolean }) {
     }
     closePanels();
     setDemo(0);
-    setPreview(null);
     const nextState = { ...state, step: next };
     writeTourState(nextState);
     const nextRoute = tourRoute(nextState);
@@ -248,8 +242,8 @@ export function ProductTour({ autoStart = false }: { autoStart?: boolean }) {
       body: "You earn Stardust by practicing. Your balance lives up here.",
     },
     store: {
-      title: "Store and decorating",
-      body: "Spend Stardust on decorations in the Store, then use Decorate to place them in your Universe.",
+      title: "Decorate",
+      body: "Make your Universe yours. Earn Stardust by practicing, then use it to unlock decorations for your planets.",
     },
     daily: {
       title: "Daily question",
@@ -397,31 +391,7 @@ export function ProductTour({ autoStart = false }: { autoStart?: boolean }) {
             </Demo>
           ) : null}
 
-          {state.step === "store" ? (
-            <Demo>
-              <div role="group" aria-label="Preview decorations" className="flex justify-center gap-3">
-                {PREVIEWS.map((item) => (
-                  <button
-                    key={item.key}
-                    type="button"
-                    aria-label={`Preview ${item.name}`}
-                    aria-pressed={preview === item.key}
-                    onClick={(e) => {
-                      setPreview(item.key);
-                      burstSparkles(centerOf(e.currentTarget), { count: 8, reach: 40 });
-                    }}
-                    className={`flex size-14 items-center justify-center rounded-2xl border-2 transition-transform motion-safe:hover:scale-110 ${preview === item.key ? "scale-110" : ""} ${FOCUS}`}
-                    style={{ borderColor: preview === item.key ? "var(--violet)" : "transparent", background: "var(--surface)" }}
-                  >
-                    <CosmeticSprite visual={item.visual} size={44} />
-                  </button>
-                ))}
-              </div>
-              <p className="mt-2 text-center text-xs" role="status">
-                {chosen ? `${chosen.name} costs ${chosen.price} Stardust in the Store.` : "Tap one for a preview."}
-              </p>
-            </Demo>
-          ) : null}
+          {state.step === "store" ? <TourDecorationPreview planet={state.planet ?? "express"} /> : null}
 
           {state.step === "streak" ? (
             <Demo>
