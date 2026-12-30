@@ -6,7 +6,6 @@ export type ImpactPlanet = (typeof IMPACT_PLANETS)[number];
 
 export type ImpactStats = {
   visits: number;
-  visitsSince: string | null;
   users: number;
   activeUsers: number;
   sessions: number;
@@ -41,17 +40,20 @@ const count = (v: unknown) => {
   return n;
 };
 
+/** Visits recorded before Halo's own counter started. */
+export function visitBaseline(raw = process.env.HALO_VISITS_BASELINE): number {
+  const value = raw?.trim();
+  return value && /^\d+$/.test(value) ? Number(value) : 0;
+}
+
 /** Copies only known numeric fields, so nothing else can reach a viewer. */
-export function toImpactStats(raw: unknown): ImpactStats {
+export function toImpactStats(raw: unknown, baseline = visitBaseline()): ImpactStats {
   const r = raw as Record<string, unknown>;
   const activeUsers = count(r.activeUsers);
   const sessions = count(r.sessions);
   const planets = (r.planets ?? {}) as Record<string, unknown>;
-  const since = r.visitsSince == null ? null : String(r.visitsSince);
-  if (since && !/^\d{4}-\d{2}-\d{2}$/.test(since)) throw new Error("bad impact stats");
   return {
-    visits: count(r.visits),
-    visitsSince: since,
+    visits: count(r.visits) + baseline,
     users: count(r.users),
     activeUsers,
     sessions,

@@ -1,6 +1,6 @@
 /** Run: npx tsx scripts/test-impact.ts */
 import assert from "node:assert/strict";
-import { hasImpactAccess, isCountableVisit, impactExclusions, toImpactStats } from "../src/lib/impact/stats";
+import { hasImpactAccess, isCountableVisit, impactExclusions, toImpactStats, visitBaseline } from "../src/lib/impact/stats";
 
 const token = "a".repeat(40);
 assert.ok(hasImpactAccess(`Bearer ${token}`, token));
@@ -14,8 +14,11 @@ const ex = impactExclusions({ HALO_ADMIN_EMAILS: "A@x.com", HALO_OWNER_EMAIL: "o
 assert.ok(ex.includes("t+*@x.com"));
 assert.ok(!ex.includes("a@x.com") && !ex.includes("o@x.com"));
 
-const raw = { visits: 9, visitsSince: "2026-12-29", users: 5, activeUsers: 3, sessions: 7, growth: [{ day: "2026-12-29", added: 5, total: 5, email: "leak" }], planets: { express: 7, leak: 1 }, updatedAt: "2026-12-29T00:00:00Z", email: "leak" };
-const s = toImpactStats(raw);
+const raw = { visits: 9, users: 5, activeUsers: 3, sessions: 7, growth: [{ day: "2026-12-29", added: 5, total: 5, email: "leak" }], planets: { express: 7, leak: 1 }, updatedAt: "2026-12-29T00:00:00Z", email: "leak" };
+const s = toImpactStats(raw, 139);
+assert.equal(s.visits, 148);
+assert.equal(visitBaseline("139"), 139);
+assert.equal(visitBaseline("-5"), 0);
 assert.equal(s.averageSessions, 2.3);
 assert.deepEqual(s.planets, { express: 7, stand: 0, connect: 0, explore: 0 });
 assert.ok(!JSON.stringify(s).includes("leak"));

@@ -216,9 +216,7 @@ export function ImpactDashboard() {
             <dl className={`${CARD} mt-8 flex flex-wrap items-center justify-between gap-x-8 gap-y-3`} data-stat="Website visits" style={{ background: "color-mix(in srgb, var(--gold) 14%, var(--surface))" }}>
               <div>
                 <dt className="text-sm font-semibold">Website visits</dt>
-                <dd className={`mt-1 text-sm leading-snug ${MUTED}`}>
-                  Everyone who opened Halo, signed in or not{stats.visitsSince ? `, since ${dayLabel(stats.visitsSince)}` : ""}
-                </dd>
+                <dd className={`mt-1 text-sm leading-snug ${MUTED}`}>Everyone who opened Halo, signed in or not</dd>
               </div>
               <dd className="text-4xl leading-none tabular-nums text-[var(--violet)] sm:text-5xl" style={DISPLAY}>{num(stats.visits)}</dd>
             </dl>
