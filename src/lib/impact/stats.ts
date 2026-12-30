@@ -10,7 +10,8 @@ export type ImpactStats = {
   activeUsers: number;
   sessions: number;
   averageSessions: number;
-  growth: { day: string; added: number; total: number }[];
+  /** Running totals only, with no dates or daily counts. */
+  growth: number[];
   planets: Record<ImpactPlanet, number>;
   updatedAt: string;
 };
@@ -58,11 +59,7 @@ export function toImpactStats(raw: unknown, baseline = visitBaseline()): ImpactS
     activeUsers,
     sessions,
     averageSessions: activeUsers ? Math.round((sessions / activeUsers) * 10) / 10 : 0,
-    growth: (r.growth as Record<string, unknown>[]).map((g) => {
-      const day = String(g.day);
-      if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) throw new Error("bad impact stats");
-      return { day, added: count(g.added), total: count(g.total) };
-    }),
+    growth: (r.growth as Record<string, unknown>[]).map((g) => count(g.total)),
     planets: Object.fromEntries(IMPACT_PLANETS.map((p) => [p, count(planets[p] ?? 0)])) as Record<ImpactPlanet, number>,
     updatedAt: new Date(String(r.updatedAt)).toISOString(),
   };

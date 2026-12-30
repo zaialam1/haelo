@@ -17,6 +17,7 @@ assert.ok(!ex.includes("a@x.com") && !ex.includes("o@x.com"));
 const raw = { visits: 9, users: 5, activeUsers: 3, sessions: 7, growth: [{ day: "2026-12-29", added: 5, total: 5, email: "leak" }], planets: { express: 7, leak: 1 }, updatedAt: "2026-12-29T00:00:00Z", email: "leak" };
 const s = toImpactStats(raw, 139);
 assert.equal(s.visits, 148);
+assert.deepEqual(s.growth, [5]);
 assert.equal(visitBaseline("139"), 139);
 assert.equal(visitBaseline("-5"), 0);
 assert.equal(s.averageSessions, 2.3);

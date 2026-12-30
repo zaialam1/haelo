@@ -11,8 +11,6 @@ const DISPLAY = { fontFamily: "var(--font-fraunces)", fontVariationSettings: '"o
 const CARD = "rounded-3xl border border-[var(--surface-border)] bg-[var(--surface)] p-5 shadow-[var(--shadow-soft)] sm:p-7";
 const MUTED = "text-[var(--foreground-muted)]";
 const num = (n: number) => n.toLocaleString("en-US");
-const dayLabel = (day: string) =>
-  new Date(`${day}T12:00:00Z`).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
 const plural = (n: number, word: string) => `${num(n)} ${word}${n === 1 ? "" : "s"}`;
 
 function Stat({ label, value, note }: { label: string; value: string; note: string }) {
@@ -35,48 +33,28 @@ function Panel({ title, note, children, className = "" }: { title: string; note?
   );
 }
 
-function Growth({ days }: { days: ImpactStats["growth"] }) {
-  const [picked, setPicked] = useState<number | null>(null);
-  if (days.length === 0) return <p className={`py-10 text-center ${MUTED}`}>Growth will show up here after the first signup.</p>;
+function Growth({ totals }: { totals: ImpactStats["growth"] }) {
+  if (totals.length === 0) return <p className={`py-10 text-center ${MUTED}`}>Growth will show up here after the first signup.</p>;
 
-  const max = Math.max(1, days[days.length - 1]!.total);
-  const x = (i: number) => (days.length === 1 ? 50 : (i / (days.length - 1)) * 100);
+  // Start from zero and keep a handful of points, so the line reads as one trend.
+  const steps = Math.min(totals.length, 8);
+  const points = [0, ...Array.from({ length: steps }, (_, i) => totals[Math.ceil(((i + 1) / steps) * totals.length) - 1]!)];
+  const total = points[steps]!;
+  const max = Math.max(1, total);
+  const x = (i: number) => (i / steps) * 100;
   const y = (v: number) => 100 - (v / max) * 92;
-  const line = days.map((d, i) => `${i ? "L" : "M"}${x(i)},${y(d.total)}`).join(" ");
-  const index = Math.min(picked ?? days.length - 1, days.length - 1);
-  const current = days[index]!;
-  const pick = (e: React.PointerEvent<HTMLDivElement>) => {
-    const r = e.currentTarget.getBoundingClientRect();
-    setPicked(Math.max(0, Math.min(days.length - 1, Math.round(((e.clientX - r.left) / r.width) * (days.length - 1)))));
-  };
+  // Flat handles at each point keep the curve from overshooting.
+  const line = points.reduce((d, v, i) => {
+    if (!i) return `M0,${y(v)}`;
+    const mid = (x(i - 1) + x(i)) / 2;
+    return `${d} C${mid},${y(points[i - 1]!)} ${mid},${y(v)} ${x(i)},${y(v)}`;
+  }, "");
 
   return (
     <div>
-      <p className="text-sm" aria-live="polite">
-        <span className="font-semibold">{dayLabel(current.day)}</span>
-        <span className={MUTED}> · {plural(current.total, "user")} total, {num(current.added)} new</span>
-      </p>
+      <p className="text-sm font-semibold">{plural(total, "user")} total</p>
       <div className="mx-2 mt-4">
-        <div
-          className="relative h-52 touch-pan-y border-b border-[var(--hairline)] focus-visible:outline-2 focus-visible:outline-offset-8 focus-visible:outline-[var(--violet)]"
-          role="slider"
-          tabIndex={0}
-          aria-label="Day"
-          aria-valuemin={0}
-          aria-valuemax={days.length - 1}
-          aria-valuenow={index}
-          aria-valuetext={`${dayLabel(current.day)}: ${plural(current.total, "user")} total, ${num(current.added)} new`}
-          onPointerMove={pick}
-          onPointerDown={pick}
-          onPointerLeave={(e) => e.pointerType === "mouse" && setPicked(null)}
-          onBlur={() => setPicked(null)}
-          onKeyDown={(e) => {
-            const step = e.key === "ArrowLeft" ? -1 : e.key === "ArrowRight" ? 1 : 0;
-            if (!step) return;
-            e.preventDefault();
-            setPicked(Math.max(0, Math.min(days.length - 1, index + step)));
-          }}
-        >
+        <div className="relative h-52 border-b border-[var(--hairline)]" role="img" aria-label={`User growth over time, up to ${plural(total, "user")}`}>
           <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="absolute inset-0 size-full overflow-visible" aria-hidden="true">
             <defs>
               <linearGradient id="impact-fill" x1="0" y1="0" x2="0" y2="1">
@@ -84,37 +62,20 @@ function Growth({ days }: { days: ImpactStats["growth"] }) {
                 <stop offset="1" stopColor="var(--rose)" stopOpacity="0.06" />
               </linearGradient>
             </defs>
-            <path d={`${line} L${x(days.length - 1)},100 L${x(0)},100 Z`} fill="url(#impact-fill)" />
+            <path d={`${line} L100,100 L0,100 Z`} fill="url(#impact-fill)" />
             <path d={line} fill="none" stroke="var(--violet)" strokeWidth="3" strokeLinejoin="round" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
           </svg>
           <span
             aria-hidden="true"
             className="absolute size-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full border-[3px] border-[var(--violet)] bg-[var(--gold)]"
-            style={{ left: `${x(index)}%`, top: `${y(current.total)}%` }}
+            style={{ left: "100%", top: `${y(total)}%` }}
           />
         </div>
-        <div className={`mt-3 flex text-xs ${MUTED} ${days.length === 1 ? "justify-center" : "justify-between"}`} aria-hidden="true">
-          <span>{dayLabel(days[0]!.day)}</span>
-          {days.length > 1 ? <span>{dayLabel(days[days.length - 1]!.day)}</span> : null}
+        <div className={`mt-3 flex justify-between text-xs ${MUTED}`} aria-hidden="true">
+          <span>Start</span>
+          <span>Now</span>
         </div>
       </div>
-      <details className="mt-5 text-sm">
-        <summary className="cursor-pointer font-semibold text-[var(--violet)]">See each day</summary>
-        <div className="mt-3 max-h-64 overflow-y-auto">
-          <table className="w-full text-left tabular-nums">
-            <thead className={MUTED}>
-              <tr><th className="py-1.5 font-medium">Day</th><th className="py-1.5 text-right font-medium">New</th><th className="py-1.5 text-right font-medium">Total</th></tr>
-            </thead>
-            <tbody>
-              {[...days].reverse().map((d) => (
-                <tr key={d.day} className="border-t border-[var(--hairline)]">
-                  <td className="py-1.5">{dayLabel(d.day)}</td><td className="py-1.5 text-right">{num(d.added)}</td><td className="py-1.5 text-right">{num(d.total)}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </details>
     </div>
   );
 }
@@ -206,7 +167,7 @@ export function ImpactDashboard() {
           {stats ? (
             <p role="status" className={`flex items-center gap-2 text-sm ${MUTED}`}>
               <span aria-hidden="true" className="size-2.5 rounded-full" style={{ background: status === "ok" ? "var(--gold)" : "var(--rose)" }} />
-              {status === "ok" ? `Updated ${updated}. Refreshes every minute.` : `Couldn’t refresh. Showing ${updated} and retrying.`}
+              {status === "ok" ? `Updated ${updated}` : `Couldn’t refresh. Showing ${updated} and retrying.`}
             </p>
           ) : null}
         </header>
@@ -227,15 +188,15 @@ export function ImpactDashboard() {
               <Stat label="Sessions per active user" value={stats.activeUsers ? stats.averageSessions.toFixed(1) : "0"} note="Average" />
             </dl>
             <div className="mt-5 grid items-start gap-5 lg:grid-cols-[3fr_2fr]">
-              <Panel title="User growth" note="Total registered users by day, Pacific time">
-                <Growth days={stats.growth} />
+              <Panel title="User growth">
+                <Growth totals={stats.growth} />
               </Panel>
-              <Panel title="Sessions by planet" note="Each planet is a practice area">
+              <Panel title="Sessions by planet">
                 <Planets stats={stats} />
               </Panel>
             </div>
             <p className={`mt-6 text-sm leading-relaxed ${MUTED}`}>
-              Visits are counted anonymously, so one person can visit more than once. User and session totals cover all time and leave out guests and test accounts. Deleted accounts and sessions drop out of those totals. Each question in a guided scenario counts as one session.
+              Visits are anonymous, so repeat visitors are counted each time they stop by. All-time user and session totals exclude guests, test accounts, and deleted data. In guided scenarios, every question counts as a separate session.
             </p>
           </>
         ) : (
