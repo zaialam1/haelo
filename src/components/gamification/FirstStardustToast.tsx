@@ -2,6 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useOptionalPageTransition } from "@/components/transitions/PageTransitionProvider";
+import { noteFirstStardustShown } from "@/lib/gamification/firstStardust";
+import { markFirstStardustSeenAction } from "@/lib/notifications/actions";
 import { FIRST_STARDUST_EVENT, firstStardustCopy } from "@/lib/gamification/firstStardust";
 import { burstSparkles, centerOf } from "@/lib/motion/sparkle";
 
@@ -13,7 +15,11 @@ export function FirstStardustToast() {
   const covered = useOptionalPageTransition()?.isTransitioning ?? false;
 
   useEffect(() => {
-    const onReward = (event: Event) => setAmount((event as CustomEvent<number>).detail);
+    const onReward = (event: Event) => {
+      setAmount((event as CustomEvent<number>).detail);
+      noteFirstStardustShown();
+      void markFirstStardustSeenAction().catch(() => {});
+    };
     window.addEventListener(FIRST_STARDUST_EVENT, onReward);
     return () => window.removeEventListener(FIRST_STARDUST_EVENT, onReward);
   }, []);

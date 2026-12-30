@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect } from "react";
+import { noteFirstStardustShown } from "@/lib/gamification/firstStardust";
+import { markFirstStardustSeenAction } from "@/lib/notifications/actions";
 import { refreshRewardedPagesAction } from "@/lib/gamification/actions";
 
 import { TransitionLink } from "@/components/transitions/TransitionLink";
@@ -37,6 +39,12 @@ export function SessionCompleteClient({
   useEffect(() => {
     if (completedHere) void refreshRewardedPagesAction().catch(() => {});
   }, [completedHere]);
+
+  useEffect(() => {
+    if (!firstReward) return;
+    noteFirstStardustShown();
+    void markFirstStardustSeenAction().catch(() => {});
+  }, [firstReward]);
 
   const content = getPlanetPageContent(planet);
   const accent = getVoicePlanetById(planet)?.color ?? "var(--violet)";

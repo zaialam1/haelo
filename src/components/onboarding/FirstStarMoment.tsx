@@ -2,6 +2,8 @@
 
 import { useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
+import { noteFirstStardustShown } from "@/lib/gamification/firstStardust";
+import { markFirstStardustSeenAction } from "@/lib/notifications/actions";
 import { markOnboardingMilestoneAction } from "@/lib/preferences/actions";
 import { trackEvent } from "@/lib/analytics/track";
 import { firstStardustCopy } from "@/lib/gamification/firstStardust";
@@ -26,6 +28,8 @@ export function FirstStarMoment({
 
   useEffect(() => {
     if (stardust <= 0) return;
+    noteFirstStardustShown();
+    void markFirstStardustSeenAction().catch(() => {});
     const timer = window.setTimeout(() => {
       if (rewardRef.current) burstSparkles(centerOf(rewardRef.current), { count: 14, reach: 70 });
     }, 550);

@@ -16,6 +16,21 @@ export function readFirstStardust(metadata: unknown): { amount: number; sessionI
     : null;
 }
 
+/** Client only. Remembers in this tab that the first reward was already shown. */
+export function noteFirstStardustShown() {
+  try {
+    sessionStorage.setItem("halo-first-stardust-shown", "1");
+  } catch {}
+}
+
+export function firstStardustShown(): boolean {
+  try {
+    return sessionStorage.getItem("halo-first-stardust-shown") === "1";
+  } catch {
+    return false;
+  }
+}
+
 /** Client only. The toast in the root layout survives the next navigation. */
 export function announceFirstStardust(amount: number) {
   window.dispatchEvent(new CustomEvent(FIRST_STARDUST_EVENT, { detail: amount }));

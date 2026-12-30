@@ -1,7 +1,9 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { firstStardustShown } from "@/lib/gamification/firstStardust";
 import { markGamificationRevealsViewedAction } from "@/lib/gamification/actions";
+import { markFirstStardustSeenAction } from "@/lib/notifications/actions";
 import { markOnboardingMilestoneAction } from "@/lib/preferences/actions";
 import {
   PlanetEvolutionScene,
@@ -19,8 +21,11 @@ type GamificationRevealOverlayProps = {
   explainPlanetGrowth?: boolean;
 };
 
+// Reveals already put on screen in this tab, so a stale page never shows them twice.
+const shown = new Set<string>();
+
 function unviewed(reveals: GamificationReveal[]) {
-  return reveals.filter((r) => !r.viewedAt).slice(0, 3);
+  return reveals.filter((r) => !r.viewedAt && !shown.has(r.id) && !(r.payload?.firstStardust && firstStardustShown())).slice(0, 3);
 }
 
 /**
@@ -52,13 +57,20 @@ export function GamificationRevealOverlay({
     );
   }, [showGrowthExplanation]);
 
+  useEffect(() => {
+    if (!current || shown.has(current.id)) return;
+    shown.add(current.id);
+    // The first Stardust reward may already have been shown at the end of the session.
+    const mark = current.revealType === "milestone" && current.payload?.firstStardust ? markFirstStardustSeenAction : () => markGamificationRevealsViewedAction([current.id]);
+    void mark().catch(() => {});
+  }, [current]);
+
   async function dismiss() {
     if (!current) return;
-    const id = current.id;
     setQueue((q) => q.slice(1));
     if (queue.length <= 1) window.dispatchEvent(new Event(REVEALS_DONE_EVENT));
     try {
-      await markGamificationRevealsViewedAction([id]);
+      await markGamificationRevealsViewedAction([current.id]);
     } catch {
       // non-blocking
     }
