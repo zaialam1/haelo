@@ -8,6 +8,7 @@ import {
   SKILL_MILESTONE_MIN_DELTA,
   SKILL_MILESTONE_MIN_RECENT,
 } from "@/lib/gamification/config";
+import { COUNT_MILESTONES, countVoiceSessions, type MilestoneCounts } from "@/lib/gamification/countMilestones";
 import type {
   EligibleSessionLite,
   GamificationEvent,
@@ -44,6 +45,7 @@ type MilestoneContext = {
   weeklyGoalsCompletedAllTime: number;
   existingMilestoneKeys: Set<string>;
   metricSamples: MetricSample[];
+  extra?: Pick<MilestoneCounts, "thoughts" | "decorations" | "decoratedPlanets">;
 };
 
 function tryPush(
@@ -97,6 +99,16 @@ export function detectSkillRangeShift(
   const planetHint = recent[recent.length - 1]?.planet;
   return { shifted: true, planetHint };
 }
+
+export function evaluateCountMilestones(counts: MilestoneCounts, have: Set<string>, only?: CountMilestoneGroup): MilestoneCandidate[] {
+  const out: MilestoneCandidate[] = [];
+  for (const m of COUNT_MILESTONES) {
+    if ((only && m.group !== only) || m.value(counts) < m.target) continue;
+    tryPush(out, have, { milestoneKey: m.key, title: m.title, body: m.description, category: m.category });
+  }
+  return out;
+}
+type CountMilestoneGroup = (typeof COUNT_MILESTONES)[number]["group"];
 
 export function evaluateMilestones(ctx: MilestoneContext): MilestoneCandidate[] {
   const out: MilestoneCandidate[] = [];
@@ -190,6 +202,18 @@ export function evaluateMilestones(ctx: MilestoneContext): MilestoneCandidate[] 
       category: "behavior",
     });
   }
+
+  out.push(...evaluateCountMilestones({
+    byPlanet: counts,
+    experiments: ctx.experimentCount,
+    scenarios: ctx.completedOrbitCount,
+    weeklyGoals: ctx.weeklyGoalsCompletedAllTime,
+    voiceSessions: countVoiceSessions(ctx.eligibleSessions),
+    thoughts: 0,
+    decorations: 0,
+    decoratedPlanets: 0,
+    ...ctx.extra,
+  }, have));
 
   // Skill milestones — qualitative only
   const skillChecks: Array<{

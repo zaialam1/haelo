@@ -20,7 +20,8 @@ import {
   isEligibleReflection,
   isExperimentTry,
 } from "@/lib/gamification/eligibility";
-import { evaluateMilestones, type MetricSample } from "@/lib/gamification/milestones";
+import { loadExtraCounts } from "@/lib/gamification/countData";
+import { evaluateCountMilestones, evaluateMilestones, type MetricSample, type MilestoneCandidate } from "@/lib/gamification/milestones";
 import {
   detectStageChanges,
   emptyPlanetExperience,
@@ -783,8 +784,38 @@ async function processGamificationEventInner(
     weeklyGoalsCompletedAllTime: weeklyCompleteCount ?? 0,
     existingMilestoneKeys,
     metricSamples,
+    extra: await loadExtraCounts(supabase, userId, eligibleSessions),
   });
 
+  await awardMilestones(supabase, userId, milestoneCandidates, milestonesUnlocked, reveals);
+
+  // Cap immediate reveals returned to the caller
+  const immediate = reveals.filter((r) => r.priority === "immediate");
+  if (immediate.length > MAX_IMMEDIATE_REVEALS) {
+    // Keep highest-signal: planet evolution + orbit reward first
+  }
+
+  return {
+    processed: true,
+    alreadyProcessed: false,
+    weekly,
+    weeklyJustCompleted,
+    planetStagesChanged,
+    rewardsUnlocked,
+    milestonesUnlocked,
+    reveals,
+    stardustGranted,
+  };
+}
+
+async function awardMilestones(
+  supabase: SupabaseClient,
+  userId: string,
+  milestoneCandidates: MilestoneCandidate[],
+  milestonesUnlocked: UserMilestone[],
+  reveals: GamificationReveal[],
+  quiet = false,
+) {
   for (const candidate of milestoneCandidates) {
     const { data: existingMs } = await supabase
       .from("user_milestones")
@@ -816,6 +847,7 @@ async function processGamificationEventInner(
       userId,
     });
 
+    if (quiet) continue;
     const reveal = await queueReveal(supabase, userId, {
       revealKey: `milestone:${mapped.milestoneKey}`,
       revealType: "milestone",
@@ -828,23 +860,42 @@ async function processGamificationEventInner(
     await createNotification(supabase, userId, "milestone_moment", mapped.id);
   }
 
-  // Cap immediate reveals returned to the caller
-  const immediate = reveals.filter((r) => r.priority === "immediate");
-  if (immediate.length > MAX_IMMEDIATE_REVEALS) {
-    // Keep highest-signal: planet evolution + orbit reward first
-  }
+}
 
-  return {
-    processed: true,
-    alreadyProcessed: false,
-    weekly,
-    weeklyJustCompleted,
-    planetStagesChanged,
-    rewardsUnlocked,
-    milestonesUnlocked,
-    reveals,
-    stardustGranted,
-  };
+/**
+ * Awards count-based milestones outside a session. "decorate" runs after a
+ * placement. "catchUp" quietly records ones earned before they existed.
+ * The unique (user, key) constraint makes repeats harmless.
+ */
+export async function syncCountMilestones(supabase: SupabaseClient, userId: string, mode: "decorate" | "catchUp", reader = supabase): Promise<void> {
+  try {
+    const { data: rows, error } = await supabase.from("user_milestones").select("milestone_key").eq("user_id", userId);
+    if (error) return;
+    const have = new Set((rows ?? []).map((r) => r.milestone_key as string));
+    if (mode === "decorate") {
+      const extra = await loadExtraCounts(supabase, userId, [], reader);
+      const found = evaluateCountMilestones({ ...extra, byPlanet: emptyPlanetExperience(), experiments: 0, scenarios: 0, weeklyGoals: 0 }, have, "decorate");
+      await awardMilestones(supabase, userId, found, [], []);
+      return;
+    }
+    const sessions = await loadEligibleSessions(supabase, userId);
+    if (sessions.length === 0) return;
+    const [extra, orbits, weekly] = await Promise.all([
+      loadExtraCounts(supabase, userId, sessions, reader),
+      supabase.from("user_orbit_progress").select("id", { count: "exact", head: true }).eq("user_id", userId).eq("status", "completed"),
+      supabase.from("weekly_voice_progress").select("*", { count: "exact", head: true }).eq("user_id", userId).not("completed_at", "is", null),
+    ]);
+    const found = evaluateCountMilestones({
+      ...extra,
+      byPlanet: planetCounts(sessions),
+      experiments: sessions.filter((s) => isExperimentTry(s.experiment_tried_at)).length,
+      scenarios: orbits.count ?? 0,
+      weeklyGoals: weekly.count ?? 0,
+    }, have);
+    await awardMilestones(supabase, userId, found, [], [], true);
+  } catch (e) {
+    console.error("[gamification] milestone sync failed:", e);
+  }
 }
 
 export { evolutionStageFromExperience, mapReward, mapWeekly };

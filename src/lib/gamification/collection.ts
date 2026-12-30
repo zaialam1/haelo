@@ -1,31 +1,28 @@
 /**
- * Read-only view of the existing milestones for the Milestones page.
- * Nothing here awards anything. Unlocks come only from stored rows, which
+ * View of the existing milestones for the Milestones page.
+ * Nothing in this file awards anything. Unlocks come only from stored rows, which
  * processGamificationEvent writes (including its safety-flag exclusions).
  */
 import { CELESTIAL_CATALOG, planetTenRewardKey, regionRewardKey } from "@/lib/gamification/catalog";
+import { COUNT_MILESTONES, type MilestoneCounts } from "@/lib/gamification/countMilestones";
 import { PLANET_IDS, PLANET_STAGE_THRESHOLDS, WEEKLY_VOICE_GOAL } from "@/lib/gamification/config";
-import type { GamificationReveal, PlanetExperienceCounts } from "@/lib/gamification/types";
+import type { GamificationReveal } from "@/lib/gamification/types";
 import { getVoicePlanetById, type VoicePlanetId } from "@/lib/home/voicePlanets";
 import { ORBIT_REGIONS } from "@/lib/orbits/regions";
 import type { OrbitRegionKey } from "@/lib/orbits/types";
 
-export type MilestoneProgressInput = {
-  byPlanet: PlanetExperienceCounts;
-  experiments: number;
-  scenarios: number;
-  weeklyGoals: number;
-};
+export type MilestoneProgressInput = MilestoneCounts;
 
 export type EarnedMilestone = { key: string; title: string; body: string | null; unlockedAt: string };
 
-export type MilestoneGroupId = "start" | "planets" | "practice" | "scenarios" | "growth";
+export type MilestoneGroupId = "start" | "planets" | "practice" | "scenarios" | "decorate" | "growth";
 
 export const MILESTONE_GROUPS: { id: MilestoneGroupId; title: string; note?: string }[] = [
   { id: "start", title: "Firsts" },
   { id: "planets", title: "Planets" },
   { id: "practice", title: "Practice over time", note: "These add up whenever you practice. Breaks don’t reset them." },
   { id: "scenarios", title: "Scenarios" },
+  { id: "decorate", title: "Decorating", note: "Once unlocked, these stay even if you rearrange." },
   { id: "growth", title: "How you speak", note: "These show up on their own when your answers shift over several sessions." },
 ];
 
@@ -62,7 +59,7 @@ const REGION_COPY: Record<OrbitRegionKey, string> = {
   life_in_a_digital_world: "You worked through a situation about life online.",
 };
 
-export const MILESTONE_DEFINITIONS: readonly Definition[] = [
+const ORIGINAL: readonly Definition[] = [
   { key: "first_session", group: "start", title: "First session", description: "Your first answer, said out loud.", requirement: "Complete 1 session." },
   { key: "first_experiment", rewardKey: "experiment_spark", group: "start", title: "First experiment", description: "A second take on the same question, said a different way.", requirement: "Try an experiment suggested in your feedback." },
   { key: "first_orbit", rewardKey: "first_orbit_moon", group: "start", title: "First scenario", description: "One real-life situation, worked through from start to finish.", requirement: "Complete 1 guided scenario." },
@@ -94,6 +91,20 @@ export const MILESTONE_DEFINITIONS: readonly Definition[] = [
   { key: "skill_expressiveness_range", group: "growth", title: "More specific", description: "More concrete detail in what you say.", requirement: "Unlocks when your recent Express answers use more detail than your earlier ones." },
   { key: "skill_thought_clarity_range", group: "growth", title: "Clearer thinking out loud", description: "Spelling out what you’re figuring out.", requirement: "Unlocks when your recent Explore answers are clearer than your earlier ones." },
 ];
+
+const ADDED: Definition[] = COUNT_MILESTONES.map((m) => ({
+  key: m.key, group: m.group, title: m.title, description: m.description, requirement: m.requirement,
+  progress: m.target > 1 ? { target: m.target, unit: m.unit, value: m.value } : undefined,
+}));
+const series = (d: Definition) => d.key.replace(/_x?\d+$/, "");
+// Slot each new step next to its relatives, lowest first.
+export const MILESTONE_DEFINITIONS: readonly Definition[] = ADDED.reduce<Definition[]>((list, d) => {
+  const same = list.map((o, i) => (series(o) === series(d) ? i : -1)).filter((i) => i >= 0);
+  if (!same.length) return [...list, d];
+  const after = same.find((i) => (list[i]!.progress?.target ?? 0) > (d.progress?.target ?? 0));
+  list.splice(after ?? same[same.length - 1]! + 1, 0, d);
+  return list;
+}, [...ORIGINAL]);
 
 const BY_KEY = new Map<string, Definition>();
 for (const d of MILESTONE_DEFINITIONS) {

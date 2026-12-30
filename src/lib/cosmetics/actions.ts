@@ -8,6 +8,8 @@ import type { CosmeticsPlanetId, CosmeticsState } from "@/lib/cosmetics/types";
 import { ALL_COSMETICS_PLANETS } from "@/lib/cosmetics/types";
 import { getCosmeticsState, getOwnedCosmetics, getSlotAssignments } from "@/lib/cosmetics/wallet";
 import { trackEvent } from "@/lib/analytics";
+import { syncCountMilestones } from "@/lib/gamification/process";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 
 export type CosmeticsActionResult =
@@ -27,7 +29,7 @@ async function requireUserClient() {
 }
 
 function revalidateCosmeticsPaths() {
-  for (const path of ["/home", "/decorate", "/connect", "/stand", "/explore", "/express"]) {
+  for (const path of ["/home", "/decorate", "/milestones", "/connect", "/stand", "/explore", "/express"]) {
     revalidatePath(path);
   }
 }
@@ -116,6 +118,12 @@ export async function decorateAction(input: {
     console.error("[cosmetics] place failed:", error.message);
     revalidateCosmeticsPaths();
     return { ok: false, message: "It’s yours, but we couldn’t place it. Try again." };
+  }
+
+  try {
+    await syncCountMilestones(createAdminClient(), user.id, "decorate", supabase);
+  } catch (e) {
+    console.error("[cosmetics] milestone check failed:", e);
   }
 
   trackEvent("cosmetic_equipped", { planet, slotKey: slot, cleared: false });
