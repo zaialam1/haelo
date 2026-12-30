@@ -196,7 +196,7 @@ export function ImpactDashboard() {
               </Panel>
             </div>
             <p className={`mt-6 text-sm leading-relaxed ${MUTED}`}>
-              Visits are anonymous, so repeat visitors are counted each time they stop by. User totals exclude guests, test accounts, and deleted data. All sessions includes guest recordings, even after those recordings were removed. In guided scenarios, every question counts as a separate session.
+              Visits are anonymous, so repeat visitors are counted each time they stop by. In guided scenarios, every question counts as a separate session.
             </p>
           </>
         ) : (
