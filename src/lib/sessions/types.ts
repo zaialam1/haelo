@@ -73,8 +73,26 @@ export type FeedbackSection = {
   body: string;
 };
 
-export type SpeakingInsights = {
+export type SpeakingInsightArea = {
   body: string;
+};
+
+export const SPEAKING_INSIGHT_AREAS = [
+  "pacing",
+  "tone",
+  "phrasing",
+  "structure",
+] as const;
+
+export type SpeakingInsightAreaKey = (typeof SPEAKING_INSIGHT_AREAS)[number];
+
+export type SpeakingInsights = {
+  /** Legacy one-block notes, or a joined fallback for older readers. */
+  body: string;
+  pacing?: SpeakingInsightArea | null;
+  tone?: SpeakingInsightArea | null;
+  phrasing?: SpeakingInsightArea | null;
+  structure?: SpeakingInsightArea | null;
 };
 
 /** speaking = practice in a retake. real_life = a small action outside Halo. */

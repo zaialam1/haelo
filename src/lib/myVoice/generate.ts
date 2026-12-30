@@ -20,6 +20,7 @@ import {
 } from "./othersMinds";
 import { parseGeneratedMyVoiceJson } from "./parse";
 import { buildMyVoiceUserPrompt, MY_VOICE_SYSTEM_PROMPT } from "./prompt";
+import { generateMyVoiceSpeakingInsights } from "./speakingInsightsGenerate";
 import { MY_VOICE_PROMPT_VERSION } from "./thresholds";
 import type {
   MyVoiceAdaptiveSummaryContent,
@@ -105,6 +106,18 @@ export async function generateMyVoiceSummaryContent(
       : draft.content;
   if (!safeInput.speakingEvidence.reliable) {
     content.speakingInsights = null;
+  }
+
+  try {
+    const speakingInsights = await generateMyVoiceSpeakingInsights(
+      safeInput,
+      userId,
+    );
+    if (speakingInsights) {
+      content.speakingInsights = speakingInsights;
+    }
+  } catch (error) {
+    console.error("[myVoice] speaking insights failed:", error);
   }
 
   return {

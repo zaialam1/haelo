@@ -1,5 +1,6 @@
 "use client";
 
+import { SpeakingInsightsPanel } from "@/components/session/SpeakingInsightsPanel";
 import { HomeBottomNav } from "@/components/home/HomeBottomNav";
 import { HomeNav } from "@/components/home/HomeNav";
 import { MyVoiceReveal } from "@/components/home/MyVoiceReveal";
@@ -321,20 +322,10 @@ function AdaptiveReadyContent({
         </section>
       ) : null}
       {content.speakingInsights ? (
-        <details className="mt-6">
-          <summary
-            className="w-fit cursor-pointer rounded-md py-3.5 pr-3 text-[0.6875rem] font-semibold tracking-[0.1em] uppercase focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--violet)]"
-            style={{ color: "var(--foreground-muted)" }}
-          >
-            Speaking insights
-          </summary>
-          <p
-            className="mt-1 text-base leading-relaxed sm:text-lg"
-            style={{ color: "var(--foreground)" }}
-          >
-            {content.speakingInsights}
-          </p>
-        </details>
+        <SpeakingInsightsPanel
+          insights={content.speakingInsights}
+          size="myVoice"
+        />
       ) : null}
       <ReadyFooter view={view} />
     </div>

@@ -1,3 +1,4 @@
+import { cleanDisplayName } from "./displayName";
 import { createClient } from "@/lib/supabase/client";
 import { mapPasswordUpdateError } from "@/lib/auth/passwordReset";
 import type {
@@ -104,4 +105,14 @@ export async function updatePassword(
   }
 
   return { ok: true };
+}
+
+export async function updateDisplayName(
+  value: string,
+): Promise<{ ok: true; name: string } | { ok: false }> {
+  const name = cleanDisplayName(value);
+  const { error } = await createClient().auth.updateUser({
+    data: { first_name: name || null },
+  });
+  return error ? { ok: false } : { ok: true, name };
 }

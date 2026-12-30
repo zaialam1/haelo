@@ -24,12 +24,25 @@ export type MyVoiceExploreNext = {
   scenarioTitle?: string | null;
 };
 
+export type MyVoiceSpeakingInsightAreas = {
+  pacing?: string | null;
+  tone?: string | null;
+  phrasing?: string | null;
+  structure?: string | null;
+};
+
+/** Legacy summaries store a single string. New summaries store four areas. */
+export type MyVoiceSpeakingInsights =
+  | string
+  | MyVoiceSpeakingInsightAreas
+  | null;
+
 /** Adaptive My Voice output. Primary experience after the redesign. */
 export type MyVoiceAdaptiveSummaryContent = {
   schemaVersion: 2;
   sections: MyVoiceSection[];
   exploreNext?: MyVoiceExploreNext | null;
-  speakingInsights?: string | null;
+  speakingInsights?: MyVoiceSpeakingInsights;
 };
 
 /** Structured AI output for My Voice. Never includes numeric scores. */
@@ -91,6 +104,14 @@ export type MyVoiceResponseEvidence = {
   retakeComparison?: string | null;
   selfReportedComfort?: number | null;
   feelingReflection?: string | null;
+  /** Stored session Speaking Insights, used only for longitudinal patterns. */
+  speakingInsightNotes?: {
+    pacing?: string | null;
+    tone?: string | null;
+    phrasing?: string | null;
+    structure?: string | null;
+    body?: string | null;
+  } | null;
 };
 
 export type MyVoiceOrbitSummativeSnippet = {

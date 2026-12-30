@@ -1,5 +1,6 @@
 "use client";
 
+import { DISPLAY_NAME_MAX } from "@/lib/auth/displayName";
 import { TransitionLink } from "@/components/transitions/TransitionLink";
 import { useOptionalPageTransition } from "@/components/transitions/PageTransitionProvider";
 import { HaloCaptcha } from "@/components/auth/HaloCaptcha";
@@ -95,7 +96,6 @@ export function SignupForm({ notice }: { notice?: React.ReactNode } = {}) {
 
   function validate(): FieldErrors {
     const next: FieldErrors = {};
-    if (!firstName.trim()) next.firstName = "Enter your first name.";
     const usernameParsed = validateUsername(username);
     if (!usernameParsed.ok) next.username = usernameParsed.message;
     else if (usernameAvailability === "taken")
@@ -352,22 +352,6 @@ export function SignupForm({ notice }: { notice?: React.ReactNode } = {}) {
         </p>
       ) : null}
 
-      <Field id={firstNameId} label="First name" error={errors.firstName}>
-        <input
-          id={firstNameId}
-          name="firstName"
-          type="text"
-          autoComplete="given-name"
-          value={firstName}
-          onChange={(e) => setFirstName(e.target.value)}
-          placeholder="Alex"
-          aria-invalid={Boolean(errors.firstName)}
-          aria-describedby={errors.firstName ? `${firstNameId}-error` : undefined}
-          className={inputClassName(Boolean(errors.firstName))}
-          disabled={submitting}
-        />
-      </Field>
-
       <div>
         <HaloUsernameField
           value={username}
@@ -470,6 +454,24 @@ export function SignupForm({ notice }: { notice?: React.ReactNode } = {}) {
             {showConfirm ? "Hide" : "Show"}
           </button>
         </div>
+      </Field>
+
+      <Field id={firstNameId} label="Name or nickname (optional)">
+        <input
+          id={firstNameId}
+          name="firstName"
+          type="text"
+          autoComplete="off"
+          maxLength={DISPLAY_NAME_MAX}
+          value={firstName}
+          onChange={(e) => setFirstName(e.target.value)}
+          aria-describedby={`${firstNameId}-hint`}
+          className={inputClassName(false)}
+          disabled={submitting}
+        />
+        <p id={`${firstNameId}-hint`} className="text-xs text-[var(--foreground-muted)]">
+          It doesn’t have to be your real name. Other users won’t see it.
+        </p>
       </Field>
 
       <HaloCaptcha onToken={setCaptchaToken} resetId={captchaReset} />

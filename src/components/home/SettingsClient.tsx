@@ -4,6 +4,7 @@ import { HaloOrbit } from "@/components/ui/HaloOrbit";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, useTransition } from "react";
 import { ChangePasswordPanel } from "@/components/home/ChangePasswordPanel";
+import { DisplayNameField } from "@/components/home/DisplayNameField";
 import { ThemeIconToggle } from "@/components/theme/ThemeIconToggle";
 import { TransitionLink } from "@/components/transitions/TransitionLink";
 import {
@@ -313,17 +314,7 @@ export function SettingsClient({
         <SettingsSection title="Account" order={1}>
           {!ready ? null : account ? (
             <dl className="space-y-4 lg:grid lg:grid-cols-2 lg:gap-x-4 lg:gap-y-3 lg:space-y-0 lg:[&>div:nth-last-child(-n+2)]:col-span-2">
-              <div>
-                <dt
-                  className="text-xs font-semibold"
-                  style={{ color: "var(--foreground-muted)" }}
-                >
-                  Name
-                </dt>
-                <dd className="mt-1 text-[1.0625rem] font-medium">
-                  {account.firstName || "Not set"}
-                </dd>
-              </div>
+              <DisplayNameField initial={account.firstName} />
               <div>
                 <dt
                   className="text-xs font-semibold"

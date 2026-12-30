@@ -5,8 +5,8 @@
 export type SignUpInput = {
   email: string;
   password: string;
-  /** Stored as user metadata `first_name` */
-  firstName: string;
+  /** Optional name or nickname, stored as user metadata `first_name` */
+  firstName?: string;
   /** Halo username (without @); claimed after signup when a session exists */
   username: string;
   captchaToken?: string;

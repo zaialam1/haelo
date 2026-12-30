@@ -6,11 +6,16 @@
 import { tidyGeneratedCopy } from "@/lib/ai/brandVoice";
 import type { VoicePlanetId } from "@/lib/home/voicePlanets";
 import { getOrbitByKey } from "@/lib/orbits/catalog";
+import {
+  myVoiceSpeakingInsightsPlainText,
+  parseMyVoiceSpeakingInsights,
+} from "./speakingInsights";
 import type {
   MyVoiceAdaptiveSummaryContent,
   MyVoiceExploreNext,
   MyVoiceLegacySummaryContent,
   MyVoiceSection,
+  MyVoiceSpeakingInsights,
   MyVoiceSummaryContent,
 } from "./types";
 import { isAdaptiveMyVoiceContent } from "./types";
@@ -32,6 +37,18 @@ function requireNonEmptyString(value: unknown, field: string): string {
 function optionalTidied(value: unknown): string | null {
   if (typeof value !== "string" || !value.trim()) return null;
   return tidyGeneratedCopy(value.trim());
+}
+
+function parseTidiedSpeakingInsights(raw: unknown): MyVoiceSpeakingInsights {
+  const parsed = parseMyVoiceSpeakingInsights(raw);
+  if (!parsed) return null;
+  if (typeof parsed === "string") return tidyGeneratedCopy(parsed);
+  return {
+    pacing: parsed.pacing ? tidyGeneratedCopy(parsed.pacing) : null,
+    tone: parsed.tone ? tidyGeneratedCopy(parsed.tone) : null,
+    phrasing: parsed.phrasing ? tidyGeneratedCopy(parsed.phrasing) : null,
+    structure: parsed.structure ? tidyGeneratedCopy(parsed.structure) : null,
+  };
 }
 
 function approximateWordCount(text: string): number {
@@ -99,9 +116,16 @@ function adaptiveWordCount(content: MyVoiceAdaptiveSummaryContent): number {
   const parts = [
     ...content.sections.flatMap((section) => [section.title, section.body]),
     content.exploreNext?.body ?? "",
-    content.speakingInsights ?? "",
   ];
   return approximateWordCount(parts.join(" "));
+}
+
+function speakingInsightsWordCount(
+  content: MyVoiceAdaptiveSummaryContent,
+): number {
+  return approximateWordCount(
+    myVoiceSpeakingInsightsPlainText(content.speakingInsights),
+  );
 }
 
 function legacyWordCount(content: MyVoiceLegacySummaryContent): number {
@@ -130,6 +154,14 @@ export function assertMyVoiceLengthReasonable(
     throw new Error(
       `My Voice summary too long (${words} words). Expected a shorter reflection.`,
     );
+  }
+  if (isAdaptiveMyVoiceContent(content)) {
+    const insightWords = speakingInsightsWordCount(content);
+    if (insightWords > 420) {
+      throw new Error(
+        `My Voice speaking insights too long (${insightWords} words). Expected a shorter reflection.`,
+      );
+    }
   }
 }
 
@@ -165,7 +197,7 @@ function parseAdaptiveMyVoiceJson(
     schemaVersion: 2,
     sections: parseSections(parsed.sections),
     exploreNext: parseExploreNext(parsed.exploreNext),
-    speakingInsights: optionalTidied(parsed.speakingInsights),
+    speakingInsights: parseTidiedSpeakingInsights(parsed.speakingInsights),
   };
   assertMyVoiceLengthReasonable(content);
   return content;

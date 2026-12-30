@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import { tidyGeneratedCopy } from "@/lib/ai/brandVoice";
 import { repairSpacingAndPunctuation } from "@/lib/text/repairPunctuation";
 import { ComparisonSections } from "@/components/session/ComparisonSections";
+import { SpeakingInsightsPanel } from "@/components/session/SpeakingInsightsPanel";
 import { HaloProcessing } from "@/components/ui/HaloProcessing";
 import { isSupportResponseTitle } from "@/lib/safety/distress";
 import { experimentKindLabel } from "@/lib/sessions/feedbackPayload";
@@ -145,22 +146,7 @@ function AdaptiveFeedback({
         </Section>
       ) : null}
 
-      {speakingInsights?.body ? (
-        <details className="mt-6">
-          <summary
-            className="cursor-pointer text-[0.6875rem] font-semibold tracking-[0.1em] uppercase"
-            style={{ color: "var(--foreground-muted)" }}
-          >
-            Speaking insights
-          </summary>
-          <p
-            className="mt-2 text-[0.9375rem] leading-relaxed"
-            style={{ color: "var(--foreground)" }}
-          >
-            {tidyGeneratedCopy(speakingInsights.body)}
-          </p>
-        </details>
-      ) : null}
+      <SpeakingInsightsPanel insights={speakingInsights} />
     </div>
   );
 }

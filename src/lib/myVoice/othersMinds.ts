@@ -3,6 +3,7 @@
  * The prompt asks for this; this file checks the result.
  */
 
+import { myVoiceSpeakingInsightsPlainText } from "./speakingInsights";
 import type { MyVoiceAdaptiveSummaryContent } from "./types";
 
 const GUESS =
@@ -61,6 +62,9 @@ export function findGuessingOthersMinds(
       ...splitSentences(section.body),
     ]),
     ...splitSentences(content.exploreNext?.body ?? ""),
+    ...splitSentences(
+      myVoiceSpeakingInsightsPlainText(content.speakingInsights),
+    ),
   ]
     .filter(encouragesGuessingOthersMinds)
     .map((sentence) => sentence.trim());
@@ -83,9 +87,25 @@ export function removeGuessingOthersMinds(
     throw new Error("My Voice summary relied on guessing about other people.");
   }
   const exploreBody = clean(content.exploreNext?.body ?? "");
+  let speakingInsights = content.speakingInsights ?? null;
+  if (typeof speakingInsights === "string") {
+    speakingInsights = clean(speakingInsights) || null;
+  } else if (speakingInsights && typeof speakingInsights === "object") {
+    speakingInsights = {
+      pacing: speakingInsights.pacing ? clean(speakingInsights.pacing) || null : null,
+      tone: speakingInsights.tone ? clean(speakingInsights.tone) || null : null,
+      phrasing: speakingInsights.phrasing
+        ? clean(speakingInsights.phrasing) || null
+        : null,
+      structure: speakingInsights.structure
+        ? clean(speakingInsights.structure) || null
+        : null,
+    };
+  }
   return {
     ...content,
     sections,
+    speakingInsights,
     exploreNext:
       content.exploreNext && exploreBody
         ? { ...content.exploreNext, body: exploreBody }

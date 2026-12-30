@@ -2,7 +2,7 @@ import type { VoicePlanetId } from "@/lib/home/voicePlanets";
 import type { JourneyMetricResult } from "@/lib/journey/metrics";
 import type { OrbitSummativeAnalysisContent } from "@/lib/orbits/types";
 import type { SessionType } from "@/lib/topics/types";
-import type { SessionSource } from "@/lib/sessions/types";
+import type { SessionSource, SpeakingInsights } from "@/lib/sessions/types";
 
 /** Voice planet, or uncategorized for legacy / non-planet sessions */
 export type JourneyPlanet = VoicePlanetId | "uncategorized";
@@ -109,10 +109,10 @@ export type JourneySession = {
     kind?: "speaking" | "real_life";
   } | null;
   analysisSections?: Array<{ title: string; body: string }> | null;
-  analysisSpeakingInsights?: { body: string } | null;
+  analysisSpeakingInsights?: SpeakingInsights | null;
   analysisPriorAttempt?: {
     sections: Array<{ title: string; body: string }>;
-    speakingInsights?: { body: string } | null;
+    speakingInsights?: SpeakingInsights | null;
     experiment?: {
       title: string;
       instruction: string;

@@ -526,7 +526,18 @@ async function main() {
         ? `Explore next [${generated.content.exploreNext.scenarioKey ?? generated.content.exploreNext.planet}]\n${generated.content.exploreNext.body}`
         : "",
       generated.content.speakingInsights
-        ? `Speaking insights\n${generated.content.speakingInsights}`
+        ? `Speaking insights\n${
+            typeof generated.content.speakingInsights === "string"
+              ? generated.content.speakingInsights
+              : [
+                  generated.content.speakingInsights.pacing,
+                  generated.content.speakingInsights.tone,
+                  generated.content.speakingInsights.phrasing,
+                  generated.content.speakingInsights.structure,
+                ]
+                  .filter(Boolean)
+                  .join("\n")
+          }`
         : "",
     ]
       .filter(Boolean)

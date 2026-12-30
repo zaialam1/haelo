@@ -19,6 +19,8 @@ import {
   generateSessionAnalysis,
   getAnalysisProviderStatus,
 } from "@/lib/sessions/analysisProvider";
+import { generateSpeakingInsights } from "@/lib/sessions/speakingInsightsGenerate";
+import type { SpeakingInsights } from "@/lib/sessions/types";
 import { transcriptLooksLikeSpeech } from "@/lib/sessions/formatTranscript";
 import { mapAnalysisRow, pickAnalysisRow } from "@/lib/sessions/analysisMap";
 import {
@@ -168,7 +170,7 @@ async function saveReadyAnalysis(
       kind?: "speaking" | "real_life";
     } | null;
     sections?: { title: string; body: string }[];
-    speakingInsights?: { body: string } | null;
+    speakingInsights?: SpeakingInsights | null;
     priorAttempt?: FeedbackAttempt | null;
     comparisonObservation?: string;
     comparison?: {
@@ -586,6 +588,14 @@ export async function processSessionAnalysis(
         : null,
     });
 
+    const speakingInsightsPromise = generateSpeakingInsights(
+      analysisInput,
+      userId,
+    ).catch((error) => {
+      console.error("[analysis] speaking insights failed:", error);
+      return null;
+    });
+
     let result;
     try {
       result = await generateSessionAnalysis(analysisInput, userId);
@@ -602,6 +612,18 @@ export async function processSessionAnalysis(
         };
       }
       throw error;
+    }
+
+    const speakingInsights = await speakingInsightsPromise;
+    if (speakingInsights) {
+      result = {
+        ...result,
+        speakingInsights,
+        delivery: {
+          title: "Speaking insights",
+          description: speakingInsights.body,
+        },
+      };
     }
 
     const priorAttempt = originalFlag

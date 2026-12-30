@@ -12,6 +12,7 @@ import { sessionHasSafetyConcern } from "@/lib/safety/sessionSafety";
 import { getActiveOrbits } from "@/lib/orbits/catalog";
 import { createClient } from "@/lib/supabase/server";
 import type { OrbitSummativeAnalysisContent } from "@/lib/orbits/types";
+import { parseStoredFeedbackPayload } from "@/lib/sessions/feedbackPayload";
 import type {
   SessionAttemptRow,
   SessionWithAttempts,
@@ -275,6 +276,23 @@ export function toResponseEvidence(
     selfReportedComfort:
       typeof session.comfort_after === "number" ? session.comfort_after : null,
     feelingReflection: session.feeling_reflection,
+    speakingInsightNotes: speakingInsightNotesFromAnalysis(analysis),
+  };
+}
+
+function speakingInsightNotesFromAnalysis(
+  analysis: ReturnType<typeof readyAnalysis>,
+): MyVoiceResponseEvidence["speakingInsightNotes"] {
+  if (!analysis) return null;
+  const payload = parseStoredFeedbackPayload(analysis.evidence);
+  const insights = payload?.speakingInsights;
+  if (!insights) return null;
+  return {
+    pacing: insights.pacing?.body ?? null,
+    tone: insights.tone?.body ?? null,
+    phrasing: insights.phrasing?.body ?? null,
+    structure: insights.structure?.body ?? null,
+    body: insights.body ?? null,
   };
 }
 

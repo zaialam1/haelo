@@ -17,7 +17,7 @@ export const MY_VOICE_BEGINNING_MAX_SESSIONS =
 export const MY_VOICE_NEW_SESSIONS_TO_REFRESH = 4;
 
 /** Prompt / output schema version — bump when synthesis contract changes. */
-export const MY_VOICE_PROMPT_VERSION = "3";
+export const MY_VOICE_PROMPT_VERSION = "4";
 
 /** Soft cap on response evidence sent to the model. */
 export const MY_VOICE_MAX_ANALYSIS_SNIPPETS = 16;

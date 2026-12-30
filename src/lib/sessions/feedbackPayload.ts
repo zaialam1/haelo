@@ -1,3 +1,8 @@
+import {
+  composeSpeakingInsightsBody,
+  hasStructuredSpeakingInsights,
+  parseSpeakingInsightArea,
+} from "@/lib/sessions/speakingInsights";
 import type {
   AnalysisEvidence,
   ExperimentKind,
@@ -93,11 +98,25 @@ export function parseSpeakingInsights(raw: unknown): SpeakingInsights | null {
     return { body: raw.trim() };
   }
   if (typeof raw !== "object") return null;
-  const body = asTrimmed(
-    (raw as Record<string, unknown>).body ??
-      (raw as Record<string, unknown>).description,
-  );
-  return body ? { body } : null;
+  const obj = raw as Record<string, unknown>;
+  const pacing = parseSpeakingInsightArea(obj.pacing);
+  const tone = parseSpeakingInsightArea(obj.tone);
+  const phrasing = parseSpeakingInsightArea(obj.phrasing);
+  const structure = parseSpeakingInsightArea(obj.structure);
+  const structured = { pacing, tone, phrasing, structure };
+  const legacyBody = asTrimmed(obj.body ?? obj.description);
+  if (hasStructuredSpeakingInsights({ body: legacyBody, ...structured })) {
+    const insights: SpeakingInsights = {
+      body: legacyBody || composeSpeakingInsightsBody({ body: "", ...structured }),
+      pacing,
+      tone,
+      phrasing,
+      structure,
+    };
+    insights.body = composeSpeakingInsightsBody(insights);
+    return insights;
+  }
+  return legacyBody ? { body: legacyBody } : null;
 }
 
 export function parseFeedbackAttempt(raw: unknown): FeedbackAttempt | null {

@@ -10,6 +10,7 @@ import {
 import { ticketAllowsPractice } from "@/lib/eligibility/ticket";
 import { assertAuthAttemptAllowed } from "@/lib/auth/authGate";
 import { RATE_LIMIT_MESSAGE } from "@/lib/security/rateLimit";
+import { cleanDisplayName } from "./displayName";
 import type { SignUpInput, SignUpResult } from "./types";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -181,13 +182,11 @@ function isFreshSignupUser(user: {
 
 export async function signUpAction(input: SignUpInput): Promise<SignUpResult> {
   const email = input.email.trim().toLowerCase();
-  const firstName = input.firstName.trim();
+  const firstName = cleanDisplayName(input.firstName);
+  const nameMetadata = firstName ? { first_name: firstName } : {};
   const password = input.password;
   const usernameResult = validateUsername(input.username);
 
-  if (!firstName) {
-    return { ok: false, code: "unknown", message: "Enter your first name." };
-  }
   if (!usernameResult.ok) {
     const code =
       usernameResult.error === "reserved" ? "username_reserved" : "username_invalid";
@@ -242,7 +241,7 @@ export async function signUpAction(input: SignUpInput): Promise<SignUpResult> {
         email,
         password,
         data: {
-          first_name: firstName,
+          ...nameMetadata,
           halo_username: usernameResult.normalized,
         },
       },
@@ -287,7 +286,7 @@ export async function signUpAction(input: SignUpInput): Promise<SignUpResult> {
     password,
     options: {
       data: {
-        first_name: firstName,
+        ...nameMetadata,
         halo_username: usernameResult.normalized,
       },
       emailRedirectTo,

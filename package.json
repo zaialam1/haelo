@@ -23,6 +23,7 @@
     "test:username-connections": "node --import tsx scripts/test-username-connections.ts",
     "test:orbit-recommendations": "npx tsx scripts/test-orbit-recommendations.ts",
     "test:my-voice": "npx tsx scripts/test-my-voice.ts",
+    "test:speaking-insights": "npx tsx scripts/test-speaking-insights.ts",
     "test:gamification": "npx tsx scripts/test-gamification.ts",
     "test:launch-readiness": "npx tsx scripts/test-launch-readiness.ts",
     "test:password-reset": "npx tsx scripts/test-password-reset.ts",
