@@ -30,7 +30,7 @@ export async function proxy(request: NextRequest) {
   // The impact dashboard has its own access key and ignores Halo logins.
   const { pathname } = request.nextUrl;
   const response =
-    pathname === "/impact" || pathname === "/api/impact"
+    pathname === "/impact" || pathname === "/api/impact" || pathname === "/api/visit"
       ? NextResponse.next({ request: secured.request })
       : await updateSession(secured.request);
   return applyCsp(response, secured.csp);

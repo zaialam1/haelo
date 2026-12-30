@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 
 export default function PrivacyPage() {
   return (
-    <LegalDocument title="Privacy Policy" effectiveDate="December 27, 2026">
+    <LegalDocument title="Privacy Policy" effectiveDate="December 29, 2026">
       <LegalSection title="About Halo">
         <p>
           Halo is a free communication confidence-building platform founded by
@@ -195,7 +195,12 @@ export default function PrivacyPage() {
           preferences, and essential functionality.
         </p>
         <p>
-          Nonessential product analytics are disabled by default. When enabled,
+          Halo keeps an anonymous daily count of website visits. This count
+          does not use cookies and does not store your IP address, account,
+          or the pages you view.
+        </p>
+        <p>
+          Other nonessential product analytics are disabled by default. When enabled,
           analytics are designed to exclude voice recordings, transcripts,
           private reflections, and sensitive search content.
         </p>

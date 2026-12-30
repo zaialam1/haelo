@@ -213,7 +213,16 @@ export function ImpactDashboard() {
 
         {stats ? (
           <>
-            <dl className="mt-8 grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
+            <dl className={`${CARD} mt-8 flex flex-wrap items-center justify-between gap-x-8 gap-y-3`} data-stat="Website visits" style={{ background: "color-mix(in srgb, var(--gold) 14%, var(--surface))" }}>
+              <div>
+                <dt className="text-sm font-semibold">Website visits</dt>
+                <dd className={`mt-1 text-sm leading-snug ${MUTED}`}>
+                  Everyone who opened Halo, signed in or not{stats.visitsSince ? `, since ${dayLabel(stats.visitsSince)}` : ""}
+                </dd>
+              </div>
+              <dd className="text-4xl leading-none tabular-nums text-[var(--violet)] sm:text-5xl" style={DISPLAY}>{num(stats.visits)}</dd>
+            </dl>
+            <dl className="mt-3 grid grid-cols-2 gap-3 sm:mt-5 sm:gap-5 lg:grid-cols-4">
               <Stat label="Registered users" value={num(stats.users)} note="Confirmed accounts" />
               <Stat label="Active users" value={num(stats.activeUsers)} note="Finished at least one session" />
               <Stat label="Completed sessions" value={num(stats.sessions)} note="By registered users" />
@@ -228,7 +237,7 @@ export function ImpactDashboard() {
               </Panel>
             </div>
             <p className={`mt-6 text-sm leading-relaxed ${MUTED}`}>
-              Totals cover all time and leave out guests and test accounts. Deleted accounts and sessions drop out of the totals. Each question in a guided scenario counts as one session.
+              Visits are counted anonymously, so one person can visit more than once. User and session totals cover all time and leave out guests and test accounts. Deleted accounts and sessions drop out of those totals. Each question in a guided scenario counts as one session.
             </p>
           </>
         ) : (

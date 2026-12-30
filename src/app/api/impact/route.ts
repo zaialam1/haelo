@@ -13,9 +13,14 @@ export async function GET(request: Request) {
   }
   try {
     if (!cached || Date.now() - cached.at > 15_000) {
-      const { data, error } = await createAdminClient().rpc("impact_stats", { p_exclude: impactExclusions() });
+      const db = createAdminClient();
+      const [usage, visits] = await Promise.all([
+        db.rpc("impact_stats", { p_exclude: impactExclusions() }),
+        db.rpc("site_visit_stats"),
+      ]);
+      const error = usage.error ?? visits.error;
       if (error) throw new Error(error.message);
-      cached = { at: Date.now(), stats: toImpactStats(data) };
+      cached = { at: Date.now(), stats: toImpactStats({ ...usage.data, ...visits.data }) };
     }
     return NextResponse.json(cached.stats, { headers });
   } catch (e) {

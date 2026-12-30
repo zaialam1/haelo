@@ -5,6 +5,8 @@ export const IMPACT_PLANETS = ["express", "stand", "connect", "explore"] as cons
 export type ImpactPlanet = (typeof IMPACT_PLANETS)[number];
 
 export type ImpactStats = {
+  visits: number;
+  visitsSince: string | null;
   users: number;
   activeUsers: number;
   sessions: number;
@@ -45,7 +47,11 @@ export function toImpactStats(raw: unknown): ImpactStats {
   const activeUsers = count(r.activeUsers);
   const sessions = count(r.sessions);
   const planets = (r.planets ?? {}) as Record<string, unknown>;
+  const since = r.visitsSince == null ? null : String(r.visitsSince);
+  if (since && !/^\d{4}-\d{2}-\d{2}$/.test(since)) throw new Error("bad impact stats");
   return {
+    visits: count(r.visits),
+    visitsSince: since,
     users: count(r.users),
     activeUsers,
     sessions,
@@ -58,4 +64,19 @@ export function toImpactStats(raw: unknown): ImpactStats {
     planets: Object.fromEntries(IMPACT_PLANETS.map((p) => [p, count(planets[p] ?? 0)])) as Record<ImpactPlanet, number>,
     updatedAt: new Date(String(r.updatedAt)).toISOString(),
   };
+}
+
+const BOTS = /bot|crawl|spider|slurp|headless|lighthouse|preview|monitor|curl|python|scrapy/i;
+
+/** Only real browsers posting from Halo's own pages. */
+export function isCountableVisit(headers: Headers): boolean {
+  const agent = headers.get("user-agent") ?? "";
+  if (!agent || BOTS.test(agent)) return false;
+  const site = headers.get("sec-fetch-site");
+  if (site) return site === "same-origin";
+  try {
+    return new URL(headers.get("origin") ?? "").host === (headers.get("x-forwarded-host") ?? headers.get("host"));
+  } catch {
+    return false;
+  }
 }

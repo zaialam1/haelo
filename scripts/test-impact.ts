@@ -1,6 +1,6 @@
 /** Run: npx tsx scripts/test-impact.ts */
 import assert from "node:assert/strict";
-import { hasImpactAccess, impactExclusions, toImpactStats } from "../src/lib/impact/stats";
+import { hasImpactAccess, isCountableVisit, impactExclusions, toImpactStats } from "../src/lib/impact/stats";
 
 const token = "a".repeat(40);
 assert.ok(hasImpactAccess(`Bearer ${token}`, token));
@@ -14,10 +14,16 @@ const ex = impactExclusions({ HALO_ADMIN_EMAILS: "A@x.com", HALO_OWNER_EMAIL: "o
 assert.ok(ex.includes("t+*@x.com"));
 assert.ok(!ex.includes("a@x.com") && !ex.includes("o@x.com"));
 
-const raw = { users: 5, activeUsers: 3, sessions: 7, growth: [{ day: "2026-12-29", added: 5, total: 5, email: "leak" }], planets: { express: 7, leak: 1 }, updatedAt: "2026-12-29T00:00:00Z", email: "leak" };
+const raw = { visits: 9, visitsSince: "2026-12-29", users: 5, activeUsers: 3, sessions: 7, growth: [{ day: "2026-12-29", added: 5, total: 5, email: "leak" }], planets: { express: 7, leak: 1 }, updatedAt: "2026-12-29T00:00:00Z", email: "leak" };
 const s = toImpactStats(raw);
 assert.equal(s.averageSessions, 2.3);
 assert.deepEqual(s.planets, { express: 7, stand: 0, connect: 0, explore: 0 });
 assert.ok(!JSON.stringify(s).includes("leak"));
 assert.equal(toImpactStats({ ...raw, activeUsers: 0, sessions: 0 }).averageSessions, 0);
+const visit = (h: Record<string, string>) => isCountableVisit(new Headers(h));
+assert.ok(visit({ "user-agent": "Mozilla/5.0 Safari", "sec-fetch-site": "same-origin" }));
+assert.ok(visit({ "user-agent": "Mozilla/5.0", origin: "https://a.com", host: "a.com" }));
+assert.ok(!visit({ "user-agent": "Mozilla/5.0", "sec-fetch-site": "cross-site" }));
+assert.ok(!visit({ "user-agent": "Googlebot", "sec-fetch-site": "same-origin" }));
+assert.ok(!visit({ "user-agent": "Mozilla/5.0" }));
 console.log("impact tests passed");
