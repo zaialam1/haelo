@@ -67,3 +67,26 @@ export async function readTicketCreatedAt(): Promise<string | null> {
     return null;
   }
 }
+
+/** Where the account made with this browser's ticket stands. Only used for display. */
+export async function ticketAccountStage(): Promise<"pending" | "confirmed" | "guest"> {
+  const cookie = await readEligibilityCookie();
+  if (!cookie?.token) return "pending";
+  try {
+    const admin = createAdminClient();
+    const { data } = await admin
+      .from("eligibility_tickets")
+      .select("attached_user_id")
+      .eq("token_hash", digestTicketToken(cookie.token))
+      .maybeSingle();
+    if (!data?.attached_user_id) return "pending";
+    const { data: found } = await admin.auth.admin.getUserById(String(data.attached_user_id));
+    const account = found?.user;
+    if (!account) return "pending";
+    // A guest who started signing up has a pending email.
+    if (account.is_anonymous) return account.new_email || account.email ? "pending" : "guest";
+    return account.email_confirmed_at || account.confirmed_at ? "confirmed" : "pending";
+  } catch {
+    return "pending";
+  }
+}

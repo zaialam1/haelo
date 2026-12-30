@@ -74,7 +74,9 @@ function from() {
   };
   return q;
 }
-const client = { from, rpc: async (n: string, a: any) => rpc(n, a), auth: { getUser: async () => ({ data: { user } }) } };
+const client = { from, rpc: async (n: string, a: any) => rpc(n, a), auth: { getUser: async () => ({ data: { user } }), admin: { getUserById: async () => ({ data: { user: { email_confirmed_at: confirmedAt, ...guest } } }) } } };
+let confirmedAt: string | null = null;
+let guest: any = {};
 const stub = () => null;
 const mocks: [RegExp, any][] = [
   [/^next\/headers$/, { cookies: async () => ({ get: (k: string) => (jar.has(k) ? { value: jar.get(k) } : undefined), set: (k: string, v: string) => jar.set(k, v) }) }],
@@ -202,6 +204,14 @@ async function approve() {
 
   assert.ok(await bindSignupEligibilityTicket("u1"));
   assert.equal((await open()).props.initialStatus, "used");
+  assert.match(render((await open()).props), /Check your email/);
+  guest = { is_anonymous: true };
+  assert.equal((await open()).props.initialStatus, "unverified");
+  guest = { is_anonymous: true, new_email: "a@b.c" };
+  assert.match(render((await open()).props), /Check your email/);
+  guest = {};
+  confirmedAt = iso(0);
+  assert.match(render((await open()).props), /You already have an account/);
   assert.ok((await visit(SignupPage)).to, "a used approval can't open signup again");
 
   // Confirmation in another browser, then a later login.

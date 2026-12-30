@@ -4,7 +4,7 @@ import { attachEligibilityTicketAction } from "@/lib/eligibility/actions";
 import { carryForwardSignupEligibility } from "@/lib/eligibility/carryForward";
 import { getOwnEligibility, readEligibilityCookie } from "@/lib/eligibility/server";
 import { approvedDestination, signedInDestination, signedOutDestination } from "@/lib/eligibility/flow";
-import { readTicketState } from "@/lib/eligibility/ticket";
+import { readTicketState, ticketAccountStage } from "@/lib/eligibility/ticket";
 import { safeNextPath } from "@/lib/auth/paths";
 import { createClient } from "@/lib/supabase/server";
 import { redirect } from "next/navigation";
@@ -55,20 +55,26 @@ export default async function EligibilityPage({ searchParams }: PageProps) {
   if (state.kind === "active" && state.status === "parent_approved") {
     redirect(approvedDestination(nextPath));
   }
+  const stage = state.kind === "used" ? await ticketAccountStage() : null;
   const initialStatus =
-    state.kind === "blocked"
-      ? "blocked_under_13"
-      : state.kind === "active"
-        ? state.eligible ? "unverified" : state.status
-        : state.kind === "none"
-          ? "unverified"
-          : state.kind;
+    stage === "guest"
+      ? "unverified"
+      : state.kind === "blocked"
+          ? "blocked_under_13"
+          : state.kind === "active"
+            ? state.eligible
+              ? "unverified"
+              : state.status
+            : state.kind === "none"
+              ? "unverified"
+              : state.kind;
   return (
     <EligibilityFlow
       nextPath={signedOutDestination(nextPath, "cleared_18_plus")}
       approvedPath={approvedDestination(nextPath)}
       initialStatus={initialStatus}
       initialRequest={state.kind === "active" ? state.request : "none"}
+      accountConfirmed={stage === "confirmed"}
     />
   );
 }

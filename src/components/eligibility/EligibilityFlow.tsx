@@ -24,6 +24,7 @@ type EligibilityFlowProps = {
   signedIn?: boolean;
   initialStatus?: string | null;
   initialRequest?: RequestState;
+  accountConfirmed?: boolean;
 };
 
 const PRIMARY =
@@ -38,6 +39,7 @@ export function EligibilityFlow({
   signedIn = false,
   initialStatus = null,
   initialRequest = "none",
+  accountConfirmed = false,
 }: EligibilityFlowProps) {
   const currentYear = new Date().getFullYear();
   const years = useMemo(
@@ -153,12 +155,26 @@ export function EligibilityFlow({
         </>
       ) : status === "used" ? (
         <>
-          <h1 className={HEADING} style={HEADING_STYLE}>You already started an account</h1>
-          <p className="mt-4 text-[1.0625rem] leading-relaxed" style={{ color: "var(--foreground-muted)" }}>
-            Open the confirmation link we emailed you, or log in if you’ve already confirmed.
-          </p>
-          <a href="/login" className={`${PRIMARY} mt-6 self-start`}>Log in</a>
-          <button type="button" onClick={() => setStatus("unverified")} className="mt-4 min-h-11 self-start text-sm font-semibold text-[var(--violet)]">
+          {accountConfirmed ? (
+            <>
+              <h1 className={HEADING} style={HEADING_STYLE}>You already have an account</h1>
+              <p className="mt-4 text-[1.0625rem] leading-relaxed" style={{ color: "var(--foreground-muted)" }}>
+                Log in to keep going.
+              </p>
+              <a href="/login" className={`${PRIMARY} mt-6 mb-4 self-start`}>Log in</a>
+            </>
+          ) : (
+            <>
+              <h1 className={HEADING} style={HEADING_STYLE}>Check your email</h1>
+              <p className="mt-4 text-[1.0625rem] leading-relaxed" style={{ color: "var(--foreground-muted)" }}>
+                To finish creating your account, click the link in the email we sent to your inbox.
+              </p>
+              <a href="/login" className="mt-4 inline-flex min-h-11 items-center self-start text-sm font-semibold text-[var(--violet)]">
+                Already verified? Log in
+              </a>
+            </>
+          )}
+          <button type="button" onClick={() => setStatus("unverified")} className="min-h-11 self-start text-sm font-semibold text-[var(--violet)]">
             Start a different account
           </button>
         </>
