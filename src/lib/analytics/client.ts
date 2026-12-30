@@ -17,6 +17,8 @@ let initialized = false;
 export function initAnalytics(): boolean {
   const key = posthogKey();
   if (!key || typeof window === "undefined") return false;
+  // The impact link carries a private key in its URL.
+  if (window.location.pathname.startsWith("/impact")) return false;
   if (!initialized) {
     try {
       posthog.init(key, {
