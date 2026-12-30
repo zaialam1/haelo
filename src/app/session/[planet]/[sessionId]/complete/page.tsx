@@ -74,6 +74,7 @@ export default async function SessionCompletePage({ params }: PageProps) {
         stardustEarned={firstStardust || stardustEarned}
         firstReward={firstStardust > 0}
         stardustBalance={stardustBalance}
+        completedHere={session.status !== "completed"}
       />
     </SessionShell>
   );

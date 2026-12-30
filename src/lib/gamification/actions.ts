@@ -1,5 +1,7 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
+
 import { ensureFirstStardust } from "@/lib/gamification/ensureFirstStardust";
 import { processGamificationEvent } from "@/lib/gamification/process";
 import type {
@@ -25,6 +27,21 @@ const emptyResult: ProcessGamificationResult = {
   stardustGranted: 0,
 };
 
+/**
+ * Links preload whole pages. Without this, pages preloaded before a reward
+ * keep showing the old Stardust balance and progress.
+ */
+function refreshRewardedPages() {
+  for (const path of ["/home", "/decorate", "/journey", "/my-voice", "/practice", "/connect", "/stand", "/explore", "/express"]) {
+    revalidatePath(path);
+  }
+}
+
+/** For rewards credited while a page was rendering. */
+export async function refreshRewardedPagesAction(): Promise<void> {
+  refreshRewardedPages();
+}
+
 export async function runGamificationEventAction(
   event: GamificationEvent,
 ): Promise<ProcessGamificationResult> {
@@ -35,11 +52,24 @@ export async function runGamificationEventAction(
   if (!user || user.is_anonymous) return emptyResult;
 
   try {
+    return await awardAndRecord(supabase, user.id, event);
+  } finally {
+    // The session is completed even when this run added no Stardust.
+    refreshRewardedPages();
+  }
+}
+
+async function awardAndRecord(
+  supabase: Awaited<ReturnType<typeof createClient>>,
+  userId: string,
+  event: GamificationEvent,
+): Promise<ProcessGamificationResult> {
+  try {
     const admin = createAdminClient();
-    const result = await processGamificationEvent(admin, user.id, event);
+    const result = await processGamificationEvent(admin, userId, event);
     if (event.type !== "session_completed") return result;
     try {
-      const firstStardust = await ensureFirstStardust(admin, supabase, user.id, event.sessionId);
+      const firstStardust = await ensureFirstStardust(admin, supabase, userId, event.sessionId);
       // Only a fresh completion celebrates; finishing again stays quiet.
       return result.alreadyProcessed ? result : { ...result, firstStardust };
     } catch (e) {

@@ -1,5 +1,8 @@
 "use client";
 
+import { useEffect } from "react";
+import { refreshRewardedPagesAction } from "@/lib/gamification/actions";
+
 import { TransitionLink } from "@/components/transitions/TransitionLink";
 import { ShareAchievementButton } from "@/components/session/ShareAchievementButton";
 import {
@@ -18,6 +21,8 @@ type SessionCompleteClientProps = {
   stardustEarned?: number;
   stardustBalance?: number;
   firstReward?: boolean;
+  /** This page completed the session, so preloaded pages are out of date. */
+  completedHere?: boolean;
 };
 
 export function SessionCompleteClient({
@@ -27,7 +32,12 @@ export function SessionCompleteClient({
   stardustEarned = 0,
   stardustBalance = 0,
   firstReward = false,
+  completedHere = false,
 }: SessionCompleteClientProps) {
+  useEffect(() => {
+    if (completedHere) void refreshRewardedPagesAction().catch(() => {});
+  }, [completedHere]);
+
   const content = getPlanetPageContent(planet);
   const accent = getVoicePlanetById(planet)?.color ?? "var(--violet)";
 
