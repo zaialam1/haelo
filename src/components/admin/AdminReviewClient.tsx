@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import {
   setProfessionalVerificationAction,
@@ -43,6 +44,14 @@ export function AdminReviewClient({
       </h1>
       <p className="mt-3 text-sm leading-relaxed" style={{ color: "var(--foreground-muted)" }}>
         This page is for the Halo owner. It is not emergency monitoring.
+      </p>
+      <p className="mt-5">
+        <Link
+          href="/admin/activity"
+          className="inline-flex min-h-11 items-center rounded-full bg-[var(--violet)] px-4 py-2 text-sm font-semibold text-[var(--on-violet)]"
+        >
+          User Activity
+        </Link>
       </p>
       {message ? <p className="mt-4 text-sm">{message}</p> : null}
 

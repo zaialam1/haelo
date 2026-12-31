@@ -25,6 +25,7 @@
     "test:my-voice": "npx tsx scripts/test-my-voice.ts",
     "test:speaking-insights": "npx tsx scripts/test-speaking-insights.ts",
     "test:impact": "npx tsx scripts/test-impact.ts",
+    "test:user-activity": "npx tsx scripts/test-user-activity.ts",
     "test:gamification": "npx tsx scripts/test-gamification.ts",
     "test:launch-readiness": "npx tsx scripts/test-launch-readiness.ts",
     "test:password-reset": "npx tsx scripts/test-password-reset.ts",
