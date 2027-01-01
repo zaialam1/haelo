@@ -72,7 +72,7 @@ export function FirstStarMoment({
         <span
           aria-hidden="true"
           className="text-2xl leading-none"
-          style={{ color: "var(--gold)" }}
+          style={{ color: "var(--gold-ink)" }}
         >
           ✦
         </span>

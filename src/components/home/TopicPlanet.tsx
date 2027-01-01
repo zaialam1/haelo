@@ -22,7 +22,7 @@ export function TopicPlanetOrb({
       href={`/topics/${topic.id}`}
       variant="warp"
       accent={topic.color}
-      className="absolute z-10 flex -translate-x-1/2 -translate-y-1/2 flex-col items-center gap-1.5 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--gold)]"
+      className="absolute z-10 flex -translate-x-1/2 -translate-y-1/2 flex-col items-center gap-1.5 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--gold-ink)]"
       style={{
         left: `${topic.x}%`,
         top: `${topic.y}%`,

@@ -43,7 +43,7 @@ function Field({
       </label>
       {children}
       {error ? (
-        <p id={errorId} className="text-sm text-[#9B2C2C]" role="alert">
+        <p id={errorId} className="text-sm text-[var(--danger)]" role="alert">
           {error}
         </p>
       ) : null}
@@ -342,9 +342,9 @@ export function SignupForm({ notice }: { notice?: React.ReactNode } = {}) {
         <p
           className="rounded-2xl border-2 px-4 py-3 text-sm"
           style={{
-            borderColor: "color-mix(in srgb, #9B2C2C 35%, transparent)",
-            backgroundColor: "color-mix(in srgb, #9B2C2C 8%, var(--background))",
-            color: "#9B2C2C",
+            borderColor: "color-mix(in srgb, var(--danger) 35%, transparent)",
+            backgroundColor: "color-mix(in srgb, var(--danger) 8%, var(--background))",
+            color: "var(--danger)",
           }}
           role="alert"
         >
@@ -365,7 +365,7 @@ export function SignupForm({ notice }: { notice?: React.ReactNode } = {}) {
           onAvailabilityChange={onAvailabilityChange}
         />
         {errors.username ? (
-          <p className="mt-1.5 text-sm text-[#9B2C2C]" role="alert">
+          <p className="mt-1.5 text-sm text-[var(--danger)]" role="alert">
             {errors.username}
           </p>
         ) : null}

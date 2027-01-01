@@ -273,7 +273,7 @@ function SessionContent({
           {audioError && (
             <p
               className="mt-2 text-sm"
-              style={{ color: "var(--rose-deep, #D478A0)" }}
+              style={{ color: "var(--danger)" }}
             >
               {audioError}
             </p>

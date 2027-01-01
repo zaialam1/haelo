@@ -28,6 +28,40 @@ export function tourRoute(state: ProductTourState): string {
   return "/home";
 }
 
+function planetFromPath(pathname: string): VoicePlanetId | null {
+  const id = pathname.split("/").filter(Boolean)[0] ?? "";
+  return PLANETS.includes(id) ? (id as VoicePlanetId) : null;
+}
+
+/**
+ * Follow the page the user actually opened. The tour never pushes them back
+ * onto a required route.
+ */
+export function tourStateForPath(
+  state: ProductTourState,
+  pathname: string,
+): ProductTourState | null {
+  if (pathname === "/home") {
+    return { ...state, step: "planet" };
+  }
+  if (pathname === "/journey") {
+    return { ...state, step: "journey" };
+  }
+  const planet = planetFromPath(pathname);
+  if (planet) {
+    const step = state.step === "retry" ? "retry" : "practice";
+    return { ...state, planet, step };
+  }
+  return null;
+}
+
+export function tourCardVisible(pathname: string): boolean {
+  return tourStateForPath(
+    { step: "planet", planet: null },
+    pathname,
+  ) != null;
+}
+
 /** Intros covered up to this step. The rest still appear in context. */
 export function tourCoveredMilestones(reached: ProductTourStepId): OnboardingMilestone[] {
   const index = TOUR_STEPS.indexOf(reached);

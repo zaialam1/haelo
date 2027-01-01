@@ -114,6 +114,10 @@ export default function AuthCallbackPage() {
         const exchanged = await exchangeOnce(code);
         if (cancelled) return;
         if (!exchanged) {
+          if (!isRecovery) {
+            router.replace("/auth/confirmed?status=login");
+            return;
+          }
           await failOrContinue(isRecovery, next);
           return;
         }

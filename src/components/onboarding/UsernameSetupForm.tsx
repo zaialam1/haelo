@@ -140,9 +140,9 @@ export function UsernameSetupForm({
         <p
           className="rounded-2xl border-2 px-4 py-3 text-sm"
           style={{
-            borderColor: "color-mix(in srgb, #9B2C2C 35%, transparent)",
-            backgroundColor: "color-mix(in srgb, #9B2C2C 8%, var(--background))",
-            color: "#9B2C2C",
+            borderColor: "color-mix(in srgb, var(--danger) 35%, transparent)",
+            backgroundColor: "color-mix(in srgb, var(--danger) 8%, var(--background))",
+            color: "var(--danger)",
           }}
           role="alert"
         >
@@ -208,7 +208,7 @@ export function UsernameSetupForm({
                 : availability === "taken" ||
                     availability === "reserved" ||
                     availability === "invalid"
-                  ? "#9B2C2C"
+                  ? "var(--danger)"
                   : "var(--foreground-muted)",
           }}
           role={

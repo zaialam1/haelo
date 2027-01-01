@@ -71,8 +71,14 @@ export async function GET(request: NextRequest) {
   }
 
   const redirectTo = request.nextUrl.clone();
+  if (isRecovery) {
+    redirectTo.pathname = "/auth/error";
+    redirectTo.search = "";
+    redirectTo.searchParams.set("reason", "recovery");
+    return NextResponse.redirect(redirectTo);
+  }
   redirectTo.pathname = "/auth/error";
   redirectTo.search = "";
-  redirectTo.searchParams.set("reason", isRecovery ? "recovery" : "confirm");
+  redirectTo.searchParams.set("reason", "confirm");
   return NextResponse.redirect(redirectTo);
 }

@@ -13,8 +13,10 @@ function posthogConnectSources(): string[] {
   const sources = [
     "https://us.i.posthog.com",
     "https://us.posthog.com",
+    "https://us-assets.i.posthog.com",
     "https://eu.i.posthog.com",
     "https://eu.posthog.com",
+    "https://eu-assets.i.posthog.com",
   ];
   if (host) {
     try {
@@ -32,6 +34,8 @@ export function buildContentSecurityPolicy(nonce: string): string {
     "'self'",
     `'nonce-${nonce}'`,
     "'strict-dynamic'",
+    // Host fallback for browsers that ignore strict-dynamic.
+    "https://challenges.cloudflare.com",
     isDev ? "'unsafe-eval'" : "",
   ]
     .filter(Boolean)
@@ -53,7 +57,7 @@ export function buildContentSecurityPolicy(nonce: string): string {
     "default-src 'self'",
     `script-src ${scriptSrc}`,
     "style-src 'self' 'unsafe-inline'",
-    "img-src 'self' data: blob: https://*.supabase.co",
+    "img-src 'self' data: blob: https://*.supabase.co https://challenges.cloudflare.com",
     "font-src 'self' data:",
     "media-src 'self' blob: https://*.supabase.co",
     `connect-src ${connectSrc}`,

@@ -5,7 +5,7 @@ import { ResponseReview } from "@/components/session/ResponseReview";
 import { ComparisonSections } from "@/components/session/ComparisonSections";
 import { SessionAnalysisPanel } from "@/components/session/SessionAnalysisPanel";
 import { TransitionLink } from "@/components/transitions/TransitionLink";
-import { planetAccent } from "@/lib/journey/mapSession";
+import { planetInkAccent } from "@/lib/journey/mapSession";
 import type { JourneySession } from "@/lib/journey/types";
 import type { AnalysisStatus, SessionAnalysis } from "@/lib/sessions/types";
 import type { TranscriptStatus } from "@/lib/sessions/types";
@@ -113,7 +113,7 @@ export function JourneySessionDetail({
 }: JourneySessionDetailProps) {
   const first = session.clips[0] ?? null;
   const second = session.clips[1] ?? null;
-  const accent = planetAccent(session.planet);
+  const accent = planetInkAccent(session.planet);
   const analysis = toJourneySessionAnalysis(session);
   const feeling = feelingLabel(session.feelingReflection);
   const sounded = soundedLabel(session.soundedLikeYou);

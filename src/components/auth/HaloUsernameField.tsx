@@ -146,7 +146,7 @@ export function HaloUsernameField({
               : availability === "taken" ||
                   availability === "reserved" ||
                   availability === "invalid"
-                ? "#9B2C2C"
+                ? "var(--danger)"
                 : "var(--foreground-muted)",
         }}
         role={

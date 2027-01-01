@@ -3,6 +3,7 @@ import {
   SESSION_AUDIO_BUCKET,
   SESSION_AUDIO_SIGNED_URL_SECONDS,
 } from "@/config/recording";
+import { recordingPathBelongsToUser } from "@/lib/privacy/recordingAccess";
 import { createClient } from "@/lib/supabase/client";
 
 export {
@@ -55,6 +56,13 @@ export async function getSessionAudioUrl(
   expiresInSeconds: number = SESSION_AUDIO_SIGNED_URL_SECONDS,
 ): Promise<string> {
   const supabase = createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user || !recordingPathBelongsToUser(storagePath, user.id)) {
+    throw new Error("Could not create a secure link to this recording.");
+  }
+
   const { data, error } = await supabase.storage
     .from(SESSION_AUDIO_BUCKET)
     .createSignedUrl(storagePath, expiresInSeconds);

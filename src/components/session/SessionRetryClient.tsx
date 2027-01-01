@@ -8,7 +8,7 @@ import { SessionAnalysisPanel } from "@/components/session/SessionAnalysisPanel"
 import { HaloProcessing } from "@/components/ui/HaloProcessing";
 import { DEFAULT_MAX_RECORDING_SECONDS } from "@/config/recording";
 import { useAudioRecorder } from "@/hooks/useAudioRecorder";
-import { getVoicePlanetById } from "@/lib/home/voicePlanets";
+import { planetInk } from "@/lib/home/voicePlanets";
 import { getPlanetPageContent } from "@/lib/planets/content";
 import type { Planet } from "@/lib/prompts";
 import type { SessionDetail } from "@/lib/sessions/sessionDetail";
@@ -67,7 +67,7 @@ export function SessionRetryClient({
   const router = useRouter();
   const push = useTransitionPush();
   const content = getPlanetPageContent(planet);
-  const accent = getVoicePlanetById(planet)?.color ?? "var(--violet)";
+  const accent = planetInk(planet);
   const statusId = useId();
   const flow =
     flowProp ??
@@ -304,7 +304,7 @@ export function SessionRetryClient({
         (recorder.error && phase === "error" ? recorder.error.message : null)) && (
         <p
           className="mt-6 text-sm"
-          style={{ color: "var(--rose-deep, #D478A0)" }}
+          style={{ color: "var(--danger)" }}
           role="alert"
         >
           {saveError || recorder.error?.message}

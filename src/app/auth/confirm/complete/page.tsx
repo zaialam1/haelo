@@ -36,7 +36,7 @@ export default async function ConfirmSignupCompletePage({
   }
 
   if (!tokenHash) {
-    redirect("/auth/error?reason=confirm");
+    redirect("/auth/confirmed?status=login");
   }
 
   return <ConfirmSignupContinue tokenHash={tokenHash} type={type} next={next} />;

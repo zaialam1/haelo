@@ -557,6 +557,28 @@ export function SettingsClient({
                 not personality judgments or grades.
               </p>
             </SettingsSection>
+            <SettingsSection title="Privacy & Legal" order={8}>
+              <ul className="space-y-3">
+                <li>
+                  <TransitionLink
+                    href="/privacy"
+                    variant="fade"
+                    className="text-sm font-semibold text-[var(--violet)] underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--violet)]"
+                  >
+                    Privacy Policy
+                  </TransitionLink>
+                </li>
+                <li>
+                  <TransitionLink
+                    href="/terms"
+                    variant="fade"
+                    className="text-sm font-semibold text-[var(--violet)] underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--violet)]"
+                  >
+                    Terms of Service
+                  </TransitionLink>
+                </li>
+              </ul>
+            </SettingsSection>
             <SettingsSection title="Help" order={7}>
               <p
                 className="text-sm leading-relaxed"
@@ -661,7 +683,7 @@ export function SettingsClient({
                       </p>
                       {confirmSessionId === session.id ? (
                         <div className="mt-2 space-y-2">
-                          <p className="text-[0.8125rem]" style={{ color: "#9B2C2C" }}>
+                          <p className="text-[0.8125rem]" style={{ color: "var(--danger)" }}>
                             Delete this entire session? This cannot be undone.
                           </p>
                           <div className="flex gap-2">
@@ -669,7 +691,7 @@ export function SettingsClient({
                               type="button"
                               disabled={busy}
                               onClick={() => deleteSession(session.id)}
-                              className="rounded-full bg-[#9B2C2C] px-3 py-1.5 text-xs font-semibold text-white"
+                              className="rounded-full bg-[var(--danger-fill)] px-3 py-1.5 text-xs font-semibold text-white"
                             >
                               Yes, delete
                             </button>
@@ -688,7 +710,7 @@ export function SettingsClient({
                         <button
                           type="button"
                           onClick={() => setConfirmSessionId(session.id)}
-                          className="mt-2 text-xs font-semibold text-[#9B2C2C] underline-offset-2 hover:underline"
+                          className="mt-2 text-xs font-semibold text-[var(--danger)] underline-offset-2 hover:underline"
                         >
                           Delete session
                         </button>
@@ -712,10 +734,10 @@ export function SettingsClient({
                     type="button"
                     onClick={() => setConfirmDelete(true)}
                     disabled={busy}
-                    className="mt-3 w-full rounded-full px-5 lg:w-auto lg:px-8 py-3 text-sm font-semibold transition-opacity hover:opacity-90 disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#9B2C2C]"
+                    className="mt-3 w-full rounded-full px-5 lg:w-auto lg:px-8 py-3 text-sm font-semibold transition-opacity hover:opacity-90 disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--danger)]"
                     style={{
-                      background: "color-mix(in srgb, #9B2C2C 12%, transparent)",
-                      color: "#9B2C2C",
+                      background: "color-mix(in srgb, var(--danger) 12%, transparent)",
+                      color: "var(--danger)",
                     }}
                   >
                     Delete account
@@ -724,11 +746,11 @@ export function SettingsClient({
                   <div
                     className="mt-3 rounded-2xl border px-4 py-4 lg:max-w-md"
                     style={{
-                      borderColor: "color-mix(in srgb, #9B2C2C 35%, transparent)",
-                      background: "color-mix(in srgb, #9B2C2C 8%, transparent)",
+                      borderColor: "color-mix(in srgb, var(--danger) 35%, transparent)",
+                      background: "color-mix(in srgb, var(--danger) 8%, transparent)",
                     }}
                   >
-                    <p className="text-sm" style={{ color: "#9B2C2C" }}>
+                    <p className="text-sm" style={{ color: "var(--danger)" }}>
                       Delete this account permanently? This cannot be undone.
                     </p>
                     <div className="mt-3 flex gap-2">
@@ -736,7 +758,7 @@ export function SettingsClient({
                         type="button"
                         onClick={deleteAccount}
                         disabled={busy}
-                        className="flex-1 rounded-full bg-[#9B2C2C] px-4 py-2.5 text-sm font-semibold text-white transition-opacity hover:opacity-90 disabled:opacity-70"
+                        className="flex-1 rounded-full bg-[var(--danger-fill)] px-4 py-2.5 text-sm font-semibold text-white transition-opacity hover:opacity-90 disabled:opacity-70"
                       >
                         {busy ? "Deleting…" : "Yes, delete"}
                       </button>
@@ -766,9 +788,9 @@ export function SettingsClient({
           <p
             className="mt-4 rounded-2xl border-2 px-4 py-3 text-sm"
             style={{
-              borderColor: "color-mix(in srgb, #9B2C2C 35%, transparent)",
-              backgroundColor: "color-mix(in srgb, #9B2C2C 8%, transparent)",
-              color: "#9B2C2C",
+              borderColor: "color-mix(in srgb, var(--danger) 35%, transparent)",
+              backgroundColor: "color-mix(in srgb, var(--danger) 8%, transparent)",
+              color: "var(--danger)",
             }}
             role="alert"
           >

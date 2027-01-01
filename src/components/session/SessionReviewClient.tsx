@@ -12,7 +12,7 @@ import { useOptionalPageTransition } from "@/components/transitions/PageTransiti
 import { TransitionLink } from "@/components/transitions/TransitionLink";
 import { trackEvent } from "@/lib/analytics/track";
 import { markOnboardingMilestoneAction } from "@/lib/preferences/actions";
-import { getVoicePlanetById } from "@/lib/home/voicePlanets";
+import { planetInk } from "@/lib/home/voicePlanets";
 import { getPlanetPageContent } from "@/lib/planets/content";
 import type { Planet } from "@/lib/prompts";
 import {
@@ -64,7 +64,7 @@ export function SessionReviewClient({
   const push = useTransitionPush();
   const transition = useOptionalPageTransition();
   const content = getPlanetPageContent(planet);
-  const accent = getVoicePlanetById(planet)?.color ?? "var(--violet)";
+  const accent = planetInk(planet);
   const showFirstStarMoment = firstStarMoment && !guestMode;
   const flow =
     flowProp ??
@@ -616,7 +616,7 @@ export function SessionReviewClient({
       {error ? (
         <p
           className="mt-6 text-sm"
-          style={{ color: "var(--rose-deep, #D478A0)" }}
+          style={{ color: "var(--danger)" }}
           role="alert"
         >
           {error}

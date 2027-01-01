@@ -132,8 +132,8 @@ check("missing acoustics cannot keep invented pacing or tone", () => {
     "I need the notes before Friday.",
     false,
   );
-  assert.match(finalized?.pacing?.body ?? "", /isn't enough audio measurement/);
-  assert.match(finalized?.tone?.body ?? "", /isn't enough audio measurement/);
+  assert.match(finalized?.pacing?.body ?? "", /isn't enough clear speech/);
+  assert.match(finalized?.tone?.body ?? "", /isn't enough reliable pitch or energy/);
   assert.doesNotMatch(finalized?.pacing?.body ?? "", /rushed/i);
   assert.doesNotMatch(finalized?.tone?.body ?? "", /nervous/i);
 });
@@ -145,6 +145,17 @@ check("delivery evidence stays qualitative and refuses thin acoustics", () => {
       reason: "No acoustic analysis is available for this recording.",
     }),
     false,
+  );
+  assert.equal(
+    acousticEvidenceIsSufficient({
+      available: true,
+      quality: "low",
+      durationSeconds: 16,
+      speechDurationSeconds: 12,
+      pauseCount: 4,
+      energyVariation: 0.16,
+    }),
+    true,
   );
   const notes = describeDeliveryEvidence({
     acousticMetrics: {

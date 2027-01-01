@@ -98,7 +98,7 @@ export function OrbitCompleteClient({
       </div>
       <p
         className="mt-5 text-[0.6875rem] font-semibold tracking-[0.14em] uppercase"
-        style={{ color: "var(--gold)" }}
+        style={{ color: "var(--gold-ink)" }}
       >
         Scenario complete
       </p>
@@ -147,7 +147,7 @@ export function OrbitCompleteClient({
         <div className="mt-10">
           <p
             className="text-[0.9375rem] leading-relaxed"
-            style={{ color: "var(--rose-deep, #D478A0)" }}
+            style={{ color: "var(--danger)" }}
             role="alert"
           >
             {localFailure ||

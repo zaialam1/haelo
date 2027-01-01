@@ -9,7 +9,7 @@ import { ResponseReview } from "@/components/session/ResponseReview";
 import { HaloProcessing } from "@/components/ui/HaloProcessing";
 import { comparisonHasContent } from "@/lib/sessions/comparison";
 import { transcriptLooksLikeSpeech } from "@/lib/sessions/formatTranscript";
-import { getVoicePlanetById } from "@/lib/home/voicePlanets";
+import { planetInk } from "@/lib/home/voicePlanets";
 import { getPlanetPageContent } from "@/lib/planets/content";
 import type { Planet } from "@/lib/prompts";
 import {
@@ -51,7 +51,7 @@ export function SessionCompareClient({
   const router = useRouter();
   const push = useTransitionPush();
   const content = getPlanetPageContent(planet);
-  const accent = getVoicePlanetById(planet)?.color ?? "var(--violet)";
+  const accent = planetInk(planet);
   const flow =
     flowProp ??
     (guestMode
@@ -292,7 +292,7 @@ export function SessionCompareClient({
         {isExperiment && experimentInstruction ? (
           <p
             className="mt-3 max-w-2xl text-sm leading-relaxed"
-            style={{ color: "color-mix(in srgb, var(--gold) 75%, var(--foreground-muted))" }}
+            style={{ color: "var(--gold-ink)" }}
           >
             Experiment: {experimentInstruction}
           </p>
@@ -448,7 +448,7 @@ export function SessionCompareClient({
       {error ? (
         <p
           className="mt-6 text-sm"
-          style={{ color: "var(--rose-deep, #D478A0)" }}
+          style={{ color: "var(--danger)" }}
           role="alert"
         >
           {error}

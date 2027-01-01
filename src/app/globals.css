@@ -13,6 +13,15 @@
   --on-violet: #ffffff;
   --rose: #e8a0bf;
   --gold: #f6d365;
+  --rose-ink: #8d3d5c;
+  --gold-ink: #7a5a10;
+  --danger: #9b2c2c;
+  --danger-fill: #9b2c2c;
+  --rose-deep: var(--danger);
+  --planet-express-ink: #8d3d5c;
+  --planet-stand-ink: #5b4b8a;
+  --planet-connect-ink: #2f5f86;
+  --planet-explore-ink: #7a4328;
   --on-warm: #3a2e17;
   --hairline: rgba(42, 36, 32, 0.12);
   --orbit-ring: color-mix(in srgb, var(--violet) 18%, transparent);
@@ -41,6 +50,15 @@ html.dark {
   --on-violet: #221d24;
   --rose: #e8a0bf;
   --gold: #f6d365;
+  --rose-ink: #f0b8d0;
+  --gold-ink: #f6d365;
+  --danger: #f0b4b4;
+  --danger-fill: #9b2c2c;
+  --rose-deep: var(--danger);
+  --planet-express-ink: #f0b8d0;
+  --planet-stand-ink: #c4b6ea;
+  --planet-connect-ink: #9ec4e4;
+  --planet-explore-ink: #f0c2a8;
   --on-warm: #3a2e17;
   --hairline: rgba(245, 239, 232, 0.14);
   --orbit-ring: color-mix(in srgb, var(--violet) 28%, transparent);
@@ -51,7 +69,7 @@ html.dark {
   --universe-page: var(--lilac-soft);
   --universe-map: var(--lilac);
   --auth-panel: var(--lilac-soft);
-  --placeholder: #9a8f85;
+  --placeholder: #b0a59c;
 }
 
 @theme inline {
@@ -2395,7 +2413,7 @@ button:active:not(:disabled):not([aria-disabled="true"]) {
 
 /* Interactive tour: the page stays usable around the tour card. */
 [data-tour-active="true"] {
-  outline: 3px solid var(--gold);
+  outline: 3px solid var(--gold-ink);
   outline-offset: 6px;
   border-radius: 1.75rem;
 }

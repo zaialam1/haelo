@@ -219,7 +219,7 @@ export function ConnectionRequestPanel({
           </div>
 
           {error ? (
-            <p className="mt-1 text-sm text-[#9B2C2C]" role="alert">
+            <p className="mt-1 text-sm text-[var(--danger)]" role="alert">
               {error}
             </p>
           ) : null}
@@ -264,7 +264,7 @@ export function ConnectionRequestPanel({
                       startTransition(() => router.refresh());
                     })();
                   }}
-                  className="text-xs font-semibold text-[#9B2C2C] underline-offset-2 hover:underline"
+                  className="text-xs font-semibold text-[var(--danger)] underline-offset-2 hover:underline"
                 >
                   Block
                 </button>

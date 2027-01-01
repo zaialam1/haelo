@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 
 export default function TermsPage() {
   return (
-    <LegalDocument title="Terms of Service" effectiveDate="December 27, 2026">
+    <LegalDocument title="Terms of Service" effectiveDate="December 31, 2026">
       <LegalSection title="1. Welcome to Halo">
         <p>
           Halo is a free platform designed to help people strengthen their
@@ -60,6 +60,18 @@ export default function TermsPage() {
           By submitting content, you give Halo limited permission to store,
           reproduce, transcribe, and process that content as necessary to operate
           its services, generate feedback, and maintain platform safety.
+        </p>
+        <p>
+          Halo does not provide administrator features for viewing or playing
+          your private recordings, transcripts, or personal reflections.
+          Halo&apos;s founder does not have a personal listening or viewing area
+          for that content.
+        </p>
+        <p>
+          Automated processing, secure storage, and backup operations may still
+          handle your content to provide Halo. Infrastructure-level
+          administrative access by Halo or its providers may remain technically
+          possible. The Privacy Policy explains these limits.
         </p>
         <p>
           You should only submit content that you have permission to share and
@@ -165,7 +177,8 @@ export default function TermsPage() {
       <LegalSection title="11. Privacy">
         <p>
           Our Privacy Policy describes how we collect, process, store, and
-          protect personal information.
+          protect personal information, including the limits on access to
+          private recordings, transcripts, and personal reflections.
         </p>
         <p>
           By using Halo, you acknowledge that providing its features requires

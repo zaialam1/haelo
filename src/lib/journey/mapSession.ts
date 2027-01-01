@@ -1,4 +1,4 @@
-import { getVoicePlanetById, type VoicePlanetId } from "@/lib/home/voicePlanets";
+import { getVoicePlanetById, planetInk, type VoicePlanetId } from "@/lib/home/voicePlanets";
 import {
   getOrbitByKey,
   getOrbitQuestionByKey,
@@ -267,4 +267,9 @@ export function filterSessionsByPlanet(
 export function planetAccent(planet: JourneyPlanet): string {
   if (planet === "uncategorized") return "var(--violet)";
   return getVoicePlanetById(planet)?.color ?? "var(--violet)";
+}
+
+export function planetInkAccent(planet: JourneyPlanet): string {
+  if (planet === "uncategorized") return "var(--violet)";
+  return planetInk(planet);
 }

@@ -15,7 +15,7 @@ import { useOptionalPageTransition } from "@/components/transitions/PageTransiti
 import { DEFAULT_MAX_RECORDING_SECONDS } from "@/config/recording";
 import { useAudioRecorder } from "@/hooks/useAudioRecorder";
 import { getPlanetPageContent } from "@/lib/planets/content";
-import { getVoicePlanetById } from "@/lib/home/voicePlanets";
+import { getVoicePlanetById, planetInk } from "@/lib/home/voicePlanets";
 import type { Planet } from "@/lib/prompts";
 import { analyzeRecordingBlob } from "@/lib/audio/acousticAnalysis";
 import {
@@ -104,7 +104,8 @@ export function RecordingSession({
 }: RecordingSessionProps) {
   const content = getPlanetPageContent(displayPlanet ?? planet);
   const voicePlanet = getVoicePlanetById(displayPlanet ?? planet);
-  const accent = voicePlanet?.color ?? "var(--violet)";
+  const fill = voicePlanet?.color ?? "var(--violet)";
+  const accent = planetInk(displayPlanet ?? planet);
   const transition = useOptionalPageTransition();
   const push = useTransitionPush();
   const statusId = useId();
@@ -421,7 +422,7 @@ export function RecordingSession({
               >
                 <span
                   className="size-2.5 animate-pulse rounded-full"
-                  style={{ background: accent }}
+                  style={{ background: fill }}
                   aria-hidden="true"
                 />
                 Recording
@@ -483,7 +484,7 @@ export function RecordingSession({
         {displayError && (
           <p
             className="mt-6 max-w-lg text-sm leading-relaxed"
-            style={{ color: "var(--rose-deep, #D478A0)" }}
+            style={{ color: "var(--danger)" }}
             role="alert"
           >
             {displayError}

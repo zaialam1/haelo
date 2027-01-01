@@ -50,5 +50,5 @@ export async function confirmSignupAction(formData: FormData): Promise<void> {
     redirect(`/auth/confirmed?next=${encodeURIComponent(next)}`);
   }
 
-  redirect("/auth/error?reason=confirm");
+  redirect("/auth/confirmed?status=login");
 }

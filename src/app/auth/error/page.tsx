@@ -57,7 +57,7 @@ export default async function AuthErrorPage({
             letterSpacing: "-0.015em",
           }}
         >
-          {isRecovery ? "Couldn’t reset password" : "Couldn’t confirm"}
+          {isRecovery ? "Couldn’t reset password" : "Email confirmation"}
         </h1>
         <p className="text-sm leading-relaxed text-[var(--foreground-muted)]">
           {isRecovery ? (
@@ -68,17 +68,17 @@ export default async function AuthErrorPage({
             </>
           ) : (
             <>
-              This confirmation link has expired or already been used. If you
-              already confirmed, log in. Otherwise sign up again for a new
+              This email is already verified, or the link has expired. Log in
+              to continue. If you still cannot log in, sign up again for a new
               link.
             </>
           )}
         </p>
         <Link
-          href={isRecovery ? "/forgot-password" : "/signup"}
+          href={isRecovery ? "/forgot-password" : "/login"}
           className="inline-flex w-full items-center justify-center rounded-full bg-[var(--violet)] px-6 py-3.5 text-[0.9375rem] font-semibold text-[var(--on-violet)] shadow-[0_10px_28px_color-mix(in_srgb,var(--violet)_30%,transparent)] transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--violet)]"
         >
-          {isRecovery ? "Request a new reset link" : "Back to sign up"}
+          {isRecovery ? "Request a new reset link" : "Log in"}
         </Link>
         <p className="text-center text-sm text-[var(--foreground)]">
           {isRecovery ? (
@@ -93,12 +93,12 @@ export default async function AuthErrorPage({
             </>
           ) : (
             <>
-              Already confirmed?{" "}
+              Need a new link?{" "}
               <Link
-                href="/login"
+                href="/signup"
                 className="font-semibold text-[var(--violet)] underline-offset-2 hover:underline"
               >
-                Log in
+                Sign up
               </Link>
             </>
           )}

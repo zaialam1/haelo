@@ -158,7 +158,7 @@ export function AnalysisFeedback({
       ) : null}
 
       {error ? (
-        <p className="mt-2 text-[0.75rem] text-[#9B2C2C]" role="alert">
+        <p className="mt-2 text-[0.75rem] text-[var(--danger)]" role="alert">
           {error}
         </p>
       ) : null}

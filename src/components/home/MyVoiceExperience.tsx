@@ -247,7 +247,7 @@ function ReadyFooter({
           onClick={() => {
             void trackMyVoiceJourneyClickAction();
           }}
-          className="text-base font-medium underline-offset-4 transition hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--gold)]"
+          className="text-base font-medium underline-offset-4 transition hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--gold-ink)]"
           style={{ color: "var(--violet)" }}
         >
           See your Journey →
@@ -420,7 +420,7 @@ function ErrorState({
         type="button"
         onClick={onRetry}
         disabled={pending}
-        className="mt-6 rounded-full px-5 py-2.5 text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--gold)] disabled:opacity-60"
+        className="mt-6 rounded-full px-5 py-2.5 text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--gold-ink)] disabled:opacity-60"
         style={{
           background: "var(--violet-soft)",
           color: "var(--violet)",

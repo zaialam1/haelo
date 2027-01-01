@@ -194,7 +194,7 @@ export function HomeUtilities({
           ariaExpanded={panel === "streak"}
         >
           <span className="flex items-center gap-0.5">
-            <span aria-hidden="true" className="text-sm leading-none text-[var(--gold)]">
+            <span aria-hidden="true" className="text-sm leading-none text-[var(--gold-ink)]">
               ✦
             </span>
             <span

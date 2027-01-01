@@ -8,6 +8,8 @@ import type { SpeechMetrics } from "@/lib/sessions/speechMetrics";
 
 export type SpeakingDeliveryEvidence = {
   sufficient: boolean;
+  pacingSufficient: boolean;
+  toneSufficient: boolean;
   reason: string | null;
   notes: string[];
 };
@@ -23,13 +25,43 @@ function band(
   return "mid";
 }
 
-export function acousticEvidenceIsSufficient(
+function usableDuration(metrics: Extract<AcousticMetrics, { available: true }>): number {
+  return metrics.durationSeconds ?? metrics.speechDurationSeconds ?? 0;
+}
+
+/** Pacing can use duration, pauses, and speech share even when pitch is thin. */
+export function pacingEvidenceIsSufficient(
   metrics: AcousticMetrics | null | undefined,
 ): boolean {
   if (!metrics || metrics.available !== true) return false;
-  if (metrics.quality === "low") return false;
-  const duration = metrics.durationSeconds ?? metrics.speechDurationSeconds ?? 0;
-  return duration >= 3;
+  if (usableDuration(metrics) < 3) return false;
+  const speech = metrics.speechDurationSeconds ?? 0;
+  return speech >= 1.2 || typeof metrics.pauseCount === "number";
+}
+
+/** Tone needs a usable pitch or energy measurement from this recording. */
+export function toneEvidenceIsSufficient(
+  metrics: AcousticMetrics | null | undefined,
+): boolean {
+  if (!pacingEvidenceIsSufficient(metrics) || !metrics || metrics.available !== true) {
+    return false;
+  }
+  return metrics.pitchVariation != null || metrics.energyVariation != null;
+}
+
+export function acousticEvidenceIsSufficient(
+  metrics: AcousticMetrics | null | undefined,
+): boolean {
+  return pacingEvidenceIsSufficient(metrics);
+}
+
+function unavailableReason(metrics: AcousticMetrics | null | undefined): string {
+  if (!metrics) return "Acoustic measurements are not available for this recording.";
+  if (metrics.available === false) return metrics.reason;
+  if (metrics.available === true && usableDuration(metrics) < 3) {
+    return "This recording is too short for pacing and tone notes.";
+  }
+  return "Acoustic measurements were too thin to support delivery notes.";
 }
 
 /**
@@ -41,14 +73,16 @@ export function describeDeliveryEvidence(opts: {
   speechMetrics?: SpeechMetrics | null;
 }): SpeakingDeliveryEvidence {
   const metrics = opts.acousticMetrics;
-  if (!acousticEvidenceIsSufficient(metrics) || !metrics || metrics.available !== true) {
-    const reason =
-      metrics && metrics.available === false
-        ? metrics.reason
-        : metrics?.available === true && metrics.quality === "low"
-          ? "Acoustic measurements were too thin to support delivery notes."
-          : "Acoustic measurements are not available for this recording.";
-    return { sufficient: false, reason, notes: [] };
+  const pacingSufficient = pacingEvidenceIsSufficient(metrics);
+  const toneSufficient = toneEvidenceIsSufficient(metrics);
+  if (!pacingSufficient || !metrics || metrics.available !== true) {
+    return {
+      sufficient: false,
+      pacingSufficient: false,
+      toneSufficient: false,
+      reason: unavailableReason(metrics),
+      notes: [],
+    };
   }
 
   const notes: string[] = [
@@ -88,26 +122,28 @@ export function describeDeliveryEvidence(opts: {
   if (pauseLength === "low") notes.push("Average pauses were brief.");
   if (pauseLength === "high") notes.push("Average pauses were relatively long.");
 
-  const pitch = band(metrics.pitchVariation, 0.12, 0.28);
-  if (pitch === "low") notes.push("Pitch stayed relatively even.");
-  if (pitch === "mid") notes.push("Pitch moved somewhat across the recording.");
-  if (pitch === "high") notes.push("Pitch varied more across the recording.");
-  if (metrics.pitchVariation == null) {
-    notes.push("Pitch variation was not reliable enough to describe.");
-  }
+  if (toneSufficient) {
+    const pitch = band(metrics.pitchVariation, 0.12, 0.28);
+    if (pitch === "low") notes.push("Pitch stayed relatively even.");
+    if (pitch === "mid") notes.push("Pitch moved somewhat across the recording.");
+    if (pitch === "high") notes.push("Pitch varied more across the recording.");
+    if (metrics.pitchVariation == null) {
+      notes.push("Pitch variation was not reliable enough to describe.");
+    }
 
-  const energy = band(metrics.energyVariation, 0.12, 0.28);
-  if (energy === "low") notes.push("Energy stayed relatively steady.");
-  if (energy === "mid") notes.push("Energy shifted somewhat across the recording.");
-  if (energy === "high") notes.push("Energy varied more across the recording.");
+    const energy = band(metrics.energyVariation, 0.12, 0.28);
+    if (energy === "low") notes.push("Energy stayed relatively steady.");
+    if (energy === "mid") notes.push("Energy shifted somewhat across the recording.");
+    if (energy === "high") notes.push("Energy varied more across the recording.");
 
-  if (typeof metrics.deliveryShift === "number") {
-    if (metrics.deliveryShift > 0.18) {
-      notes.push("Energy was higher toward the end than at the start.");
-    } else if (metrics.deliveryShift < -0.18) {
-      notes.push("Energy was lower toward the end than at the start.");
-    } else {
-      notes.push("Energy stayed fairly even from start to end.");
+    if (typeof metrics.deliveryShift === "number") {
+      if (metrics.deliveryShift > 0.18) {
+        notes.push("Energy was higher toward the end than at the start.");
+      } else if (metrics.deliveryShift < -0.18) {
+        notes.push("Energy was lower toward the end than at the start.");
+      } else {
+        notes.push("Energy stayed fairly even from start to end.");
+      }
     }
   }
 
@@ -115,5 +151,13 @@ export function describeDeliveryEvidence(opts: {
     notes.push(...metrics.notes.slice(0, 3));
   }
 
-  return { sufficient: true, reason: null, notes };
+  return {
+    sufficient: pacingSufficient,
+    pacingSufficient,
+    toneSufficient,
+    reason: toneSufficient
+      ? null
+      : "Pitch and energy measurements were not reliable enough to comment on tone.",
+    notes,
+  };
 }

@@ -339,7 +339,7 @@ function UserConnections({
                           type="button"
                           disabled={busyId === c.id || pending}
                           onClick={() => void remove(c.id)}
-                          className="flex-1 rounded-full bg-[#9B2C2C] px-4 py-2.5 text-sm font-semibold text-white transition-opacity hover:opacity-90 disabled:opacity-70"
+                          className="flex-1 rounded-full bg-[var(--danger-fill)] px-4 py-2.5 text-sm font-semibold text-white transition-opacity hover:opacity-90 disabled:opacity-70"
                         >
                           {busyId === c.id ? "Removing…" : "Remove"}
                         </button>
@@ -368,7 +368,7 @@ function UserConnections({
                           type="button"
                           disabled={busyId === c.id || pending}
                           onClick={() => void block(c)}
-                          className="flex-1 rounded-full bg-[#9B2C2C] px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-70"
+                          className="flex-1 rounded-full bg-[var(--danger-fill)] px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-70"
                         >
                           {busyId === c.id ? "Blocking…" : "Block"}
                         </button>
@@ -391,7 +391,7 @@ function UserConnections({
                           setConfirmBlockId(null);
                           setConfirmId(c.id);
                         }}
-                        className="text-sm font-semibold text-[#9B2C2C] underline-offset-2 hover:underline"
+                        className="text-sm font-semibold text-[var(--danger)] underline-offset-2 hover:underline"
                       >
                         Remove
                       </button>
@@ -403,7 +403,7 @@ function UserConnections({
                               setConfirmId(null);
                               setConfirmBlockId(c.id);
                             }}
-                            className="text-sm font-semibold text-[#9B2C2C] underline-offset-2 hover:underline"
+                            className="text-sm font-semibold text-[var(--danger)] underline-offset-2 hover:underline"
                           >
                             Block
                           </button>
@@ -487,7 +487,7 @@ function UserConnections({
       </section>
 
       {error ? (
-        <p className="text-sm text-[#9B2C2C]" role="alert">
+        <p className="text-sm text-[var(--danger)]" role="alert">
           {error}
         </p>
       ) : null}
@@ -711,7 +711,7 @@ function ProfessionalConnections({
           </form>
 
           {searchError ? (
-            <p className="mt-4 text-sm text-[#9B2C2C]" role="alert">
+            <p className="mt-4 text-sm text-[var(--danger)]" role="alert">
               {searchError}
             </p>
           ) : null}
@@ -801,7 +801,7 @@ function ProfessionalConnections({
               ) : null}
 
               {actionError ? (
-                <p className="mt-3 text-sm text-[#9B2C2C]" role="alert">
+                <p className="mt-3 text-sm text-[var(--danger)]" role="alert">
                   {actionError}
                 </p>
               ) : null}
@@ -1007,7 +1007,7 @@ function ConnectionGroup({
                           type="button"
                           disabled={busyId === c.id}
                           onClick={() => onRemove(c.id)}
-                          className="rounded-full bg-[#9B2C2C] px-3 py-1.5 text-xs font-semibold text-white disabled:opacity-70"
+                          className="rounded-full bg-[var(--danger-fill)] px-3 py-1.5 text-xs font-semibold text-white disabled:opacity-70"
                         >
                           {busyId === c.id ? "Removing…" : "Remove"}
                         </button>
@@ -1041,7 +1041,7 @@ function ConnectionGroup({
                               }
                             })();
                           }}
-                          className="rounded-full bg-[#9B2C2C] px-3 py-1.5 text-xs font-semibold text-white disabled:opacity-70"
+                          className="rounded-full bg-[var(--danger-fill)] px-3 py-1.5 text-xs font-semibold text-white disabled:opacity-70"
                         >
                           {localBusy === c.id ? "Blocking…" : "Block"}
                         </button>
@@ -1060,7 +1060,7 @@ function ConnectionGroup({
                       <button
                         type="button"
                         onClick={() => onConfirmRemove(c.id)}
-                        className="text-xs font-semibold text-[#9B2C2C] underline-offset-2 hover:underline"
+                        className="text-xs font-semibold text-[var(--danger)] underline-offset-2 hover:underline"
                       >
                         Remove
                       </button>
@@ -1069,7 +1069,7 @@ function ConnectionGroup({
                           <button
                             type="button"
                             onClick={() => setConfirmBlockId(c.id)}
-                            className="text-xs font-semibold text-[#9B2C2C] underline-offset-2 hover:underline"
+                            className="text-xs font-semibold text-[var(--danger)] underline-offset-2 hover:underline"
                           >
                             Block
                           </button>

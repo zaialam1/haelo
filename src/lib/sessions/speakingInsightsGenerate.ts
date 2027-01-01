@@ -19,7 +19,10 @@ import {
   hasStructuredSpeakingInsights,
   SPEAKING_INSIGHT_UNAVAILABLE,
 } from "@/lib/sessions/speakingInsights";
-import { acousticEvidenceIsSufficient } from "@/lib/sessions/speakingInsightsAcoustics";
+import {
+  pacingEvidenceIsSufficient,
+  toneEvidenceIsSufficient,
+} from "@/lib/sessions/speakingInsightsAcoustics";
 import {
   buildSpeakingInsightsUserPayload,
   SPEAKING_INSIGHTS_SYSTEM_PROMPT,
@@ -40,10 +43,19 @@ function tidyArea(
 export function finalizeSpeakingInsights(
   raw: unknown,
   transcript: string,
-  acousticSufficient: boolean,
+  acousticSufficient: boolean | { pacing: boolean; tone: boolean },
 ): SpeakingInsights | null {
   const parsed = parseSpeakingInsights(raw);
   if (!parsed) return null;
+
+  const pacingOk =
+    typeof acousticSufficient === "boolean"
+      ? acousticSufficient
+      : acousticSufficient.pacing;
+  const toneOk =
+    typeof acousticSufficient === "boolean"
+      ? acousticSufficient
+      : acousticSufficient.tone;
 
   const next: SpeakingInsights = {
     body: "",
@@ -53,20 +65,20 @@ export function finalizeSpeakingInsights(
     structure: tidyArea(parsed.structure?.body, transcript),
   };
 
-  if (!acousticSufficient) {
+  if (!pacingOk) {
     next.pacing = { body: SPEAKING_INSIGHT_UNAVAILABLE.pacing };
+  } else if (!next.pacing) {
+    next.pacing = {
+      body: "The pacing measurements for this recording weren't clear enough to add a more specific note.",
+    };
+  }
+
+  if (!toneOk) {
     next.tone = { body: SPEAKING_INSIGHT_UNAVAILABLE.tone };
-  } else {
-    if (!next.pacing) {
-      next.pacing = {
-        body: "The pacing measurements for this recording weren't clear enough to add a more specific note.",
-      };
-    }
-    if (!next.tone) {
-      next.tone = {
-        body: "The tone measurements for this recording weren't clear enough to add a more specific note.",
-      };
-    }
+  } else if (!next.tone) {
+    next.tone = {
+      body: "The tone measurements for this recording weren't clear enough to add a more specific note.",
+    };
   }
 
   if (!next.phrasing && !next.structure && !hasStructuredSpeakingInsights(parsed)) {
@@ -170,9 +182,8 @@ export async function generateSpeakingInsights(
     if (allNull) return null;
   }
 
-  return finalizeSpeakingInsights(
-    raw,
-    transcript,
-    acousticEvidenceIsSufficient(input.acousticMetrics),
-  );
+  return finalizeSpeakingInsights(raw, transcript, {
+    pacing: pacingEvidenceIsSufficient(input.acousticMetrics),
+    tone: toneEvidenceIsSufficient(input.acousticMetrics),
+  });
 }

@@ -17,8 +17,8 @@ export const SPEAKING_INSIGHT_UNAVAILABLE: Record<
   string
 > = {
   pacing:
-    "There isn't enough audio measurement from this recording to comment on pacing.",
-  tone: "There isn't enough audio measurement from this recording to comment on tone.",
+    "There isn't enough clear speech in this recording to comment on pacing. A slightly longer answer in a quiet place usually gives Halo enough to work with.",
+  tone: "There isn't enough reliable pitch or energy measurement in this recording to comment on tone. Halo will not guess from the transcript alone.",
 };
 
 function asTrimmed(value: unknown): string {

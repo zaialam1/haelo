@@ -12,7 +12,7 @@ import { JourneySessionDetail } from "@/components/journey/JourneySessionDetail"
 import { PlanetTags } from "@/components/orbits/PlanetTags";
 import { TransitionLink } from "@/components/transitions/TransitionLink";
 import { retryOrbitSynthesisAction } from "@/lib/orbits/actions";
-import { planetAccent } from "@/lib/journey/mapSession";
+import { planetAccent, planetInkAccent } from "@/lib/journey/mapSession";
 import type { JourneyNode, JourneySession } from "@/lib/journey/types";
 import type { OrbitSummativeAnalysisContent } from "@/lib/orbits/types";
 import type { Planet } from "@/lib/prompts";
@@ -99,6 +99,7 @@ function OrbitMiniConstellation({
     <ol className="journey-orbit-mini-path relative flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-stretch sm:gap-2">
       {responses.map((response, index) => {
         const accent = planetAccent(response.planet);
+        const ink = planetInkAccent(response.planet);
         const selected = selectedId === response.sessionId;
         const seq = response.orbitSequenceNumber ?? index + 1;
         const label = `${response.planetLabel}, session ${seq} of ${responses.length}: ${response.prompt.slice(0, 80)}`;
@@ -153,7 +154,7 @@ function OrbitMiniConstellation({
               <span className="min-w-0 flex-1">
                 <span
                   className="block text-[0.625rem] font-semibold tracking-[0.1em] uppercase"
-                  style={{ color: accent }}
+                  style={{ color: ink }}
                 >
                   {seq}. {response.planetLabel}
                 </span>
@@ -231,7 +232,7 @@ function SummativeBlock({
         <div>
           <p
             className="text-[0.9375rem] leading-relaxed"
-            style={{ color: "var(--rose-deep, #D478A0)" }}
+            style={{ color: "var(--danger)" }}
             role="alert"
           >
             {localFailure ||
@@ -361,7 +362,7 @@ export function JourneyOrbitDetailPanel({
               <div className="min-w-0">
                 <p
                   className="text-[0.6875rem] font-semibold tracking-[0.14em] uppercase"
-                  style={{ color: "var(--gold)" }}
+                  style={{ color: "var(--gold-ink)" }}
                 >
                   Scenario
                 </p>

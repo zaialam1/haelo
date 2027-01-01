@@ -10,7 +10,7 @@ import {
   type KeyboardEvent as ReactKeyboardEvent,
   type PointerEvent as ReactPointerEvent,
 } from "react";
-import { planetAccent as basePlanetAccent } from "@/lib/journey/mapSession";
+import { planetAccent as basePlanetAccent, planetInkAccent } from "@/lib/journey/mapSession";
 import {
   getJourneyNodeVariant,
   type JourneyMonthAnchor,
@@ -820,7 +820,7 @@ export function JourneyConstellation({
               <>
                 <p
                   className="text-[0.75rem] font-semibold tracking-[0.06em] uppercase"
-                  style={{ color: "var(--gold)" }}
+                  style={{ color: "var(--gold-ink)" }}
                 >
                   Scenario
                   <span className="mx-1.5 opacity-40">·</span>
@@ -853,7 +853,7 @@ export function JourneyConstellation({
               <>
                 <p
                   className="text-[0.75rem] font-semibold tracking-[0.06em] uppercase"
-                  style={{ color: planetAccent(hovered.planet) }}
+                  style={{ color: planetInkAccent(hovered.planet) }}
                 >
                   {hovered.planetLabel}
                   {getJourneyNodeVariant(hovered) === "orbit" ? (

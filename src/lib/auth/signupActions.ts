@@ -10,6 +10,7 @@ import {
 import { ticketAllowsPractice } from "@/lib/eligibility/ticket";
 import { assertAuthAttemptAllowed } from "@/lib/auth/authGate";
 import { RATE_LIMIT_MESSAGE } from "@/lib/security/rateLimit";
+import { sendSignupConfirmEmail } from "./signupConfirmEmail";
 import { cleanDisplayName } from "./displayName";
 import type { SignUpInput, SignUpResult } from "./types";
 
@@ -208,16 +209,14 @@ export async function signUpAction(input: SignUpInput): Promise<SignUpResult> {
     data: { user: existingUser },
   } = await supabase.auth.getUser();
 
-  // Guest conversion uses updateUser, which Auth CAPTCHA does not cover.
-  // Halo must consume that token itself so a used or fake token cannot convert.
-  const convertingGuest = Boolean(existingUser?.is_anonymous);
   const gate = await assertAuthAttemptAllowed({
     bucket: "signup",
     subject: email,
     limit: 8,
     windowSeconds: 60 * 60,
     captchaToken: input.captchaToken,
-    captchaCheck: convertingGuest ? "verify" : undefined,
+    // Signup no longer goes through Supabase Auth, so Halo must consume the token.
+    captchaCheck: "verify",
   });
   if (!gate.ok) {
     return { ok: false, code: "unknown", message: gate.message };
@@ -232,20 +231,22 @@ export async function signUpAction(input: SignUpInput): Promise<SignUpResult> {
   if (!availability.ok) return availability;
 
   const origin = siteOrigin();
-  const emailRedirectTo = origin ? `${origin}/auth/callback?next=/home` : undefined;
-  const captchaToken = input.captchaToken?.trim() || undefined;
 
   if (existingUser?.is_anonymous) {
-    const { data, error } = await supabase.auth.updateUser(
+    // Admin update avoids Supabase's PKCE confirmation mailer.
+    const admin = createAdminClient();
+    const { data, error } = await admin.auth.admin.updateUserById(
+      existingUser.id,
       {
         email,
         password,
-        data: {
+        email_confirm: false,
+        user_metadata: {
+          ...existingUser.user_metadata,
           ...nameMetadata,
           halo_username: usernameResult.normalized,
         },
       },
-      emailRedirectTo ? { emailRedirectTo } : undefined,
     );
 
     if (error) {
@@ -253,7 +254,21 @@ export async function signUpAction(input: SignUpInput): Promise<SignUpResult> {
     }
 
     const converted = data.user;
-    const needsEmailConfirmation = Boolean(converted?.is_anonymous);
+    const needsEmailConfirmation = !(
+      converted?.email_confirmed_at || converted?.confirmed_at
+    );
+
+    if (needsEmailConfirmation) {
+      const sent = await sendSignupConfirmEmail({
+        email,
+        password,
+        origin,
+        type: "magiclink",
+      });
+      if (!sent.ok) {
+        return { ok: false, code: "unknown", message: sent.message };
+      }
+    }
 
     await attachSignupEligibilityTicketAction();
 
@@ -281,47 +296,46 @@ export async function signUpAction(input: SignUpInput): Promise<SignUpResult> {
     };
   }
 
-  const { data, error } = await supabase.auth.signUp({
+  // Create the account without Supabase's PKCE confirmation mailer.
+  // Halo sends a token-hash link so verification works on another device.
+  const admin = createAdminClient();
+  const { data, error } = await admin.auth.admin.createUser({
     email,
     password,
-    options: {
-      data: {
-        ...nameMetadata,
-        halo_username: usernameResult.normalized,
-      },
-      emailRedirectTo,
-      captchaToken,
+    email_confirm: false,
+    user_metadata: {
+      ...nameMetadata,
+      halo_username: usernameResult.normalized,
     },
   });
 
   if (error) {
     return mapSignUpError(error.message);
   }
+  if (!data.user || !isFreshSignupUser(data.user)) {
+    return {
+      ok: false,
+      code: "email_taken",
+      message: "There’s already an account with this email.",
+    };
+  }
 
-  let usernameClaimed = false;
-  if (data.session) {
-    const attached = await attachSignupEligibilityTicketAction();
-    if (!attached.ok || !attached.practiceEligible) {
-      return {
-        ok: false,
-        code: "unknown",
-        message: "Finish the age check before creating an account.",
-      };
-    }
-    const claim = await claimUsernameIfPossible(
-      supabase,
-      usernameResult.normalized,
-    );
-    if (!claim.ok) return claim;
-    usernameClaimed = claim.usernameClaimed;
-  } else if (data.user && isFreshSignupUser(data.user)) {
-    await bindSignupEligibilityTicket(data.user.id);
+  await bindSignupEligibilityTicket(data.user.id);
+
+  const sent = await sendSignupConfirmEmail({
+    email,
+    password,
+    origin,
+    type: "signup",
+  });
+  if (!sent.ok) {
+    return { ok: false, code: "unknown", message: sent.message };
   }
 
   return {
     ok: true,
-    needsEmailConfirmation: !data.session,
-    usernameClaimed,
+    needsEmailConfirmation: true,
+    usernameClaimed: false,
   };
 }
 
@@ -366,6 +380,7 @@ export async function professionalSignUpAction(
     limit: 8,
     windowSeconds: 60 * 60,
     captchaToken: input.captchaToken,
+    captchaCheck: "verify",
   });
   if (!gate.ok) {
     return { ok: false, message: gate.message };
@@ -382,21 +397,18 @@ export async function professionalSignUpAction(
   }
 
   const origin = siteOrigin();
-  const supabase = await createClient();
-  const { data, error } = await supabase.auth.signUp({
+  const admin = createAdminClient();
+  const { data, error } = await admin.auth.admin.createUser({
     email,
     password,
-    options: {
-      data: {
-        first_name: displayName.split(/\s+/)[0] ?? displayName,
-        halo_username: usernameResult.normalized,
-        professional_signup: true,
-        professional_display_name: displayName,
-        professional_type: input.professionalType,
-        professional_organization: input.organizationName?.trim() || null,
-      },
-      emailRedirectTo: origin ? `${origin}/auth/callback?next=/home` : undefined,
-      captchaToken: input.captchaToken?.trim() || undefined,
+    email_confirm: false,
+    user_metadata: {
+      first_name: displayName.split(/\s+/)[0] ?? displayName,
+      halo_username: usernameResult.normalized,
+      professional_signup: true,
+      professional_display_name: displayName,
+      professional_type: input.professionalType,
+      professional_organization: input.organizationName?.trim() || null,
     },
   });
 
@@ -407,9 +419,24 @@ export async function professionalSignUpAction(
     }
   }
 
-  if (!data.session && data.user && isFreshSignupUser(data.user)) {
-    await bindSignupEligibilityTicket(data.user.id);
+  if (!data.user || !isFreshSignupUser(data.user)) {
+    return {
+      ok: false,
+      code: "email_taken",
+      message: "There’s already an account with this email.",
+    };
   }
 
-  return { ok: true, needsEmailConfirmation: !data.session };
+  await bindSignupEligibilityTicket(data.user.id);
+  const sent = await sendSignupConfirmEmail({
+    email,
+    password,
+    origin,
+    type: "signup",
+  });
+  if (!sent.ok) {
+    return { ok: false, message: sent.message };
+  }
+
+  return { ok: true, needsEmailConfirmation: true };
 }

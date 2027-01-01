@@ -13,6 +13,7 @@ import {
   subscribeTour,
   tourCoveredMilestones,
   tourRoute,
+  tourStateForPath,
   tourSteps,
   writeTourState,
   type ProductTourState,
@@ -58,6 +59,7 @@ export function ProductTour({ autoStart = false }: { autoStart?: boolean }) {
   const raw = useSyncExternalStore(subscribeTour, readTourSnapshot, () => null);
   const state = useMemo(() => parseTourState(raw), [raw]);
   const [triedNewQuestion, setTriedNewQuestion] = useState(false);
+  const [pendingPath, setPendingPath] = useState<string | null>(null);
   const finishing = useRef(false);
   const cardRef = useRef<HTMLDivElement>(null);
 
@@ -67,14 +69,28 @@ export function ProductTour({ autoStart = false }: { autoStart?: boolean }) {
     trackEvent("onboarding_started");
   }, [autoStart]);
 
-  const route = state ? tourRoute(state) : null;
-  const onRoute = route === pathname;
-  const step = state?.step;
-  const highlight = state ? highlightFor(state) : null;
+  // Keep the step the tour just chose until that page actually opens.
+  // Otherwise /stand would rewrite a Journey step back to practice mid-navigation.
+  if (pendingPath && pathname === pendingPath) {
+    setPendingPath(null);
+  }
+  const navigatingToTourRoute = Boolean(
+    pendingPath && pathname !== pendingPath,
+  );
+  const adapted = state
+    ? navigatingToTourRoute
+      ? state
+      : tourStateForPath(state, pathname)
+    : null;
+  const onRoute = Boolean(adapted);
+  const step = adapted?.step;
+  const highlight = adapted ? highlightFor(adapted) : null;
 
   useEffect(() => {
-    if (route && !onRoute) router.push(route);
-  }, [route, onRoute, router]);
+    if (!state || !adapted || navigatingToTourRoute) return;
+    if (adapted.step === state.step && adapted.planet === state.planet) return;
+    writeTourState(adapted);
+  }, [adapted, navigatingToTourRoute, state]);
 
   useEffect(() => {
     if (!step || !onRoute) return;
@@ -110,34 +126,36 @@ export function ProductTour({ autoStart = false }: { autoStart?: boolean }) {
   function finish(completed: boolean, navigating: boolean | string = false) {
     if (finishing.current || !state) return;
     finishing.current = true;
-    const covered = completed ? tourCoveredMilestones(state.step) : [];
+    const covered = completed ? tourCoveredMilestones(adapted?.step ?? state.step) : [];
     clearTourSession();
     trackEvent("onboarding_milestone_reached");
     void completeProductTourAction(covered)
       .catch(() => {})
       .finally(() => {
-        if (typeof navigating === "string") router.push(navigating);
-        else if (!navigating) router.refresh();
+        if (typeof navigating === "string") {
+          setPendingPath(navigating);
+          router.push(navigating);
+        } else if (!navigating) router.refresh();
       });
   }
 
   // Let people use the real controls on the page while the tour is open.
   useEffect(() => {
-    if (!state || !onRoute) return;
+    if (!adapted || !onRoute) return;
     const onClick = (event: MouseEvent) => {
       const el = event.target instanceof Element ? event.target : null;
       if (!el || cardRef.current?.contains(el)) return;
       const orb = el.closest<HTMLElement>('[data-tour^="planet-"]');
       const planet = getVoicePlanetById(orb?.dataset.tour?.slice(7) ?? "");
-      if (state.step === "planet") {
+      if (adapted.step === "planet") {
         if (!planet) return;
         event.preventDefault();
         event.stopPropagation();
-        writeTourState({ ...state, planet: planet.id });
-      } else if (state.step === "practice" || state.step === "retry") {
+        writeTourState({ ...adapted, planet: planet.id });
+      } else if (adapted.step === "practice" || adapted.step === "retry") {
         if (el.closest("[data-tour-refresh]")) setTriedNewQuestion(true);
         if (el.closest("[data-tour-start]")) finish(true, true);
-      } else if (state.step === "journey") {
+      } else if (adapted.step === "journey") {
         if (el.closest('a[href="/home"]')) finish(true, true);
       } else if (el.closest('a[href]:not([href="/home"])')) {
         finish(true, true);
@@ -156,23 +174,26 @@ export function ProductTour({ autoStart = false }: { autoStart?: boolean }) {
     };
   });
 
-  if (!state || !onRoute) return null;
+  if (!adapted || !onRoute) return null;
 
   const steps = tourSteps();
-  const index = steps.indexOf(state.step);
+  const index = steps.indexOf(adapted.step);
   const isLast = index === steps.length - 1;
-  const planet = state.planet ? getVoicePlanetById(state.planet) : undefined;
+  const planet = adapted.planet ? getVoicePlanetById(adapted.planet) : undefined;
 
   function go(offset: number) {
-    if (!state) return;
+    if (!adapted) return;
     const next = steps[index + offset];
     if (!next) {
       finish(true);
       return;
     }
-    writeTourState({ ...state, step: next });
-    const nextRoute = tourRoute({ ...state, step: next });
-    if (nextRoute !== pathname) router.push(nextRoute);
+    writeTourState({ ...adapted, step: next });
+    const nextRoute = tourRoute({ ...adapted, step: next });
+    if (nextRoute !== pathname) {
+      setPendingPath(nextRoute);
+      router.push(nextRoute);
+    }
   }
 
   const copy: Record<ProductTourStepId, { title: string; body: string }> = {
@@ -195,7 +216,7 @@ export function ProductTour({ autoStart = false }: { autoStart?: boolean }) {
       body: "Each question you finish adds a star here. Tap one to hear your answer and read the feedback.",
     },
   };
-  const current = copy[state.step];
+  const current = copy[adapted.step];
 
   return (
     <div
@@ -206,8 +227,8 @@ export function ProductTour({ autoStart = false }: { autoStart?: boolean }) {
       aria-labelledby="product-tour-title"
       aria-describedby="product-tour-body"
       className={`tour-card fixed inset-x-0 z-[79] mx-auto w-full max-w-md px-3 outline-none ${
-        state.step === "journey" ? "bottom-24" : "bottom-[max(0.75rem,env(safe-area-inset-bottom))] sm:bottom-6"
-      } ${state.step === "planet" ? "sm:max-w-lg" : ""}`}
+        adapted.step === "journey" ? "bottom-24" : "bottom-[max(0.75rem,env(safe-area-inset-bottom))] sm:bottom-6"
+      } ${adapted.step === "planet" ? "sm:max-w-lg" : ""}`}
     >
       <div
         className="max-h-[70dvh] overflow-y-auto rounded-3xl border px-4 pb-3 pt-2 shadow-[var(--shadow-soft)] sm:px-5 sm:pb-4"
@@ -239,7 +260,7 @@ export function ProductTour({ autoStart = false }: { autoStart?: boolean }) {
           </button>
         </div>
 
-        <div key={state.step} className="motion-safe:animate-[reveal-rise_0.35s_ease-out]">
+        <div key={adapted.step} className="motion-safe:animate-[reveal-rise_0.35s_ease-out]">
           <h2
             id="product-tour-title"
             className="flex items-center gap-2.5 font-[family-name:var(--font-fraunces)] text-xl leading-snug"
@@ -250,7 +271,7 @@ export function ProductTour({ autoStart = false }: { autoStart?: boolean }) {
               className="flex size-8 shrink-0 items-center justify-center rounded-full font-sans text-base"
               style={{ background: "color-mix(in srgb, var(--gold) 40%, var(--surface))", color: "var(--violet)" }}
             >
-              {ICONS[state.step]}
+              {ICONS[adapted.step]}
             </span>
             {current.title}
           </h2>
@@ -258,16 +279,16 @@ export function ProductTour({ autoStart = false }: { autoStart?: boolean }) {
             {current.body}
           </p>
 
-          {state.step === "planet" ? (
+          {adapted.step === "planet" ? (
             <div role="group" aria-label="Planets" className="mt-3 grid grid-cols-2 gap-2">
               {VOICE_PLANETS.map((option) => {
-                const selected = option.id === state.planet;
+                const selected = option.id === adapted.planet;
                 return (
                   <button
                     key={option.id}
                     type="button"
                     aria-pressed={selected}
-                    onClick={() => writeTourState({ ...state, planet: option.id })}
+                    onClick={() => writeTourState({ ...adapted, planet: option.id })}
                     className={`flex flex-col items-start rounded-2xl border-2 px-3 py-2 text-left transition-colors ${FOCUS}`}
                     style={{
                       borderColor: selected ? "var(--violet)" : "var(--surface-border)",
@@ -298,13 +319,13 @@ export function ProductTour({ autoStart = false }: { autoStart?: boolean }) {
           {isLast ? (
             <div className="flex items-center gap-2">
               <button type="button" onClick={() => go(1)} className={QUIET}>Done</button>
-              <button type="button" onClick={() => finish(true, `/${state.planet ?? "express"}`)} className={PRIMARY}>
+              <button type="button" onClick={() => finish(true, `/${adapted.planet ?? "express"}`)} className={PRIMARY}>
                 Go practice
               </button>
             </div>
           ) : (
-            <button type="button" disabled={state.step === "planet" && !planet} onClick={() => go(1)} className={PRIMARY}>
-              {state.step === "planet" && planet ? `Go to ${planet.label}` : "Next"}
+            <button type="button" disabled={adapted.step === "planet" && !planet} onClick={() => go(1)} className={PRIMARY}>
+              {adapted.step === "planet" && planet ? `Go to ${planet.label}` : "Next"}
             </button>
           )}
         </div>

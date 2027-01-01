@@ -114,6 +114,15 @@ export function getVoicePlanetById(id: string): VoicePlanet | undefined {
   return VOICE_PLANETS.find((p) => p.id === id);
 }
 
+/** Text-safe planet color. Fill colors stay on `planet.color`. */
+export function planetInk(id: string | null | undefined): string {
+  if (id === "express") return "var(--planet-express-ink)";
+  if (id === "stand") return "var(--planet-stand-ink)";
+  if (id === "connect") return "var(--planet-connect-ink)";
+  if (id === "explore") return "var(--planet-explore-ink)";
+  return "var(--violet)";
+}
+
 /** Desktop max sizes — mobile uses clamp() in the planet component */
 export function voicePlanetSizePx(size: VoicePlanetSize): number {
   if (size === "lg") return 118;

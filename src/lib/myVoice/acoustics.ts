@@ -39,7 +39,6 @@ function directionFor(
 function usableMetrics(raw: unknown): Extract<AcousticMetrics, { available: true }> | null {
   const metrics = validateAcousticMetrics(raw);
   if (!metrics.available) return null;
-  if (metrics.quality === "low") return null;
   return metrics;
 }
 

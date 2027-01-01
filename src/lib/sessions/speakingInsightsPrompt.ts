@@ -29,8 +29,9 @@ Do not repeat the same pause advice in more than one area. Keep each area on its
 
 EVIDENCE
 - Use the transcript for phrasing and structure.
-- Use deliveryEvidence only when sufficient is true. Then you may comment on pacing and tone.
-- If deliveryEvidence.sufficient is false, set pacing and tone to the unavailable notes provided in the user payload. Do not invent pace, pauses, pitch, energy, emphasis, or steadiness.
+- Use deliveryEvidence for pacing when pacingSufficient is true.
+- Use deliveryEvidence for tone when toneSufficient is true.
+- If pacingSufficient is false, set pacing to the unavailable pacing note. If toneSufficient is false, set tone to the unavailable tone note. Do not invent pace, pauses, pitch, energy, emphasis, or steadiness.
 - The measurements do not show where a pause fell. Do not claim a pause landed on a particular word. Do not tell the user that pause location is unknown. Just avoid inventing it.
 - Never invent audio observations from the transcript alone.
 - Do not quote numbers, scores, grades, or rankings.
@@ -128,8 +129,8 @@ export function buildSpeakingInsightsUserPayload(
     questionContext: input.questionContext,
     unavailableDeliveryNotes: {
       pacing:
-        "There isn't enough audio measurement from this recording to comment on pacing.",
-      tone: "There isn't enough audio measurement from this recording to comment on tone.",
+        "There isn't enough clear speech in this recording to comment on pacing. A slightly longer answer in a quiet place usually gives Halo enough to work with.",
+      tone: "There isn't enough reliable pitch or energy measurement in this recording to comment on tone. Halo will not guess from the transcript alone.",
     },
     notes: {
       audioAccess:
@@ -141,10 +142,10 @@ export function buildSpeakingInsightsUserPayload(
     },
     schemaVersion: SPEAKING_INSIGHTS_SCHEMA_VERSION,
     schema: {
-      pacing: deliveryEvidence.sufficient
+      pacing: deliveryEvidence.pacingSufficient
         ? { body: "string" }
         : { body: "Use unavailableDeliveryNotes.pacing" },
-      tone: deliveryEvidence.sufficient
+      tone: deliveryEvidence.toneSufficient
         ? { body: "string" }
         : { body: "Use unavailableDeliveryNotes.tone" },
       phrasing: { body: "string" },

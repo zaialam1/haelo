@@ -14,8 +14,8 @@ export function MyVoiceOrb({ nested = false }: MyVoiceOrbProps) {
       data-tour="my-voice"
       className={
         nested
-          ? "voice-orb group pointer-events-auto relative z-20 flex flex-col items-center gap-1.5 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--gold)]"
-          : "voice-orb group pointer-events-auto absolute top-1/2 left-1/2 z-20 flex -translate-x-1/2 -translate-y-1/2 flex-col items-center gap-1.5 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--gold)]"
+          ? "voice-orb group pointer-events-auto relative z-20 flex flex-col items-center gap-1.5 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--gold-ink)]"
+          : "voice-orb group pointer-events-auto absolute top-1/2 left-1/2 z-20 flex -translate-x-1/2 -translate-y-1/2 flex-col items-center gap-1.5 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--gold-ink)]"
       }
       aria-label="Open My Voice summary"
     >

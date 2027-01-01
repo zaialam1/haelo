@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { TransitionLink } from "@/components/transitions/TransitionLink";
-import { getVoicePlanetById } from "@/lib/home/voicePlanets";
+import { planetInk } from "@/lib/home/voicePlanets";
 import { getPlanetPageContent } from "@/lib/planets/content";
 import type { Planet } from "@/lib/prompts";
 
@@ -12,7 +12,7 @@ type GuestCompleteClientProps = {
 
 export function GuestCompleteClient({ planet }: GuestCompleteClientProps) {
   const content = getPlanetPageContent(planet);
-  const accent = getVoicePlanetById(planet)?.color ?? "var(--violet)";
+  const accent = planetInk(planet);
   const tracked = useRef(false);
 
   useEffect(() => {

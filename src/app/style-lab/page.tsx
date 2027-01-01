@@ -625,7 +625,7 @@ function ContrastSwatch({
       <p className="text-[0.8125rem]" style={{ color: LIGHT.textMuted }}>
         <span
           className="font-semibold"
-          style={{ color: pass ? "#2F6B4F" : "#9B2C2C" }}
+          style={{ color: pass ? "#2F6B4F" : "var(--danger)" }}
         >
           {pass ? "Passes" : "Fails"} · {ratio}
         </span>{" "}

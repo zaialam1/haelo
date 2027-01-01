@@ -11,7 +11,7 @@ import {
   NewStreakStar,
   StardustEarned,
 } from "@/components/session/SessionRewards";
-import { getVoicePlanetById } from "@/lib/home/voicePlanets";
+import { planetInk } from "@/lib/home/voicePlanets";
 import { getPlanetPageContent } from "@/lib/planets/content";
 import type { Planet } from "@/lib/prompts";
 
@@ -47,7 +47,7 @@ export function SessionCompleteClient({
   }, [firstReward]);
 
   const content = getPlanetPageContent(planet);
-  const accent = getVoicePlanetById(planet)?.color ?? "var(--violet)";
+  const accent = planetInk(planet);
 
   return (
     <div className="flex min-h-0 flex-1 flex-col justify-center">

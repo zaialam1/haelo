@@ -154,7 +154,7 @@ function ReportForm({
           {error ? (
             <p
               className="mt-3 text-sm"
-              style={{ color: "#9B2C2C" }}
+              style={{ color: "var(--danger)" }}
               role="alert"
             >
               {error}

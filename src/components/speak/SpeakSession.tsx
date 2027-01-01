@@ -668,7 +668,7 @@ export function SpeakSession({
         {error && (
           <p
             className="mt-4 text-sm"
-            style={{ color: "var(--rose-deep, #D478A0)" }}
+            style={{ color: "var(--danger)" }}
           >
             {error}
           </p>

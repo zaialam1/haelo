@@ -7,6 +7,8 @@ import {
 import { toClientSafeErrorMessage } from "@/lib/openai";
 import { getOrbitByKey } from "@/lib/orbits/catalog";
 import { validateAcousticMetrics } from "@/lib/audio/validateAcousticMetrics";
+import { analyzeStoredRecording } from "@/lib/audio/analyzeStoredRecording";
+import { pacingEvidenceIsSufficient } from "@/lib/sessions/speakingInsightsAcoustics";
 import {
   assessTranscriptDistress,
   DISTRESS_SUPPORT_COPY,
@@ -33,6 +35,7 @@ import {
   getTranscriptionProviderStatus,
   transcribeAudio,
 } from "@/lib/sessions/transcription";
+import { recordingPathBelongsToUser } from "@/lib/privacy/recordingAccess";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import type {
@@ -299,7 +302,59 @@ async function saveReadyAnalysis(
   }
 }
 
-async function signedUrlForPath(storagePath: string): Promise<string | null> {
+async function resolveAttemptAcoustics(
+  attempt: SessionAttemptRow,
+  userId: string,
+): Promise<ReturnType<typeof validateAcousticMetrics>> {
+  const stored = attempt.acoustic_metrics
+    ? validateAcousticMetrics(attempt.acoustic_metrics)
+    : unavailableAcousticMetrics(
+        "No acoustic metrics were stored for this recording.",
+      );
+  if (pacingEvidenceIsSufficient(stored)) return stored;
+
+  try {
+    if (!recordingPathBelongsToUser(attempt.storage_path, userId)) {
+      return stored;
+    }
+    // Recover measurements with the signed-in user's storage access.
+    // Administrator playback is not part of this path.
+    const supabase = await createClient();
+    const { data, error } = await supabase.storage
+      .from(SESSION_AUDIO_BUCKET)
+      .download(attempt.storage_path);
+    if (error || !data) return stored;
+    const recovered = validateAcousticMetrics(
+      await analyzeStoredRecording({
+        bytes: await data.arrayBuffer(),
+        mimeType: attempt.mime_type,
+      }),
+    );
+    if (!pacingEvidenceIsSufficient(recovered)) return stored.available ? stored : recovered;
+
+    const admin = createAdminClient();
+    await admin
+      .from("session_attempts")
+      .update({
+        acoustic_metrics: recovered,
+        acoustic_algorithm_version: recovered.algorithmVersion ?? "1",
+      })
+      .eq("id", attempt.id);
+    return recovered;
+  } catch (error) {
+    console.error(
+      "[sessions/process] acoustic recovery failed:",
+      error instanceof Error ? error.message : error,
+    );
+    return stored;
+  }
+}
+
+async function signedUrlForPath(
+  storagePath: string,
+  userId: string,
+): Promise<string | null> {
+  if (!recordingPathBelongsToUser(storagePath, userId)) return null;
   const supabase = await createClient();
   const { data, error } = await supabase.storage
     .from(SESSION_AUDIO_BUCKET)
@@ -337,7 +392,7 @@ async function ensureAttemptTranscript(
   }
 
   try {
-    const signedUrl = await signedUrlForPath(attempt.storage_path);
+    const signedUrl = await signedUrlForPath(attempt.storage_path, userId);
     const result = await transcribeAudio({
       storagePath: attempt.storage_path,
       mimeType: attempt.mime_type,
@@ -554,6 +609,11 @@ export async function processSessionAnalysis(
     // Never compare a retake with a flagged answer as if both were practice.
     const comparesToFirst = useSecond && !originalFlag;
 
+    const acousticMetrics = await resolveAttemptAcoustics(activeAttempt, userId);
+    const priorAcousticMetrics = comparesToFirst
+      ? await resolveAttemptAcoustics(primary, userId)
+      : null;
+
     const analysisInput = buildSessionAnalysisInput({
       sessionId,
       planet: sessionRow.planet,
@@ -574,18 +634,8 @@ export async function processSessionAnalysis(
       durationSeconds: activeAttempt.duration_seconds,
       promptId: sessionRow.prompt_id,
       orbit: orbitContext,
-      acousticMetrics: activeAttempt.acoustic_metrics
-        ? validateAcousticMetrics(activeAttempt.acoustic_metrics)
-        : unavailableAcousticMetrics(
-            "No acoustic metrics were stored for this recording.",
-          ),
-      priorAcousticMetrics: comparesToFirst
-        ? primary.acoustic_metrics
-          ? validateAcousticMetrics(primary.acoustic_metrics)
-          : unavailableAcousticMetrics(
-              "No acoustic metrics were stored for the first recording.",
-            )
-        : null,
+      acousticMetrics,
+      priorAcousticMetrics,
     });
 
     const speakingInsightsPromise = generateSpeakingInsights(

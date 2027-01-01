@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 
 export default function PrivacyPage() {
   return (
-    <LegalDocument title="Privacy Policy" effectiveDate="December 29, 2026">
+    <LegalDocument title="Privacy Policy" effectiveDate="December 31, 2026">
       <LegalSection title="About Halo">
         <p>
           Halo is a free communication confidence-building platform founded by
@@ -94,6 +94,16 @@ export default function PrivacyPage() {
         <p>
           When you record a speaking exercise, your audio is stored in private
           storage.
+        </p>
+        <p>
+          Halo processes recordings automatically to provide transcription,
+          feedback, storage, and deletion. That automated processing is separate
+          from a person opening or listening to your recordings.
+        </p>
+        <p>
+          Halo does not provide administrator tools for viewing, playing, or
+          reading users&apos; private recordings, transcripts, or personal
+          reflections.
         </p>
         <p>
           Halo uses OpenAI to convert your recordings into written transcripts.
@@ -214,6 +224,54 @@ export default function PrivacyPage() {
         <p>
           Halo uses private recording storage, account-based access controls, and
           authorization safeguards designed to protect personal information.
+        </p>
+        <p>
+          Your private recordings, transcripts, and personal reflections are for
+          you. Halo&apos;s founder does not have a personal viewing or listening
+          area for this content. Halo does not offer administrator features that
+          play recordings or display those private materials.
+        </p>
+        <p>
+          Access is limited by technical safeguards where the system allows it.
+          Recordings are stored in a private bucket. A signed-in user can read
+          only files stored under that user&apos;s own account folder. Playback
+          uses short-lived links created with the signed-in user&apos;s session.
+          Database rules keep each user&apos;s practice records tied to that
+          account.
+        </p>
+        <p>Automated systems still need to handle this content to run Halo:</p>
+        <ul className="list-disc space-y-1 pl-5">
+          <li>OpenAI receives raw audio to create a transcript.</li>
+          <li>
+            Halo&apos;s servers may download a stored recording to complete
+            transcription or recover speaking measurements.
+          </li>
+          <li>
+            Private storage keeps the recording until you delete it or the
+            account is removed.
+          </li>
+          <li>
+            Backups and provider systems may retain copies for a limited time.
+          </li>
+        </ul>
+        <p>
+          These steps are automated processing, storage, or backup. They are not
+          a founder review of your practice.
+        </p>
+        <p>
+          Halo&apos;s hosting and database providers use privileged
+          infrastructure credentials to operate, secure, back up, and repair the
+          service. Those credentials can technically reach stored data,
+          including recordings and transcripts. Halo does not use that access to
+          offer personal listening or viewing of private practice content. No
+          online service can promise that infrastructure-level access is
+          impossible.
+        </p>
+        <p>
+          Owner tools used to run Halo can show account details such as
+          username, email, account dates, completed session counts, professional
+          verification requests, and user reports. They do not include
+          recordings, transcripts, or personal reflections.
         </p>
         <p>However, no online service can guarantee absolute security.</p>
         <p>

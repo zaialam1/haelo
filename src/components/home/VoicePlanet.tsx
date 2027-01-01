@@ -54,8 +54,8 @@ export function VoicePlanetOrb({
       data-tour={`planet-${planet.id}`}
       className={
         absolute
-          ? "voice-planet voice-planet-map group absolute z-10 flex -translate-x-1/2 -translate-y-1/2 flex-col items-center gap-1.5 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--gold)] sm:gap-2.5"
-          : "voice-planet group relative z-10 flex flex-col items-center gap-1.5 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--gold)]"
+          ? "voice-planet voice-planet-map group absolute z-10 flex -translate-x-1/2 -translate-y-1/2 flex-col items-center gap-1.5 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--gold-ink)] sm:gap-2.5"
+          : "voice-planet group relative z-10 flex flex-col items-center gap-1.5 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--gold-ink)]"
       }
       style={absolute ? placement : undefined}
       aria-label={`${planet.label}: ${caption}`}

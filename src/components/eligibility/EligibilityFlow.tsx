@@ -341,7 +341,7 @@ export function EligibilityFlow({
       )}
 
       {error ? (
-        <p className="mt-4 text-sm text-[#9B2C2C]" role="alert">
+        <p className="mt-4 text-sm text-[var(--danger)]" role="alert">
           {error}
         </p>
       ) : null}

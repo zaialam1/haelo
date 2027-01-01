@@ -224,9 +224,9 @@ export function ProfessionalLoginForm() {
         <p
           className="rounded-2xl border-2 px-4 py-3 text-sm"
           style={{
-            borderColor: "color-mix(in srgb, #9B2C2C 35%, transparent)",
-            backgroundColor: "color-mix(in srgb, #9B2C2C 8%, var(--background))",
-            color: "#9B2C2C",
+            borderColor: "color-mix(in srgb, var(--danger) 35%, transparent)",
+            backgroundColor: "color-mix(in srgb, var(--danger) 8%, var(--background))",
+            color: "var(--danger)",
           }}
           role="alert"
         >
@@ -248,7 +248,7 @@ export function ProfessionalLoginForm() {
           disabled={submitting}
         />
         {errors.email ? (
-          <p className="text-sm text-[#9B2C2C]" role="alert">
+          <p className="text-sm text-[var(--danger)]" role="alert">
             {errors.email}
           </p>
         ) : null}
@@ -277,7 +277,7 @@ export function ProfessionalLoginForm() {
           </button>
         </div>
         {errors.password ? (
-          <p className="text-sm text-[#9B2C2C]" role="alert">
+          <p className="text-sm text-[var(--danger)]" role="alert">
             {errors.password}
           </p>
         ) : null}

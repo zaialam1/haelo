@@ -91,7 +91,7 @@ export function OrbitDetail({
               className="mt-2 text-[0.6875rem] font-medium uppercase tracking-[0.12em]"
               style={{
                 color:
-                  "color-mix(in srgb, var(--gold) 85%, var(--foreground-muted))",
+                  "var(--gold-ink)",
               }}
             >
               Completed

@@ -169,7 +169,7 @@ export function RecommendOrbitClient({
           ) : null}
         </div>
         {error ? (
-          <p className="text-sm text-[#9B2C2C]" role="alert">
+          <p className="text-sm text-[var(--danger)]" role="alert">
             {error}
           </p>
         ) : null}
@@ -348,7 +348,7 @@ export function RecommendOrbitClient({
       </div>
 
       {error ? (
-        <p className="text-sm text-[#9B2C2C]" role="alert">
+        <p className="text-sm text-[var(--danger)]" role="alert">
           {error}
         </p>
       ) : null}
