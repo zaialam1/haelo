@@ -4,6 +4,7 @@ import { TransitionLink } from "@/components/transitions/TransitionLink";
 import { useOptionalPageTransition } from "@/components/transitions/PageTransitionProvider";
 import { HaloCaptcha } from "@/components/auth/HaloCaptcha";
 import { HaloUsernameField } from "@/components/auth/HaloUsernameField";
+import { VerifyEmailPanel } from "@/components/auth/VerifyEmailPanel";
 import { useRouter } from "next/navigation";
 import { useCallback, useId, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
@@ -133,6 +134,11 @@ export function ProfessionalSignupForm() {
         captchaToken,
       });
 
+      if (!created.ok && created.code === "email_unconfirmed") {
+        setCheckEmail(true);
+        return;
+      }
+
       const emailTaken = !created.ok && created.code === "email_taken";
 
       if (emailTaken) {
@@ -213,34 +219,7 @@ export function ProfessionalSignupForm() {
 
   if (checkEmail) {
     return (
-      <div className="flex flex-col gap-5">
-        <div>
-          <h1
-            className="font-[family-name:var(--font-fraunces)] text-[1.85rem] leading-tight sm:text-[2rem]"
-            style={{
-              fontVariationSettings: '"opsz" 72, "SOFT" 50, "WONK" 1, "wght" 550',
-              letterSpacing: "-0.015em",
-            }}
-          >
-            Check your email
-          </h1>
-          <p className="mt-2 text-sm text-[var(--foreground-muted)]">
-            We sent a confirmation link to{" "}
-            <span className="font-semibold text-[var(--foreground)]">
-              {email.trim().toLowerCase()}
-            </span>
-            . Once you&rsquo;ve confirmed, use Professional login to finish
-            setting up.
-          </p>
-        </div>
-        <TransitionLink
-          href="/login/professional"
-          variant="fade"
-          className="inline-flex w-full items-center justify-center rounded-full bg-[var(--violet)] px-6 py-3.5 text-[0.9375rem] font-semibold text-[var(--on-violet)]"
-        >
-          Professional login
-        </TransitionLink>
-      </div>
+      <VerifyEmailPanel email={email.trim().toLowerCase()} professional />
     );
   }
 

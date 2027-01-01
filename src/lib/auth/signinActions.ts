@@ -2,6 +2,8 @@
 
 import { createClient } from "@/lib/supabase/server";
 import { assertAuthAttemptAllowed } from "@/lib/auth/authGate";
+import { findAuthUserByEmail } from "./findAuthUser";
+import { rememberPendingSignup } from "./pendingSignup";
 import type { SignInInput, SignInResult } from "./types";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -56,10 +58,18 @@ export async function signInAction(input: SignInInput): Promise<SignInResult> {
       };
     }
     if (lower.includes("confirm")) {
+      const pending = await findAuthUserByEmail(email);
+      if (pending && !pending.confirmed) {
+        await rememberPendingSignup({
+          userId: pending.id,
+          email,
+          professional: pending.professional,
+        });
+      }
       return {
         ok: false,
         code: "email_not_confirmed",
-        message: "Confirm your email before logging in. Check your inbox.",
+        message: "Verify your email first.",
       };
     }
     if (

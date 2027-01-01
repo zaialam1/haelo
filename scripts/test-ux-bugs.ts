@@ -5,7 +5,16 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { analyzePcmSamples } from "../src/lib/audio/acousticAnalysis";
-import { buildSignupConfirmPath } from "../src/lib/auth/signupConfirmEmail";
+import {
+  buildCustomSignupConfirmPath,
+  buildSignupConfirmPath,
+} from "../src/lib/auth/signupConfirmEmail";
+import {
+  SIGNUP_CONFIRM_TTL_MS,
+  createSignupConfirmToken,
+  signupConfirmExpired,
+  signupConfirmTokenMatches,
+} from "../src/lib/auth/signupConfirmToken";
 import { planetInk } from "../src/lib/home/voicePlanets";
 import {
   parseTourState,
@@ -49,6 +58,12 @@ function contrast(a: string, b: string): number {
 check("signup confirmation links use a device-independent token hash", () => {
   const path = buildSignupConfirmPath("abcTOKEN", "/home", "signup");
   assert.equal(path, "/auth/confirm?token_hash=abcTOKEN&type=signup&next=%2Fhome");
+  const custom = buildCustomSignupConfirmPath("user-1", "rawTOKEN", "/home");
+  assert.equal(custom, "/auth/confirm?uid=user-1&token=rawTOKEN&next=%2Fhome");
+  const issued = createSignupConfirmToken(1_000);
+  assert.equal(signupConfirmTokenMatches(issued.token, issued.hash), true);
+  assert.equal(signupConfirmExpired(issued.expiresAt, 1_000 + SIGNUP_CONFIRM_TTL_MS - 1), false);
+  assert.equal(signupConfirmExpired(issued.expiresAt, 1_000 + SIGNUP_CONFIRM_TTL_MS), true);
   const source = readFileSync("src/lib/auth/signupActions.ts", "utf8");
   assert.match(source, /sendSignupConfirmEmail/);
   assert.match(source, /admin\.auth\.admin\.createUser/);

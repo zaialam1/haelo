@@ -8,6 +8,7 @@ import { useId, useState } from "react";
 import { resolvePostAuthPathAction } from "@/lib/auth/postAuth";
 import { safeNextPath } from "@/lib/auth/paths";
 import { HaloCaptcha } from "@/components/auth/HaloCaptcha";
+import { VerifyEmailPanel } from "@/components/auth/VerifyEmailPanel";
 import { signIn } from "@/lib/auth/signin";
 import { createClient } from "@/lib/supabase/client";
 
@@ -70,6 +71,7 @@ export function LoginForm() {
   const [submitting, setSubmitting] = useState(false);
   const [captchaToken, setCaptchaToken] = useState("");
   const [captchaReset, setCaptchaReset] = useState(0);
+  const [checkEmail, setCheckEmail] = useState(false);
 
   const emailId = `${formId}-email`;
   const passwordId = `${formId}-password`;
@@ -104,6 +106,10 @@ export function LoginForm() {
       });
 
       if (!result.ok) {
+        if (result.code === "email_not_confirmed") {
+          setCheckEmail(true);
+          return;
+        }
         if (result.code === "invalid_email") {
           setErrors({ email: result.message });
         } else if (result.code === "invalid_credentials") {
@@ -149,6 +155,10 @@ export function LoginForm() {
     } finally {
       setSubmitting(false);
     }
+  }
+
+  if (checkEmail) {
+    return <VerifyEmailPanel email={email.trim().toLowerCase()} />;
   }
 
   return (

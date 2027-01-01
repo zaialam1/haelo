@@ -34,6 +34,8 @@ export async function GET(request: NextRequest) {
   const { searchParams } = new URL(request.url);
   const token_hash = searchParams.get("token_hash");
   const type = searchParams.get("type") as EmailOtpType | null;
+  const uid = searchParams.get("uid");
+  const token = searchParams.get("token");
   const isRecovery =
     type === "recovery" || isPasswordRecoveryNext(searchParams.get("next"));
   const next = safeNextPath(
@@ -54,6 +56,16 @@ export async function GET(request: NextRequest) {
     recover.searchParams.set("type", "recovery");
     recover.searchParams.set("next", next);
     return NextResponse.redirect(recover);
+  }
+
+  if (uid && token) {
+    const complete = request.nextUrl.clone();
+    complete.pathname = "/auth/confirm/complete";
+    complete.search = "";
+    complete.searchParams.set("uid", uid);
+    complete.searchParams.set("token", token);
+    complete.searchParams.set("next", next);
+    return NextResponse.redirect(complete);
   }
 
   if (token_hash && type) {

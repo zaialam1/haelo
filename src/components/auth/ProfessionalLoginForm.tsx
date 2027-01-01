@@ -9,6 +9,7 @@ import { finishProfessionalSignupClient } from "@/lib/professional/finishSignupC
 import type { ProfessionalType } from "@/lib/professional/types";
 import { resolvePostAuthPathAction } from "@/lib/auth/postAuth";
 import { HaloCaptcha } from "@/components/auth/HaloCaptcha";
+import { VerifyEmailPanel } from "@/components/auth/VerifyEmailPanel";
 import { signIn } from "@/lib/auth/signin";
 
 type FieldErrors = {
@@ -42,6 +43,7 @@ export function ProfessionalLoginForm() {
   const [personalAccount, setPersonalAccount] = useState(false);
   const [captchaToken, setCaptchaToken] = useState("");
   const [captchaReset, setCaptchaReset] = useState(0);
+  const [checkEmail, setCheckEmail] = useState(false);
 
   const emailId = `${formId}-email`;
   const passwordId = `${formId}-password`;
@@ -122,6 +124,10 @@ export function ProfessionalLoginForm() {
       });
 
       if (!result.ok) {
+        if (result.code === "email_not_confirmed") {
+          setCheckEmail(true);
+          return;
+        }
         setErrors({ form: result.message });
         setCaptchaReset((n) => n + 1);
         setCaptchaToken("");
@@ -199,6 +205,15 @@ export function ProfessionalLoginForm() {
           Learn about professional access
         </TransitionLink>
       </div>
+    );
+  }
+
+  if (checkEmail) {
+    return (
+      <VerifyEmailPanel
+        email={email.trim().toLowerCase()}
+        professional
+      />
     );
   }
 

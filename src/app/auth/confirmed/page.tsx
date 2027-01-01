@@ -71,7 +71,7 @@ export default async function AuthConfirmedPage({
           </h1>
           <p className="text-sm leading-relaxed text-[var(--foreground-muted)]">
             If this email is already verified, log in to continue. If the link
-            expired before it was used, sign up again for a new one.
+            expired before it was used, log in and resend a new one.
           </p>
           <Link
             href="/login"

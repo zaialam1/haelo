@@ -1,5 +1,6 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+import { PENDING_SIGNUP_COOKIE } from "@/lib/auth/pendingSignupCookie";
 import { isPracticeEligibleStatus } from "@/lib/eligibility/age";
 import { ELIGIBILITY_COOKIE } from "@/lib/eligibility/cookie";
 
@@ -82,6 +83,9 @@ export async function updateSession(request: NextRequest) {
   // requires that an eligibility cookie is present before guest/signup.
   const cookieEligible = Boolean(
     request.cookies.get(ELIGIBILITY_COOKIE)?.value,
+  );
+  const pendingSignup = Boolean(
+    request.cookies.get(PENDING_SIGNUP_COOKIE)?.value,
   );
 
   const protectedPrefixes = [
@@ -176,6 +180,7 @@ export async function updateSession(request: NextRequest) {
     !isAuthenticated &&
     (path === "/signup" || path === "/signup/professional") &&
     !cookieEligible &&
+    !pendingSignup &&
     path !== "/signup/professional"
   ) {
     const url = request.nextUrl.clone();
@@ -184,7 +189,12 @@ export async function updateSession(request: NextRequest) {
     return finish(NextResponse.redirect(url));
   }
 
-  if (path === "/signup/professional" && !isAuthenticated && !cookieEligible) {
+  if (
+    path === "/signup/professional" &&
+    !isAuthenticated &&
+    !cookieEligible &&
+    !pendingSignup
+  ) {
     const url = request.nextUrl.clone();
     url.pathname = "/eligibility";
     url.searchParams.set("next", "/signup/professional");

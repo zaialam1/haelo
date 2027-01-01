@@ -10,6 +10,8 @@ import {
 import { ticketAllowsPractice } from "@/lib/eligibility/ticket";
 import { assertAuthAttemptAllowed } from "@/lib/auth/authGate";
 import { RATE_LIMIT_MESSAGE } from "@/lib/security/rateLimit";
+import { findAuthUserByEmail } from "./findAuthUser";
+import { rememberPendingSignup } from "./pendingSignup";
 import { sendSignupConfirmEmail } from "./signupConfirmEmail";
 import { cleanDisplayName } from "./displayName";
 import type { SignUpInput, SignUpResult } from "./types";
@@ -161,6 +163,23 @@ function siteOrigin(): string | undefined {
   return undefined;
 }
 
+async function unconfirmedSignupResult(
+  email: string,
+): Promise<SignUpResult | null> {
+  const existing = await findAuthUserByEmail(email);
+  if (!existing || existing.confirmed) return null;
+  await rememberPendingSignup({
+    userId: existing.id,
+    email,
+    professional: existing.professional,
+  });
+  return {
+    ok: false,
+    code: "email_unconfirmed",
+    message: "Verify your email first.",
+  };
+}
+
 async function requireSignupEligibility(): Promise<SignUpResult | { ok: true }> {
   if (!(await ticketAllowsPractice())) {
     return {
@@ -250,6 +269,8 @@ export async function signUpAction(input: SignUpInput): Promise<SignUpResult> {
     );
 
     if (error) {
+      const pending = await unconfirmedSignupResult(email);
+      if (pending) return pending;
       return mapSignUpError(error.message);
     }
 
@@ -258,9 +279,10 @@ export async function signUpAction(input: SignUpInput): Promise<SignUpResult> {
       converted?.email_confirmed_at || converted?.confirmed_at
     );
 
-    if (needsEmailConfirmation) {
+    if (needsEmailConfirmation && converted?.id) {
       const sent = await sendSignupConfirmEmail({
         email,
+        userId: converted.id,
         password,
         origin,
         type: "magiclink",
@@ -268,6 +290,11 @@ export async function signUpAction(input: SignUpInput): Promise<SignUpResult> {
       if (!sent.ok) {
         return { ok: false, code: "unknown", message: sent.message };
       }
+      await rememberPendingSignup({
+        userId: converted.id,
+        email,
+        professional: false,
+      });
     }
 
     await attachSignupEligibilityTicketAction();
@@ -310,9 +337,13 @@ export async function signUpAction(input: SignUpInput): Promise<SignUpResult> {
   });
 
   if (error) {
+    const pending = await unconfirmedSignupResult(email);
+    if (pending) return pending;
     return mapSignUpError(error.message);
   }
   if (!data.user || !isFreshSignupUser(data.user)) {
+    const pending = await unconfirmedSignupResult(email);
+    if (pending) return pending;
     return {
       ok: false,
       code: "email_taken",
@@ -324,6 +355,7 @@ export async function signUpAction(input: SignUpInput): Promise<SignUpResult> {
 
   const sent = await sendSignupConfirmEmail({
     email,
+    userId: data.user.id,
     password,
     origin,
     type: "signup",
@@ -331,6 +363,12 @@ export async function signUpAction(input: SignUpInput): Promise<SignUpResult> {
   if (!sent.ok) {
     return { ok: false, code: "unknown", message: sent.message };
   }
+
+  await rememberPendingSignup({
+    userId: data.user.id,
+    email,
+    professional: false,
+  });
 
   return {
     ok: true,
@@ -413,6 +451,10 @@ export async function professionalSignUpAction(
   });
 
   if (error) {
+    const pending = await unconfirmedSignupResult(email);
+    if (pending && !pending.ok) {
+      return { ok: false, code: pending.code, message: pending.message };
+    }
     const mapped = mapSignUpError(error.message);
     if (!mapped.ok) {
       return { ok: false, code: mapped.code, message: mapped.message };
@@ -420,6 +462,10 @@ export async function professionalSignUpAction(
   }
 
   if (!data.user || !isFreshSignupUser(data.user)) {
+    const pending = await unconfirmedSignupResult(email);
+    if (pending && !pending.ok) {
+      return { ok: false, code: pending.code, message: pending.message };
+    }
     return {
       ok: false,
       code: "email_taken",
@@ -430,6 +476,7 @@ export async function professionalSignUpAction(
   await bindSignupEligibilityTicket(data.user.id);
   const sent = await sendSignupConfirmEmail({
     email,
+    userId: data.user.id,
     password,
     origin,
     type: "signup",
@@ -437,6 +484,12 @@ export async function professionalSignUpAction(
   if (!sent.ok) {
     return { ok: false, message: sent.message };
   }
+
+  await rememberPendingSignup({
+    userId: data.user.id,
+    email,
+    professional: true,
+  });
 
   return { ok: true, needsEmailConfirmation: true };
 }

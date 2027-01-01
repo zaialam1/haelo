@@ -7,10 +7,14 @@ import { confirmSignupAction } from "@/lib/auth/confirmSignupAction";
 export function ConfirmSignupContinue({
   tokenHash,
   type,
+  userId,
+  token,
   next,
 }: {
   tokenHash: string;
   type: string;
+  userId: string;
+  token: string;
   next: string;
 }) {
   const formRef = useRef<HTMLFormElement>(null);
@@ -31,6 +35,8 @@ export function ConfirmSignupContinue({
       <form ref={formRef} action={confirmSignupAction}>
         <input type="hidden" name="token_hash" value={tokenHash} />
         <input type="hidden" name="type" value={type} />
+        <input type="hidden" name="uid" value={userId} />
+        <input type="hidden" name="token" value={token} />
         <input type="hidden" name="next" value={next} />
         <p className="text-sm text-[var(--foreground-muted)]" role="status">
           Confirming your email…

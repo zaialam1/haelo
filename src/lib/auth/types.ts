@@ -16,6 +16,7 @@ export type SignUpErrorCode =
   | "invalid_email"
   | "weak_password"
   | "email_taken"
+  | "email_unconfirmed"
   | "username_invalid"
   | "username_taken"
   | "username_reserved"

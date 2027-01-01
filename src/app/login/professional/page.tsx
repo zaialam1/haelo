@@ -2,13 +2,22 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { AuthShell } from "@/components/auth/AuthShell";
 import { ProfessionalLoginForm } from "@/components/auth/ProfessionalLoginForm";
+import { VerifyEmailPanel } from "@/components/auth/VerifyEmailPanel";
+import { readPendingSignup } from "@/lib/auth/pendingSignup";
 
 export const metadata: Metadata = {
   title: "Professional login | Halo",
   description: "Log in to your Halo professional account.",
 };
 
-export default function ProfessionalLoginPage() {
+export default async function ProfessionalLoginPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ expired?: string }>;
+}) {
+  const params = await searchParams;
+  const pending = await readPendingSignup();
+
   return (
     <AuthShell
       brand={
@@ -35,9 +44,17 @@ export default function ProfessionalLoginPage() {
         </>
       }
     >
-      <Suspense fallback={null}>
-        <ProfessionalLoginForm />
-      </Suspense>
+      {pending ? (
+        <VerifyEmailPanel
+          email={pending.email}
+          professional
+          expired={params.expired === "1"}
+        />
+      ) : (
+        <Suspense fallback={null}>
+          <ProfessionalLoginForm />
+        </Suspense>
+      )}
     </AuthShell>
   );
 }

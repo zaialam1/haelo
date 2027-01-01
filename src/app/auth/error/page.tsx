@@ -69,7 +69,7 @@ export default async function AuthErrorPage({
           ) : (
             <>
               This email is already verified, or the link has expired. Log in
-              to continue. If you still cannot log in, sign up again for a new
+              to continue. If you still need to verify, you can resend a new
               link.
             </>
           )}
@@ -95,10 +95,10 @@ export default async function AuthErrorPage({
             <>
               Need a new link?{" "}
               <Link
-                href="/signup"
+                href="/login"
                 className="font-semibold text-[var(--violet)] underline-offset-2 hover:underline"
               >
-                Sign up
+                Log in
               </Link>
             </>
           )}
